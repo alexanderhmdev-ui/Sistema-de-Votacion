@@ -1012,7 +1012,7 @@
   <!-- JAVASCRIPT COMPLETO                                       -->
   <!-- ========================================================= -->
   <script>
-    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB_lAjQ3efNXyP539TjZarxRzIjWtbyS-48oPS9iKb73WDZF7nx2zQsnOMKKgSyJlY/exec";
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx5GdIeiWFSVOcto7SD0_Qioa_-xXIbDVSDO3AwjChvv1NbqaE0NjRNaXZK5YK-iydZ/exec";
 
     // =========================================================
     // 1. CONSTANTES DE CONFIGURACIÓN Y GOOGLE APPS SCRIPT
@@ -1303,6 +1303,10 @@ function getSheetData(ss, name) {
       obj[headers[j]] = values[i][j];
     }
     result.push(obj);
+  }
+  return result;
+}
+
 function jsonResponse(data, callback) {
   var jsonStr = JSON.stringify(data);
   if (callback) {
@@ -1312,7 +1316,233 @@ function jsonResponse(data, callback) {
 }`;
 
     // =========================================================
-    // 2. RESPALDO INICIAL: LISTA N° 1 Y 783 ESTUDIANTES SIBOE
+    // 2. RESPALDO INICIAL: LISTA N° 1 Y PADRÓN SIBOE
+    // =========================================================
+    const DEFAULT_CANDIDATE_LISTS = [
+      {
+        id: 'LISTA_1',
+        numero: '1',
+        nombre: 'LISTA N° 1',
+        lema: '«Tu voz y tu compromiso hacen posible un futuro mejor para nuestros hijos»',
+        estado: 'ACTIVA',
+        presidente: 'Yesica Yadira Meza Hernández',
+        dni_presidente: '2184742',
+        vicepresidente: 'Liliana Alicia Casachagua Lara',
+        dni_vicepresidente: '21851781',
+        secretario: 'Blanca Sanchez Pachas',
+        dni_secretario: '21845831',
+        tesorero: 'Jessica Jackeline Reyes Roja',
+        dni_tesorero: '47486224',
+        vocal1: 'Luisa Magdalena Carbajal Mejia',
+        dni_vocal1: '44848631',
+        vocal2: 'Por designar',
+        dni_vocal2: '',
+        vigilancia1: 'Candy Marilu Anton Villa',
+        dni_vigilancia1: '45456734',
+        vigilancia2: 'Roxana Paredes Quispe',
+        dni_vigilancia2: '42502389',
+        vigilancia3: 'Por designar',
+        dni_vigilancia3: ''
+      }
+    ];
+
+    const DEFAULT_STUDENTS_SIBOE = [
+      { dni: '78361698', nombre: 'ALMEYDA AYALA KIARA MARÍA', grado: '1° Secundaria', seccion: 'A' }
+    ];
+
+    // =========================================================
+    // 3. ESTADO GLOBAL DE LA APLICACIÓN
+    // =========================================================
+    let studentsList = [];
+    let votesRecords = [];
+    let candidateLists = [];
+    let isAdminLoggedIn = false;
+    let verifiedStudent = null;
+    let selectedVoterRole = null;
+    let selectedBallotOption = null;
+    let pendingDeleteStudentDni = null;
+    let adminAutoSyncInterval = null;
+    let padronCurrentPage = 1;
+    const PADRON_PAGE_SIZE = 25;
+
+    // =========================================================
+    // 4. INICIALIZACIÓN, ALMACENAMIENTO Y NORMALIZACIÓN
+    // =========================================================
+    document.addEventListener('DOMContentLoaded', async () => {
+      initLocalState();
+
+      const codeViewer = document.getElementById('apps-script-code-viewer');
+      if (codeViewer) codeViewer.value = APPS_SCRIPT_TEMPLATE;
+
+      const urlInput = document.getElementById('apps-script-url-input');
+      if (urlInput) urlInput.value = getScriptUrl();
+
+      // Eventos de formularios
+      document.getElementById('parent-verify-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        verifyStudentDni();
+      });
+
+      document.getElementById('admin-login-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleAdminLogin();
+      });
+
+      document.getElementById('admin-add-student-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleAddStudent();
+      });
+
+      document.getElementById('admin-list-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleSaveCandidateList();
+      });
+
+      document.getElementById('change-password-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleChangeAdminPassword();
+      });
+
+      updateConnectionBanner();
+      if (getScriptUrl()) {
+        await syncFromGoogleSheets(false);
+      }
+    });
+
+    function initLocalState() {
+      try {
+        const storedStudents = JSON.parse(localStorage.getItem(LS_KEYS.STUDENTS) || 'null');
+        studentsList = Array.isArray(storedStudents) && storedStudents.length > 0
+          ? storedStudents
+          : [...DEFAULT_STUDENTS_SIBOE];
+      } catch {
+        studentsList = [...DEFAULT_STUDENTS_SIBOE];
+      }
+
+      try {
+        const storedVotes = JSON.parse(localStorage.getItem(LS_KEYS.VOTES) || '[]');
+        votesRecords = Array.isArray(storedVotes) ? storedVotes : [];
+      } catch {
+        votesRecords = [];
+      }
+
+      try {
+        const storedLists = JSON.parse(localStorage.getItem(LS_KEYS.LISTS) || 'null');
+        candidateLists = Array.isArray(storedLists) && storedLists.length > 0
+          ? storedLists
+          : JSON.parse(JSON.stringify(DEFAULT_CANDIDATE_LISTS));
+      } catch {
+        candidateLists = JSON.parse(JSON.stringify(DEFAULT_CANDIDATE_LISTS));
+      }
+    }
+
+    function saveLocalStudents() {
+      localStorage.setItem(LS_KEYS.STUDENTS, JSON.stringify(studentsList));
+    }
+
+    function saveLocalVotes() {
+      localStorage.setItem(LS_KEYS.VOTES, JSON.stringify(votesRecords));
+    }
+
+    function saveLocalLists() {
+      localStorage.setItem(LS_KEYS.LISTS, JSON.stringify(candidateLists));
+    }
+
+    function getScriptUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const queryUrl = (params.get('api') || '').trim();
+      if (queryUrl) return queryUrl;
+      if ((GOOGLE_SCRIPT_URL || '').trim() !== '') return GOOGLE_SCRIPT_URL.trim();
+      return (localStorage.getItem(LS_KEYS.SCRIPT_URL) || '').trim();
+    }
+
+    function updateConnectionBanner(state) {
+      const dot = document.getElementById('sheet-status-dot');
+      const text = document.getElementById('sheet-status-text');
+      if (!dot || !text) return;
+
+      const url = getScriptUrl();
+      if (!url || state === 'disconnected') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        text.className = 'font-semibold text-amber-100';
+        text.textContent = 'Modo Local - Configurar URL Apps Script';
+      } else if (state === 'error') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-red-400';
+        text.className = 'font-semibold text-red-100';
+        text.textContent = 'Error de conexión con Google Sheets (Verifique permisos "Cualquier persona")';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+        text.className = 'font-semibold text-emerald-100';
+        text.textContent = 'Sincronizado con Google Sheets';
+      }
+    }
+
+    function setSyncLoading(isLoading) {
+      const badge = document.getElementById('sync-loading-badge');
+      if (!badge) return;
+      if (isLoading) badge.classList.remove('hidden');
+      else badge.classList.add('hidden');
+    }
+
+    function normalizeSheetVoteRow(row) {
+      const electorRaw = String(row.elector || '').trim().toUpperCase();
+      const parts = electorRaw.split('-').map(p => p.trim());
+      const dniEst = parts[0] || String(row.dni_estudiante || '').trim().toUpperCase();
+      const rol = parts[1] || String(row.rol_elector || '').trim().toUpperCase();
+      const votoTxt = String(row.voto || '').trim();
+      const matchedList = candidateLists.find(l => l.nombre.trim().toUpperCase() === votoTxt.toUpperCase());
+      const st = studentsList.find(s => String(s.dni).trim().toUpperCase() === dniEst);
+
+      return {
+        elector: electorRaw || `${dniEst} - ${rol}`,
+        dni_estudiante: dniEst,
+        rol_elector: rol,
+        voto: votoTxt,
+        opcion_id: votoTxt.toUpperCase().includes('BLANCO') ? 'BLANCO' : (matchedList ? matchedList.id : votoTxt),
+        fecha: String(row.fecha || '').trim(),
+        codigo: String(row.codigo || '').trim(),
+        estudiante: String(row.estudiante || (st ? st.nombre : '')).trim(),
+        grado: st ? st.grado : '',
+        seccion: st ? st.seccion : ''
+      };
+    }
+
+    function normalizeSheetListRow(row) {
+      let parsed = {};
+      if (row.candidatos_json) {
+        try {
+          parsed = typeof row.candidatos_json === 'string' ? JSON.parse(row.candidatos_json) : row.candidatos_json;
+        } catch {
+          parsed = {};
+        }
+      }
+      return {
+        id: String(row.id || parsed.id || 'LISTA_1').trim(),
+        numero: String(row.numero || parsed.numero || '1').trim(),
+        nombre: String(row.nombre || parsed.nombre || 'LISTA N° 1').trim(),
+        lema: String(row.lema || parsed.lema || '').trim(),
+        estado: String(parsed.estado || row.estado || 'ACTIVA').trim().toUpperCase(),
+        presidente: String(parsed.presidente || '').trim(),
+        dni_presidente: String(parsed.dni_presidente || '').trim(),
+        vicepresidente: String(parsed.vicepresidente || '').trim(),
+        dni_vicepresidente: String(parsed.dni_vicepresidente || '').trim(),
+        secretario: String(parsed.secretario || '').trim(),
+        dni_secretario: String(parsed.dni_secretario || '').trim(),
+        tesorero: String(parsed.tesorero || '').trim(),
+        dni_tesorero: String(parsed.dni_tesorero || '').trim(),
+        vocal1: String(parsed.vocal1 || '').trim(),
+        dni_vocal1: String(parsed.dni_vocal1 || '').trim(),
+        vocal2: String(parsed.vocal2 || '').trim(),
+        dni_vocal2: String(parsed.dni_vocal2 || '').trim(),
+        vigilancia1: String(parsed.vigilancia1 || '').trim(),
+        dni_vigilancia1: String(parsed.dni_vigilancia1 || '').trim(),
+        vigilancia2: String(parsed.vigilancia2 || '').trim(),
+        dni_vigilancia2: String(parsed.dni_vigilancia2 || '').trim(),
+        vigilancia3: String(parsed.vigilancia3 || '').trim(),
+        dni_vigilancia3: String(parsed.dni_vigilancia3 || '').trim()
+      };
+    }
+
     // =========================================================
     // 5. TRIPLE TRANSPORTE ANTI-FALLOS (POST + GET + JSONP)
     // =========================================================
