@@ -4,11 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Elecciones Comité APAFA 2027 - 2028 | Sistema de Votación Electrónica</title>
-  <!-- Tailwind CSS vía CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- SheetJS (xlsx) vía CDN para exportar actas en Excel -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <!-- Fuentes institucionales -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
@@ -47,15 +44,12 @@
       color: #1F2937;
       font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
     }
-
     .burgundy-gradient {
       background: linear-gradient(135deg, #8F1527 0%, #7A1120 60%, #5C0B17 100%);
     }
-
     .gold-gradient {
       background: linear-gradient(135deg, #E5C158 0%, #C59B27 55%, #9C7816 100%);
     }
-
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -63,7 +57,6 @@
     .animate-fadeIn {
       animation: fadeIn 0.25s ease-out forwards;
     }
-
     @media print {
       body * { visibility: hidden; }
       .print-target, .print-target * { visibility: visible; }
@@ -81,11 +74,8 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- ========================================================= -->
-  <!-- ENCABEZADO INSTITUCIONAL Y ESTADO DE CONEXIÓN             -->
-  <!-- ========================================================= -->
+  <!-- ENCABEZADO INSTITUCIONAL -->
   <header class="burgundy-gradient text-white shadow-lg border-b-4 border-gold">
-    <!-- Barra superior de estado de sincronización Google Sheets -->
     <div class="bg-burgundy-dark/90 border-b border-gold/25 px-4 py-1.5 text-xs">
       <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2" id="sheet-status-indicator">
@@ -105,10 +95,8 @@
       </div>
     </div>
 
-    <!-- Cuerpo del Encabezado -->
     <div class="max-w-7xl mx-auto px-4 py-4 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-4 text-center sm:text-left">
-        <!-- Emblema SVG Institucional -->
         <div class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-full bg-burgundy-dark border-4 border-gold shadow-xl flex items-center justify-center p-1">
           <svg viewBox="0 0 120 120" class="w-full h-full">
             <defs>
@@ -120,8 +108,6 @@
             </defs>
             <circle cx="60" cy="60" r="56" fill="#5C0B17" stroke="url(#goldGrad)" stroke-width="4"/>
             <circle cx="60" cy="60" r="46" fill="#FAF8F5" stroke="url(#goldGrad)" stroke-width="1.5"/>
-            <path d="M22,78 Q14,60 24,44 M20,70 L14,67 M18,60 L12,56 M20,50 L15,45" stroke="url(#goldGrad)" stroke-width="2" fill="none" stroke-linecap="round"/>
-            <path d="M98,78 Q106,60 96,44 M100,70 L106,67 M102,60 L108,56 M100,50 L105,45" stroke="url(#goldGrad)" stroke-width="2" fill="none" stroke-linecap="round"/>
             <path d="M16,34 Q60,14 104,34 L98,48 Q60,30 22,48 Z" fill="#7A1120" stroke="url(#goldGrad)" stroke-width="2"/>
             <text x="60" y="34" text-anchor="middle" fill="#F7DC79" font-size="13" font-weight="800" font-family="serif" letter-spacing="1">APAFA</text>
             <text x="60" y="45" text-anchor="middle" fill="#FFFFFF" font-size="7.5" font-weight="700">2027 - 2028</text>
@@ -131,7 +117,6 @@
             <path d="M60,80 C60,71 84,71 84,80 Z" fill="#7A1120"/>
             <circle cx="60" cy="70" r="4.5" fill="url(#goldGrad)"/>
             <path d="M51,83 C51,76 69,76 69,83 Z" fill="url(#goldGrad)"/>
-            <path d="M28,84 Q44,80 60,86 Q76,80 92,84 L88,94 Q74,90 60,95 Q46,90 32,94 Z" fill="url(#goldGrad)"/>
           </svg>
         </div>
 
@@ -148,7 +133,6 @@
         </div>
       </div>
 
-      <!-- Botón Acceso Admin / Cerrar Sesión Admin -->
       <div class="shrink-0 self-center sm:self-start">
         <button id="btn-open-admin-modal" type="button" onclick="openAdminLoginModal()"
           class="px-3.5 py-2 rounded-xl bg-black/25 hover:bg-black/40 text-amber-100/90 hover:text-white border border-gold/30 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
@@ -164,7 +148,6 @@
       </div>
     </div>
 
-    <!-- Barra de Navegación Exclusiva del Administrador (4 Pestañas) -->
     <div id="admin-sub-bar" class="hidden bg-burgundy-dark border-t border-gold/30">
       <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div class="flex items-center gap-2 text-xs font-extrabold tracking-wider uppercase text-gold-light">
@@ -178,7 +161,7 @@
           </button>
           <button type="button" onclick="switchAdminTab('padron')" id="admin-tab-padron"
             class="px-3.5 py-2 rounded-lg text-xs font-semibold text-white/85 hover:bg-white/10 transition cursor-pointer">
-            B. Padrón de Alumnos (<span id="admin-tab-student-count">783</span>)
+            B. Padrón de Alumnos (<span id="admin-tab-student-count">0</span>)
           </button>
           <button type="button" onclick="switchAdminTab('listas')" id="admin-tab-listas"
             class="px-3.5 py-2 rounded-lg text-xs font-semibold text-white/85 hover:bg-white/10 transition cursor-pointer">
@@ -193,17 +176,11 @@
     </div>
   </header>
 
-  <!-- ========================================================= -->
-  <!-- CONTENIDO PRINCIPAL                                       -->
-  <!-- ========================================================= -->
+  <!-- CONTENIDO PRINCIPAL -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:py-8">
 
-    <!-- ======================================================= -->
-    <!-- 1. VISTA PÚBLICA: PADRES DE FAMILIA (SOLO LOGIN + VOTO) -->
-    <!-- ======================================================= -->
+    <!-- 1. VISTA PÚBLICA: PADRES DE FAMILIA -->
     <section id="parent-portal-view" class="space-y-6">
-
-      <!-- PASO 1: VERIFICACIÓN POR DNI DE ESTUDIANTE + SELECCIÓN PADRE / MADRE -->
       <div id="parent-step-login" class="max-w-2xl mx-auto bg-white rounded-2xl shadow-lg border border-stone-200 overflow-hidden animate-fadeIn">
         <div class="bg-burgundy-soft border-b border-burgundy/15 px-6 py-5">
           <div class="flex items-center gap-3">
@@ -234,10 +211,8 @@
             </div>
           </form>
 
-          <!-- Alerta de error o bloqueo -->
           <div id="parent-login-feedback" class="hidden p-4 rounded-xl border text-sm"></div>
 
-          <!-- Tarjeta de Resultado de Verificación y Selección PADRE / MADRE -->
           <div id="student-quota-card" class="hidden space-y-5 pt-2 border-t border-stone-200 animate-fadeIn">
             <div class="bg-ivory border-2 border-gold/50 rounded-2xl p-4 sm:p-5">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -255,18 +230,14 @@
               </div>
             </div>
 
-            <!-- Cupos Familiares: Cupo 1 PADRE y Cupo 2 MADRE -->
             <div id="quota-selection-area" class="space-y-4">
               <p class="text-sm font-bold text-stone-700">Seleccione quién va a emitir su voto en este momento:</p>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <!-- CUPO 1: PADRE -->
                 <button type="button" id="btn-select-role-PADRE" onclick="selectVoterRole('PADRE')"
                   class="text-left p-4 rounded-2xl border-2 border-stone-300 bg-white hover:border-burgundy transition-all flex items-start justify-between gap-3 cursor-pointer">
                   <div class="flex items-start gap-3">
-                    <div class="w-11 h-11 rounded-xl bg-burgundy-soft text-burgundy flex items-center justify-center font-black text-base shrink-0">
-                      P
-                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-burgundy-soft text-burgundy flex items-center justify-center font-black text-base shrink-0">P</div>
                     <div>
                       <div class="font-extrabold text-stone-900 text-base">Cupo 1: PADRE</div>
                       <div id="status-role-PADRE" class="text-xs font-semibold text-emerald-700 mt-0.5">Disponible para votar</div>
@@ -275,13 +246,10 @@
                   <div id="radio-role-PADRE" class="w-6 h-6 rounded-full border-2 border-stone-400 flex items-center justify-center shrink-0 mt-1"></div>
                 </button>
 
-                <!-- CUPO 2: MADRE -->
                 <button type="button" id="btn-select-role-MADRE" onclick="selectVoterRole('MADRE')"
                   class="text-left p-4 rounded-2xl border-2 border-stone-300 bg-white hover:border-burgundy transition-all flex items-start justify-between gap-3 cursor-pointer">
                   <div class="flex items-start gap-3">
-                    <div class="w-11 h-11 rounded-xl bg-gold-soft text-gold-dark flex items-center justify-center font-black text-base shrink-0">
-                      M
-                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-gold-soft text-gold-dark flex items-center justify-center font-black text-base shrink-0">M</div>
                     <div>
                       <div class="font-extrabold text-stone-900 text-base">Cupo 2: MADRE</div>
                       <div id="status-role-MADRE" class="text-xs font-semibold text-emerald-700 mt-0.5">Disponible para votar</div>
@@ -301,19 +269,14 @@
         </div>
       </div>
 
-      <!-- PASO 2: CÉDULA DE SUFRAGIO OFICIAL -->
+      <!-- PASO 2: CÉDULA -->
       <div id="parent-step-ballot" class="hidden space-y-6 animate-fadeIn">
-        <!-- Banner superior con datos del elector (PADRE o MADRE) y del estudiante -->
         <div class="bg-white border-2 border-burgundy/25 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
           <div class="flex items-center gap-4">
-            <div class="w-12 h-12 rounded-xl burgundy-gradient text-white flex items-center justify-center font-black text-lg shrink-0 shadow" id="ballot-role-avatar">
-              P
-            </div>
+            <div class="w-12 h-12 rounded-xl burgundy-gradient text-white flex items-center justify-center font-black text-lg shrink-0 shadow" id="ballot-role-avatar">P</div>
             <div>
               <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold uppercase bg-burgundy text-white" id="ballot-role-badge">
-                  ELECTOR: PADRE
-                </span>
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold uppercase bg-burgundy text-white" id="ballot-role-badge">ELECTOR: PADRE</span>
                 <span class="text-xs font-bold text-stone-500">DNI Estudiante: <strong class="font-mono text-stone-800" id="ballot-student-dni">-</strong></span>
               </div>
               <h3 class="text-lg font-extrabold text-stone-900 mt-1" id="ballot-student-name">-</h3>
@@ -326,7 +289,6 @@
           </button>
         </div>
 
-        <!-- Cédula Oficial -->
         <div class="bg-white rounded-2xl shadow-lg border-2 border-burgundy/20 overflow-hidden">
           <div class="burgundy-gradient px-6 py-4 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div class="flex items-center gap-3">
@@ -336,18 +298,11 @@
                 <p class="text-xs text-amber-100">Seleccione la lista candidata de su preferencia o marque Voto en Blanco.</p>
               </div>
             </div>
-            <span class="text-xs font-bold bg-black/25 px-3 py-1 rounded-full border border-gold/40 text-gold-light self-start sm:self-center">
-              Sufragio Secreto
-            </span>
+            <span class="text-xs font-bold bg-black/25 px-3 py-1 rounded-full border border-gold/40 text-gold-light self-start sm:self-center">Sufragio Secreto</span>
           </div>
 
           <div class="p-6 space-y-6">
-            <!-- Contenedor dinámico de Listas Activas + Voto en Blanco -->
-            <div id="ballot-options-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <!-- Se renderiza dinámicamente -->
-            </div>
-
-            <!-- Barra inferior de emisión -->
+            <div id="ballot-options-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-6"></div>
             <div class="pt-4 border-t border-stone-200 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div class="text-sm text-stone-600">
                 Opción marcada: <strong id="ballot-selection-label" class="text-burgundy">Ninguna opción seleccionada</strong>
@@ -362,7 +317,7 @@
         </div>
       </div>
 
-      <!-- PASO 3: CONSTANCIA DE SUFRAGIO OFICIAL -->
+      <!-- PASO 3: CONSTANCIA -->
       <div id="parent-step-receipt" class="hidden max-w-2xl mx-auto animate-fadeIn">
         <div id="printable-constancia" class="bg-white rounded-2xl shadow-xl border-2 border-gold overflow-hidden">
           <div class="burgundy-gradient text-white px-6 py-6 text-center border-b-4 border-gold">
@@ -401,23 +356,18 @@
             <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-start gap-2.5">
               <svg class="w-5 h-5 shrink-0 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
               <div class="space-y-1">
-                <div id="constancia-sync-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">
-                  Sincronizado en Google Sheets
-                </div>
-                <p>
-                  <strong>Voto Secreto y Auditado:</strong> Su voto ha sido contabilizado de forma anónima. Esta constancia acredita el uso del cupo familiar correspondiente.
-                </p>
+                <div id="constancia-sync-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">Sincronizado en Google Sheets</div>
+                <p><strong>Voto Secreto y Auditado:</strong> Su voto ha sido contabilizado de forma anónima.</p>
               </div>
             </div>
 
             <div class="flex flex-col sm:flex-row gap-3 pt-2 no-print">
               <button type="button" onclick="printElement('printable-constancia')"
-                class="flex-1 px-5 py-3.5 rounded-xl bg-burgundy hover:bg-burgundy-dark text-white font-bold shadow transition flex items-center justify-center gap-2 cursor-pointer">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                class="flex-1 px-5 py-3.5 rounded-xl bg-burgundy hover:bg-burgundy-dark text-white font-bold shadow transition cursor-pointer">
                 Imprimir Constancia
               </button>
               <button type="button" onclick="finishAndReturnHome()"
-                class="flex-1 px-5 py-3.5 rounded-xl bg-gold hover:bg-gold-light text-burgundy-dark font-extrabold shadow transition flex items-center justify-center gap-2 cursor-pointer">
+                class="flex-1 px-5 py-3.5 rounded-xl bg-gold hover:bg-gold-light text-burgundy-dark font-extrabold shadow transition cursor-pointer">
                 Finalizar y Volver al Inicio
               </button>
             </div>
@@ -426,47 +376,37 @@
       </div>
     </section>
 
-    <!-- ======================================================= -->
-    <!-- 2. PANEL DE ADMINISTRADOR (4 PESTAÑAS - SIN VOTACIÓN)   -->
-    <!-- ======================================================= -->
+    <!-- 2. PANEL ADMINISTRADOR -->
     <section id="admin-portal-view" class="hidden space-y-6 animate-fadeIn">
-
-      <!-- PESTAÑA A: RESULTADOS Y ESCRUTINIO -->
       <div id="admin-panel-resultados" class="space-y-6">
         <div class="bg-white rounded-2xl shadow-md border border-stone-200 p-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-stone-200">
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-burgundy">Escrutinio Oficial en Tiempo Real</span>
-                <span id="admin-autosync-badge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
-                  Auto-sincronización activa (cada 15s)
-                </span>
+                <span id="admin-autosync-badge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Auto-sincronización activa (cada 15s)</span>
               </div>
               <h2 class="text-2xl font-extrabold text-stone-900 mt-1">Resultados Generales APAFA 2027 - 2028</h2>
               <p class="text-sm text-stone-600">Cálculo basado en 2 votos posibles por cada estudiante matriculado (Padre y Madre).</p>
             </div>
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="syncFromGoogleSheets(true)"
-                class="px-4 py-2.5 rounded-xl bg-burgundy-soft hover:bg-burgundy/15 text-burgundy border border-burgundy/30 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                Sincronizar Ahora con Google Sheets
+                class="px-4 py-2.5 rounded-xl bg-burgundy-soft hover:bg-burgundy/15 text-burgundy border border-burgundy/30 text-xs font-bold transition cursor-pointer">
+                Sincronizar Ahora
               </button>
               <button type="button" onclick="exportActaExcel()"
-                class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow transition flex items-center gap-1.5 cursor-pointer">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow transition cursor-pointer">
                 Descargar Acta Excel
               </button>
             </div>
           </div>
 
-          <!-- Tarjetas KPI -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 my-6">
             <div class="p-4 rounded-2xl bg-ivory border border-gold/40">
               <div class="text-xs font-bold uppercase text-stone-500">Total Votos Emitidos</div>
               <div class="text-3xl font-black text-burgundy mt-1" id="kpi-total-votos">0</div>
-              <div class="text-xs text-stone-600 mt-1" id="kpi-votos-posibles">de 1,566 votos posibles (0.0%)</div>
+              <div class="text-xs text-stone-600 mt-1" id="kpi-votos-posibles">de 0 votos posibles (0.0%)</div>
             </div>
-
             <div class="p-4 rounded-2xl bg-burgundy-soft border border-burgundy/20">
               <div class="text-xs font-bold uppercase text-burgundy">Participación Padre vs Madre</div>
               <div class="flex items-baseline gap-3 mt-1">
@@ -474,15 +414,13 @@
                 <span class="text-stone-400">|</span>
                 <div><span class="text-2xl font-black text-stone-900" id="kpi-votos-madre">0</span> <span class="text-xs font-bold text-gold-dark">Madres</span></div>
               </div>
-              <div class="text-xs text-stone-500 mt-1" id="kpi-alumnos-count">783 alumnos en padrón</div>
+              <div class="text-xs text-stone-500 mt-1" id="kpi-alumnos-count">0 alumnos en padrón</div>
             </div>
-
             <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
               <div class="text-xs font-bold uppercase text-emerald-800">Votos a Listas Candidatas</div>
               <div class="text-3xl font-black text-emerald-700 mt-1" id="kpi-votos-listas">0</div>
-              <div class="text-xs font-semibold text-emerald-700/80 mt-1" id="kpi-votos-listas-pct">0.0% de votos válidos</div>
+              <div class="text-xs font-semibold text-emerald-700/80 mt-1" id="kpi-votos-listas-pct">0.0% del total emitido</div>
             </div>
-
             <div class="p-4 rounded-2xl bg-stone-100 border border-stone-200">
               <div class="text-xs font-bold uppercase text-stone-600">Votos en Blanco</div>
               <div class="text-3xl font-black text-stone-800 mt-1" id="kpi-votos-blanco">0</div>
@@ -490,17 +428,12 @@
             </div>
           </div>
 
-          <!-- Barras de Progreso Comparativas por Lista y Voto en Blanco -->
-          <div id="results-bars-container" class="space-y-4">
-            <!-- Generado dinámicamente por JS -->
-          </div>
+          <div id="results-bars-container" class="space-y-4"></div>
         </div>
 
-        <!-- Tabla Resumen por Grado y Sección -->
         <div class="bg-white rounded-2xl shadow-md border border-stone-200 overflow-hidden">
           <div class="px-6 py-4 border-b border-stone-200 bg-ivory">
-            <h3 class="text-lg font-extrabold text-stone-900">Participación por Grado y Sección (1° a 5° Secundaria)</h3>
-            <p class="text-xs text-stone-500">Desglose de asistencia electoral de Padres y Madres por sección.</p>
+            <h3 class="text-lg font-extrabold text-stone-900">Participación por Grado y Sección</h3>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
@@ -520,20 +453,16 @@
           </div>
         </div>
 
-        <!-- Registro Cronológico de Participación -->
         <div class="bg-white rounded-2xl shadow-md border border-stone-200 overflow-hidden">
           <div class="px-6 py-4 border-b border-stone-200 bg-ivory flex items-center justify-between">
-            <div>
-              <h3 class="text-lg font-extrabold text-stone-900">Registro de Votos Sincronizados (Todas las PCs / Celulares)</h3>
-              <p class="text-xs text-stone-500">Detalle sincronizado desde la hoja «votos» de Google Sheets.</p>
-            </div>
+            <h3 class="text-lg font-extrabold text-stone-900">Registro de Votos Sincronizados</h3>
             <span class="text-xs font-bold text-burgundy bg-burgundy-soft px-3 py-1 rounded-full" id="chronological-count">0 registros</span>
           </div>
           <div class="overflow-x-auto max-h-96">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
               <thead class="bg-stone-100 text-stone-700 text-xs uppercase sticky top-0">
                 <tr>
-                  <th class="py-3 px-4 border-b">Elector (DNI - Rol)</th>
+                  <th class="py-3 px-4 border-b">Elector</th>
                   <th class="py-3 px-4 border-b">Estudiante</th>
                   <th class="py-3 px-4 border-b">Grado / Sección</th>
                   <th class="py-3 px-4 border-b text-center">Voto Emitido</th>
@@ -547,30 +476,24 @@
         </div>
       </div>
 
-      <!-- PESTAÑA B: PADRÓN DE ALUMNOS (AÑADIR / ELIMINAR) -->
+      <!-- PESTAÑA B: PADRÓN -->
       <div id="admin-panel-padron" class="hidden space-y-6">
-        <!-- Formulario Superior para Añadir Alumno -->
         <div class="bg-white rounded-2xl shadow-md border border-stone-200 p-6">
           <div class="border-b border-stone-200 pb-4 mb-5">
-            <span class="text-xs font-bold uppercase tracking-wider text-burgundy">Gestión de Padrón SIBOE</span>
             <h2 class="text-xl font-extrabold text-stone-900">Añadir Nuevo Alumno al Padrón</h2>
-            <p class="text-xs text-stone-500">El estudiante quedará habilitado inmediatamente con sus 2 cupos familiares (Padre y Madre) y se sincronizará con Google Sheets.</p>
           </div>
-
           <form id="admin-add-student-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
             <div>
-              <label class="block text-xs font-bold text-stone-700 mb-1">DNI / Código SIBOE *</label>
-              <input type="text" id="new-student-dni" required maxlength="14" placeholder="Ej. 78945612"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 font-mono text-sm focus:border-burgundy outline-none uppercase" />
+              <label class="block text-xs font-bold text-stone-700 mb-1">DNI / Código *</label>
+              <input type="text" id="new-student-dni" required maxlength="14" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 font-mono text-sm uppercase" />
             </div>
             <div class="lg:col-span-2">
               <label class="block text-xs font-bold text-stone-700 mb-1">Apellidos y Nombres *</label>
-              <input type="text" id="new-student-name" required placeholder="APELLIDO PATERNO MATERNO, NOMBRES"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:border-burgundy outline-none uppercase" />
+              <input type="text" id="new-student-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm uppercase" />
             </div>
             <div>
               <label class="block text-xs font-bold text-stone-700 mb-1">Grado *</label>
-              <select id="new-student-grado" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:border-burgundy outline-none">
+              <select id="new-student-grado" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white">
                 <option value="1° Secundaria">1° Secundaria</option>
                 <option value="2° Secundaria">2° Secundaria</option>
                 <option value="3° Secundaria">3° Secundaria</option>
@@ -581,7 +504,7 @@
             <div class="flex gap-2">
               <div class="w-24">
                 <label class="block text-xs font-bold text-stone-700 mb-1">Sección *</label>
-                <select id="new-student-seccion" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:border-burgundy outline-none">
+                <select id="new-student-seccion" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white">
                   <option value="A">A</option>
                   <option value="B">B</option>
                   <option value="C">C</option>
@@ -589,44 +512,25 @@
                   <option value="E">E</option>
                 </select>
               </div>
-              <button type="submit"
-                class="flex-1 py-2.5 px-4 rounded-xl burgundy-gradient hover:opacity-95 text-white font-extrabold text-xs shadow transition cursor-pointer">
-                + Añadir Alumno
-              </button>
+              <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl burgundy-gradient text-white font-extrabold text-xs shadow cursor-pointer">+ Añadir</button>
             </div>
           </form>
-
           <div id="add-student-feedback" class="hidden mt-4 p-3 rounded-xl border text-xs font-semibold"></div>
         </div>
 
-        <!-- Tabla Paginada / Filtrable del Padrón -->
         <div class="bg-white rounded-2xl shadow-md border border-stone-200 overflow-hidden">
           <div class="p-6 border-b border-stone-200 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h3 class="text-lg font-extrabold text-stone-900">Padrón Electoral de Estudiantes (<span id="padron-total-label">783</span>)</h3>
-                <p class="text-xs text-stone-500">Visualiza el estado de los 2 votos por estudiante (Padre y Madre) y permite eliminar registros.</p>
-              </div>
+              <h3 class="text-lg font-extrabold text-stone-900">Padrón Electoral (<span id="padron-total-label">0</span>)</h3>
               <div class="flex items-center gap-2">
-                <button type="button" onclick="changePadronPage(-1)" id="btn-padron-prev"
-                  class="px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-bold hover:bg-stone-100 disabled:opacity-40 cursor-pointer">
-                  &larr; Anterior
-                </button>
+                <button type="button" onclick="changePadronPage(-1)" id="btn-padron-prev" class="px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-bold cursor-pointer">&larr; Anterior</button>
                 <span class="text-xs font-bold text-stone-700" id="padron-page-indicator">Página 1</span>
-                <button type="button" onclick="changePadronPage(1)" id="btn-padron-next"
-                  class="px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-bold hover:bg-stone-100 disabled:opacity-40 cursor-pointer">
-                  Siguiente &rarr;
-                </button>
+                <button type="button" onclick="changePadronPage(1)" id="btn-padron-next" class="px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-bold cursor-pointer">Siguiente &rarr;</button>
               </div>
             </div>
-
-            <!-- Filtros -->
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <input type="text" id="filter-padron-search" oninput="resetPadronPageAndRender()"
-                placeholder="Buscar por DNI o Apellidos..."
-                class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:border-burgundy outline-none" />
-              <select id="filter-padron-grado" onchange="resetPadronPageAndRender()"
-                class="px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:border-burgundy outline-none">
+              <input type="text" id="filter-padron-search" oninput="resetPadronPageAndRender()" placeholder="Buscar por DNI o Apellidos..." class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm" />
+              <select id="filter-padron-grado" onchange="resetPadronPageAndRender()" class="px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white">
                 <option value="ALL">Todos los Grados</option>
                 <option value="1° Secundaria">1° Secundaria</option>
                 <option value="2° Secundaria">2° Secundaria</option>
@@ -634,8 +538,7 @@
                 <option value="4° Secundaria">4° Secundaria</option>
                 <option value="5° Secundaria">5° Secundaria</option>
               </select>
-              <select id="filter-padron-seccion" onchange="resetPadronPageAndRender()"
-                class="px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:border-burgundy outline-none">
+              <select id="filter-padron-seccion" onchange="resetPadronPageAndRender()" class="px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white">
                 <option value="ALL">Todas las Secciones</option>
                 <option value="A">Sección A</option>
                 <option value="B">Sección B</option>
@@ -645,7 +548,6 @@
               </select>
             </div>
           </div>
-
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
               <thead class="bg-stone-100 text-stone-700 text-xs uppercase">
@@ -655,7 +557,7 @@
                   <th class="py-3 px-4 border-b">Apellidos y Nombres</th>
                   <th class="py-3 px-4 border-b">Grado</th>
                   <th class="py-3 px-4 border-b text-center">Sección</th>
-                  <th class="py-3 px-4 border-b text-center">Estado Familiar (2 Cupos)</th>
+                  <th class="py-3 px-4 border-b text-center">Estado Familiar</th>
                   <th class="py-3 px-4 border-b text-right">Acción</th>
                 </tr>
               </thead>
@@ -665,256 +567,147 @@
         </div>
       </div>
 
-      <!-- PESTAÑA C: LISTAS CANDIDATAS (AÑADIR / ACTUALIZAR) -->
+      <!-- PESTAÑA C: LISTAS -->
       <div id="admin-panel-listas" class="hidden space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Formulario Añadir / Editar Lista -->
           <div class="lg:col-span-7 bg-white rounded-2xl shadow-md border border-stone-200 p-6">
             <div class="flex items-center justify-between border-b border-stone-200 pb-4 mb-5">
-              <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-burgundy">Gestión de Candidaturas</span>
-                <h2 class="text-xl font-extrabold text-stone-900" id="list-form-title">Añadir Nueva Lista Candidata</h2>
-              </div>
-              <button type="button" id="btn-cancel-edit-list" onclick="resetListForm()"
-                class="hidden px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold cursor-pointer">
-                Cancelar Edición
-              </button>
+              <h2 class="text-xl font-extrabold text-stone-900" id="list-form-title">Añadir / Editar Lista Candidata</h2>
+              <button type="button" id="btn-cancel-edit-list" onclick="resetListForm()" class="hidden px-3 py-1.5 rounded-lg bg-stone-100 text-xs font-bold cursor-pointer">Cancelar</button>
             </div>
-
             <form id="admin-list-form" class="space-y-4">
               <input type="hidden" id="edit-list-id" value="" />
-
               <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
                 <div>
-                  <label class="block text-xs font-bold text-stone-700 mb-1">N° de Lista *</label>
-                  <input type="number" id="list-numero" required min="1" placeholder="Ej. 2"
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-black focus:border-burgundy outline-none" />
+                  <label class="block text-xs font-bold text-stone-700 mb-1">N° Lista *</label>
+                  <input type="number" id="list-numero" required min="1" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-black" />
                 </div>
                 <div class="sm:col-span-2">
-                  <label class="block text-xs font-bold text-stone-700 mb-1">Nombre de la Lista *</label>
-                  <input type="text" id="list-nombre" required placeholder="Ej. LISTA N° 2"
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-bold focus:border-burgundy outline-none" />
+                  <label class="block text-xs font-bold text-stone-700 mb-1">Nombre *</label>
+                  <input type="text" id="list-nombre" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-bold" />
                 </div>
                 <div>
-                  <label class="block text-xs font-bold text-stone-700 mb-1">Estado en Cédula *</label>
-                  <select id="list-estado" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-bold bg-white focus:border-burgundy outline-none">
-                    <option value="ACTIVA">ACTIVA (Visible)</option>
-                    <option value="INACTIVA">INACTIVA (Oculta)</option>
+                  <label class="block text-xs font-bold text-stone-700 mb-1">Estado *</label>
+                  <select id="list-estado" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-bold bg-white">
+                    <option value="ACTIVA">ACTIVA</option>
+                    <option value="INACTIVA">INACTIVA</option>
                   </select>
                 </div>
               </div>
-
               <div>
-                <label class="block text-xs font-bold text-stone-700 mb-1">Lema o Propuesta Principal</label>
-                <input type="text" id="list-lema" placeholder="Ej. Compromiso y transparencia por nuestros hijos"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:border-burgundy outline-none" />
+                <label class="block text-xs font-bold text-stone-700 mb-1">Lema</label>
+                <input type="text" id="list-lema" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm" />
               </div>
-
-              <div class="pt-2 border-t border-stone-200">
-                <h3 class="text-xs font-extrabold uppercase tracking-wider text-burgundy mb-3">Integrantes del Comité Directivo y Vigilancia (Nombre y DNI)</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
-                    <label class="block text-[11px] font-bold text-burgundy">Presidente(a) *</label>
-                    <input type="text" id="cargo-presidente" required placeholder="Nombres y Apellidos"
-                      class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-white focus:border-burgundy outline-none" />
-                    <input type="text" id="dni-presidente" placeholder="DNI (Opcional)" maxlength="12"
-                      class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-mono bg-white focus:border-burgundy outline-none" />
-                  </div>
-                  <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
-                    <label class="block text-[11px] font-bold text-burgundy">Vicepresidente(a) *</label>
-                    <input type="text" id="cargo-vicepresidente" required placeholder="Nombres y Apellidos"
-                      class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-white focus:border-burgundy outline-none" />
-                    <input type="text" id="dni-vicepresidente" placeholder="DNI (Opcional)" maxlength="12"
-                      class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-mono bg-white focus:border-burgundy outline-none" />
-                  </div>
-                  <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
-                    <label class="block text-[11px] font-bold text-burgundy">Secretario(a) *</label>
-                    <input type="text" id="cargo-secretario" required placeholder="Nombres y Apellidos"
-                      class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-white focus:border-burgundy outline-none" />
-                    <input type="text" id="dni-secretario" placeholder="DNI (Opcional)" maxlength="12"
-                      class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-mono bg-white focus:border-burgundy outline-none" />
-                  </div>
-                  <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
-                    <label class="block text-[11px] font-bold text-burgundy">Tesorero(a) *</label>
-                    <input type="text" id="cargo-tesorero" required placeholder="Nombres y Apellidos"
-                      class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-white focus:border-burgundy outline-none" />
-                    <input type="text" id="dni-tesorero" placeholder="DNI (Opcional)" maxlength="12"
-                      class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-mono bg-white focus:border-burgundy outline-none" />
-                  </div>
-                  <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
-                    <label class="block text-[11px] font-bold text-stone-700">Vocal 1</label>
-                    <input type="text" id="cargo-vocal1" placeholder="Nombres y Apellidos"
-                      class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-white focus:border-burgundy outline-none" />
-                    <input type="text" id="dni-vocal1" placeholder="DNI (Opcional)" maxlength="12"
-                      class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-mono bg-white focus:border-burgundy outline-none" />
-                  </div>
-                  <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
-                    <label class="block text-[11px] font-bold text-stone-700">Vocal 2</label>
-                    <input type="text" id="cargo-vocal2" placeholder="Nombres y Apellidos o Por designar"
-                      class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-white focus:border-burgundy outline-none" />
-                    <input type="text" id="dni-vocal2" placeholder="DNI (Opcional)" maxlength="12"
-                      class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-mono bg-white focus:border-burgundy outline-none" />
-                  </div>
-                  <div class="p-2.5 rounded-xl bg-gold-soft/40 border border-gold/30 space-y-1.5">
-                    <label class="block text-[11px] font-bold text-gold-dark">Comité de Vigilancia 1</label>
-                    <input type="text" id="cargo-vigilancia1" placeholder="Nombres y Apellidos"
-                      class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-white focus:border-burgundy outline-none" />
-                    <input type="text" id="dni-vigilancia1" placeholder="DNI (Opcional)" maxlength="12"
-                      class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-mono bg-white focus:border-burgundy outline-none" />
-                  </div>
-                  <div class="p-2.5 rounded-xl bg-gold-soft/40 border border-gold/30 space-y-1.5">
-                    <label class="block text-[11px] font-bold text-gold-dark">Comité de Vigilancia 2</label>
-                    <input type="text" id="cargo-vigilancia2" placeholder="Nombres y Apellidos"
-                      class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-white focus:border-burgundy outline-none" />
-                    <input type="text" id="dni-vigilancia2" placeholder="DNI (Opcional)" maxlength="12"
-                      class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-mono bg-white focus:border-burgundy outline-none" />
-                  </div>
-                  <div class="sm:col-span-2 p-2.5 rounded-xl bg-gold-soft/40 border border-gold/30 space-y-1.5">
-                    <label class="block text-[11px] font-bold text-gold-dark">Comité de Vigilancia 3 (Opcional)</label>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <input type="text" id="cargo-vigilancia3" placeholder="Nombres y Apellidos"
-                        class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-white focus:border-burgundy outline-none" />
-                      <input type="text" id="dni-vigilancia3" placeholder="DNI (Opcional)" maxlength="12"
-                        class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-mono bg-white focus:border-burgundy outline-none" />
-                    </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
+                  <label class="block text-[11px] font-bold text-burgundy">Presidente(a) *</label>
+                  <input type="text" id="cargo-presidente" required class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-white" />
+                  <input type="text" id="dni-presidente" placeholder="DNI" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-mono bg-white" />
+                </div>
+                <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
+                  <label class="block text-[11px] font-bold text-burgundy">Vicepresidente(a) *</label>
+                  <input type="text" id="cargo-vicepresidente" required class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-white" />
+                  <input type="text" id="dni-vicepresidente" placeholder="DNI" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-mono bg-white" />
+                </div>
+                <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
+                  <label class="block text-[11px] font-bold text-burgundy">Secretario(a) *</label>
+                  <input type="text" id="cargo-secretario" required class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-white" />
+                  <input type="text" id="dni-secretario" placeholder="DNI" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-mono bg-white" />
+                </div>
+                <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
+                  <label class="block text-[11px] font-bold text-burgundy">Tesorero(a) *</label>
+                  <input type="text" id="cargo-tesorero" required class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-white" />
+                  <input type="text" id="dni-tesorero" placeholder="DNI" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-mono bg-white" />
+                </div>
+                <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
+                  <label class="block text-[11px] font-bold text-stone-700">Vocal 1</label>
+                  <input type="text" id="cargo-vocal1" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-white" />
+                  <input type="text" id="dni-vocal1" placeholder="DNI" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-mono bg-white" />
+                </div>
+                <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
+                  <label class="block text-[11px] font-bold text-stone-700">Vocal 2</label>
+                  <input type="text" id="cargo-vocal2" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-white" />
+                  <input type="text" id="dni-vocal2" placeholder="DNI" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-mono bg-white" />
+                </div>
+                <div class="p-2.5 rounded-xl bg-gold-soft/40 border border-gold/30 space-y-1.5">
+                  <label class="block text-[11px] font-bold text-gold-dark">Vigilancia 1</label>
+                  <input type="text" id="cargo-vigilancia1" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-white" />
+                  <input type="text" id="dni-vigilancia1" placeholder="DNI" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-mono bg-white" />
+                </div>
+                <div class="p-2.5 rounded-xl bg-gold-soft/40 border border-gold/30 space-y-1.5">
+                  <label class="block text-[11px] font-bold text-gold-dark">Vigilancia 2</label>
+                  <input type="text" id="cargo-vigilancia2" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-white" />
+                  <input type="text" id="dni-vigilancia2" placeholder="DNI" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-mono bg-white" />
+                </div>
+                <div class="sm:col-span-2 p-2.5 rounded-xl bg-gold-soft/40 border border-gold/30 space-y-1.5">
+                  <label class="block text-[11px] font-bold text-gold-dark">Vigilancia 3</label>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input type="text" id="cargo-vigilancia3" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-white" />
+                    <input type="text" id="dni-vigilancia3" placeholder="DNI" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-mono bg-white" />
                   </div>
                 </div>
               </div>
-
               <div id="list-form-feedback" class="hidden p-3 rounded-xl border text-xs font-semibold"></div>
-
-              <button type="submit" id="btn-submit-list"
-                class="w-full py-3.5 rounded-xl burgundy-gradient hover:opacity-95 text-white font-extrabold text-sm shadow transition cursor-pointer">
-                Guardar Lista Candidata
-              </button>
+              <button type="submit" id="btn-submit-list" class="w-full py-3.5 rounded-xl burgundy-gradient text-white font-extrabold text-sm shadow cursor-pointer">Guardar Lista</button>
             </form>
           </div>
 
-          <!-- Listado de Listas Registradas -->
-          <div class="lg:col-span-5 space-y-4">
-            <div class="bg-white rounded-2xl shadow-md border border-stone-200 p-6">
-              <h3 class="text-lg font-extrabold text-stone-900 mb-1">Listas Registradas</h3>
-              <p class="text-xs text-stone-500 mb-4">Presione «Editar / Actualizar Lista» para modificar integrantes, lema o estado.</p>
-              <div id="admin-lists-cards" class="space-y-4">
-                <!-- Generado dinámicamente -->
-              </div>
-            </div>
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-md border border-stone-200 p-6">
+            <h3 class="text-lg font-extrabold text-stone-900 mb-4">Listas Registradas</h3>
+            <div id="admin-lists-cards" class="space-y-4"></div>
           </div>
         </div>
       </div>
 
-      <!-- PESTAÑA D: CONEXIÓN GOOGLE SHEETS Y ACTA -->
+      <!-- PESTAÑA D: CONEXIÓN -->
       <div id="admin-panel-conexion" class="hidden space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- Configuración de Google Apps Script Web App -->
           <div class="bg-white rounded-2xl shadow-md border border-stone-200 p-6 space-y-5">
             <div class="border-b border-stone-200 pb-4">
-              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Sincronización en la Nube</span>
               <h2 class="text-xl font-extrabold text-stone-900">Conexión con Google Sheets</h2>
               <p class="text-xs text-stone-600 mt-1">
                 Hoja vinculada: <a href="https://docs.google.com/spreadsheets/d/1qfh8aBK6oj-oLWOq7FeNZasjzsEq4YrF6gJ5HneDvnw/edit" target="_blank" class="text-burgundy underline font-bold">Abrir Google Sheet APAFA</a>
               </p>
             </div>
-
             <div class="space-y-3">
-              <div id="github-hardcode-warning" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900">
-                <strong>Aviso importante para GitHub Pages:</strong> La constante <code>GOOGLE_SCRIPT_URL</code> en la línea 1 del bloque <code>&lt;script&gt;</code> de <code>index.html</code> aún está vacía. Si solo guarda la URL aquí (en este navegador), otras PCs o celulares no la tendrán. Pegue su URL <code>/exec</code> dentro de <code>const GOOGLE_SCRIPT_URL = "...";</code> en <code>index.html</code> antes de subirlo a GitHub.
-              </div>
-              <label class="block text-xs font-bold text-stone-700">URL del Web App de Google Apps Script (.../exec)</label>
-              <input type="url" id="apps-script-url-input" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 font-mono text-xs focus:border-burgundy outline-none" />
+              <label class="block text-xs font-bold text-stone-700">URL del Web App (.../exec)</label>
+              <input type="url" id="apps-script-url-input" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 font-mono text-xs" />
               <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="saveAppsScriptUrl()"
-                  class="px-4 py-2.5 rounded-xl burgundy-gradient text-white font-bold text-xs shadow cursor-pointer">
-                  Guardar URL y Conectar
-                </button>
-                <button type="button" onclick="testConnectionAndSyncLists()"
-                  class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow cursor-pointer">
-                  Probar Conexión y Sincronizar Listas
-                </button>
-                <button type="button" onclick="uploadInitialDataToSheet()"
-                  class="px-4 py-2.5 rounded-xl bg-gold hover:bg-gold-light text-burgundy-dark font-extrabold text-xs shadow cursor-pointer">
-                  Subir Padrón Inicial al Sheet
-                </button>
+                <button type="button" onclick="saveAppsScriptUrl()" class="px-4 py-2.5 rounded-xl burgundy-gradient text-white font-bold text-xs shadow cursor-pointer">Guardar y Conectar</button>
+                <button type="button" onclick="testConnectionAndSyncLists()" class="px-4 py-2.5 rounded-xl bg-emerald-700 text-white font-bold text-xs shadow cursor-pointer">Probar y Sincronizar Listas</button>
               </div>
               <div id="sheet-config-feedback" class="hidden p-3 rounded-xl border text-xs font-semibold"></div>
             </div>
-
-            <!-- Visor del Código Google Apps Script -->
             <div class="pt-4 border-t border-stone-200 space-y-2">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold uppercase tracking-wider text-stone-700">Código Google Apps Script (Codigo.gs)</span>
-                <button type="button" onclick="copyAppsScriptCode()"
-                  class="px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-900 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                  Copiar Código Google Apps Script
-                </button>
+                <span class="text-xs font-extrabold uppercase text-stone-700">Código Apps Script (Codigo.gs)</span>
+                <button type="button" onclick="copyAppsScriptCode()" class="px-3 py-1.5 rounded-lg bg-stone-800 text-white text-xs font-bold cursor-pointer">Copiar Código</button>
               </div>
-              <p class="text-[11px] text-stone-500">
-                En su Google Sheet vaya a <strong>Extensiones &rarr; Apps Script</strong>, pegue este código, presione <strong>Implementar &rarr; Nueva implementación &rarr; Aplicación web</strong> (Acceso: <em>Cualquier persona</em>) y pegue la URL arriba.
-              </p>
-              <textarea id="apps-script-code-viewer" readonly rows="10"
-                class="w-full p-3 rounded-xl bg-stone-900 text-emerald-300 font-mono text-[11px] leading-relaxed outline-none"></textarea>
+              <textarea id="apps-script-code-viewer" readonly rows="8" class="w-full p-3 rounded-xl bg-stone-900 text-emerald-300 font-mono text-[11px]"></textarea>
             </div>
           </div>
 
-          <!-- Acta Oficial Excel y Seguridad Admin -->
-          <div class="space-y-6">
-            <div class="bg-white rounded-2xl shadow-md border border-stone-200 p-6 space-y-4">
-              <div class="border-b border-stone-200 pb-4">
-                <span class="text-xs font-bold uppercase tracking-wider text-burgundy">Documentación Oficial</span>
-                <h3 class="text-xl font-extrabold text-stone-900">Acta Oficial de Escrutinio (.xlsx)</h3>
-                <p class="text-xs text-stone-500">Genera un libro Excel con 3 hojas: Resumen de Escrutinio, Control de Participación (Padre/Madre) y Auditoría de Votos.</p>
-              </div>
-              <button type="button" onclick="exportActaExcel()"
-                class="w-full py-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-sm shadow transition flex items-center justify-center gap-2 cursor-pointer">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                Descargar Acta Oficial en Excel (.xlsx)
-              </button>
-            </div>
-
-            <div class="bg-white rounded-2xl shadow-md border border-stone-200 p-6 space-y-4">
-              <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-gold-dark">Seguridad del Comité</span>
-                <h3 class="text-lg font-extrabold text-stone-900">Cambiar Contraseña de Administrador</h3>
-              </div>
-              <form id="change-password-form" class="space-y-3">
-                <div>
-                  <label class="block text-xs font-bold text-stone-700 mb-1">Nueva Contraseña</label>
-                  <input type="password" id="new-admin-pass" minlength="4" required placeholder="Mínimo 4 caracteres"
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:border-burgundy outline-none" />
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-stone-700 mb-1">Confirmar Nueva Contraseña</label>
-                  <input type="password" id="confirm-admin-pass" minlength="4" required placeholder="Repita la contraseña"
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:border-burgundy outline-none" />
-                </div>
-                <div id="pass-change-feedback" class="hidden text-xs p-2.5 rounded-lg border font-semibold"></div>
-                <button type="submit"
-                  class="w-full py-2.5 rounded-xl bg-burgundy hover:bg-burgundy-dark text-white font-bold text-xs shadow transition cursor-pointer">
-                  Actualizar Contraseña
-                </button>
-              </form>
-            </div>
+          <div class="bg-white rounded-2xl shadow-md border border-stone-200 p-6 space-y-4">
+            <h3 class="text-lg font-extrabold text-stone-900">Cambiar Contraseña Admin</h3>
+            <form id="change-password-form" class="space-y-3">
+              <input type="password" id="new-admin-pass" minlength="4" required placeholder="Nueva contraseña" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm" />
+              <input type="password" id="confirm-admin-pass" minlength="4" required placeholder="Confirmar contraseña" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm" />
+              <div id="pass-change-feedback" class="hidden text-xs p-2.5 rounded-lg border font-semibold"></div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-burgundy text-white font-bold text-xs shadow cursor-pointer">Actualizar Contraseña</button>
+            </form>
           </div>
         </div>
       </div>
-
     </section>
 
   </main>
 
-  <!-- PIE DE PÁGINA -->
   <footer class="bg-white border-t border-stone-200 py-4 text-center text-xs text-stone-500 no-print">
-    <div class="max-w-7xl mx-auto px-4">
-      Comité Electoral APAFA 2027 - 2028 &bull; Sistema de Sufragio Electrónico Familiar (2 Votos por Estudiante: Padre y Madre)
-    </div>
+    Comité Electoral APAFA 2027 - 2028 &bull; Sistema de Sufragio Electrónico Familiar
   </footer>
 
-  <!-- ========================================================= -->
-  <!-- MODAL 1: INICIO DE SESIÓN ADMINISTRADOR                   -->
-  <!-- ========================================================= -->
-  <div id="admin-login-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <!-- MODAL LOGIN ADMIN -->
+  <div id="admin-login-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border-2 border-gold overflow-hidden animate-fadeIn">
       <div class="burgundy-gradient px-6 py-4 text-white flex items-center justify-between">
         <div>
@@ -925,33 +718,20 @@
       </div>
       <form id="admin-login-form" class="p-6 space-y-4">
         <div>
-          <label for="admin-password-input" class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
-            Contraseña de Administrador
-          </label>
-          <input type="password" id="admin-password-input" autocomplete="off" placeholder="Ingrese contraseña"
-            class="w-full px-4 py-3 rounded-xl border-2 border-stone-300 focus:border-burgundy outline-none text-base font-semibold" />
-          <p id="admin-login-error" class="hidden text-xs font-bold text-red-600 mt-2">
-            Contraseña incorrecta. Intente nuevamente.
-          </p>
+          <label for="admin-password-input" class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">Contraseña</label>
+          <input type="password" id="admin-password-input" autocomplete="off" placeholder="Ingrese contraseña" class="w-full px-4 py-3 rounded-xl border-2 border-stone-300 focus:border-burgundy outline-none text-base font-semibold" />
+          <p id="admin-login-error" class="hidden text-xs font-bold text-red-600 mt-2">Contraseña incorrecta. Intente nuevamente.</p>
         </div>
         <div class="flex gap-3 pt-2">
-          <button type="button" onclick="closeAdminLoginModal()"
-            class="flex-1 py-3 rounded-xl border border-stone-300 text-stone-700 font-bold text-sm hover:bg-stone-100 cursor-pointer">
-            Cancelar
-          </button>
-          <button type="submit"
-            class="flex-1 py-3 rounded-xl burgundy-gradient text-white font-extrabold text-sm shadow cursor-pointer">
-            Ingresar
-          </button>
+          <button type="button" onclick="closeAdminLoginModal()" class="flex-1 py-3 rounded-xl border border-stone-300 text-stone-700 font-bold text-sm cursor-pointer">Cancelar</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl burgundy-gradient text-white font-extrabold text-sm shadow cursor-pointer">Ingresar</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- MODAL 2: CONFIRMACIÓN DE VOTO                             -->
-  <!-- ========================================================= -->
-  <div id="vote-confirm-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <!-- MODAL CONFIRMAR VOTO -->
+  <div id="vote-confirm-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border-2 border-gold overflow-hidden animate-fadeIn">
       <div class="burgundy-gradient px-6 py-4 text-white">
         <h3 class="text-lg font-extrabold">Confirmar Emisión de Voto</h3>
@@ -966,78 +746,52 @@
           <span class="text-xs font-bold uppercase tracking-wider text-burgundy block">Opción Elegida</span>
           <strong class="text-xl font-black text-stone-900 mt-1 block" id="confirm-modal-choice">-</strong>
         </div>
-        <div id="vote-confirm-error" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 leading-relaxed"></div>
+        <div id="vote-confirm-error" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800"></div>
         <div class="flex gap-3 pt-2">
-          <button type="button" onclick="closeVoteConfirmModal()"
-            class="flex-1 py-3 rounded-xl border border-stone-300 text-stone-700 font-bold text-sm hover:bg-stone-100 cursor-pointer">
-            Regresar
-          </button>
-          <button type="button" id="btn-final-confirm-vote" onclick="confirmAndSaveVote()"
-            class="flex-1 py-3 rounded-xl burgundy-gradient text-white font-extrabold text-sm shadow cursor-pointer">
-            Confirmar Voto
-          </button>
+          <button type="button" onclick="closeVoteConfirmModal()" class="flex-1 py-3 rounded-xl border border-stone-300 text-stone-700 font-bold text-sm cursor-pointer">Regresar</button>
+          <button type="button" id="btn-final-confirm-vote" onclick="confirmAndSaveVote()" class="flex-1 py-3 rounded-xl burgundy-gradient text-white font-extrabold text-sm shadow cursor-pointer">Confirmar Voto</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- MODAL 3: CONFIRMACIÓN ELIMINAR ALUMNO (ADMIN)             -->
-  <!-- ========================================================= -->
-  <div id="delete-student-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <!-- MODAL ELIMINAR ALUMNO -->
+  <div id="delete-student-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-red-200 overflow-hidden animate-fadeIn">
       <div class="bg-red-700 px-6 py-4 text-white">
         <h3 class="text-lg font-extrabold">Eliminar Alumno del Padrón</h3>
-        <p class="text-xs text-red-100">Se eliminará del padrón local y de Google Sheets.</p>
       </div>
       <div class="p-6 space-y-4">
         <p class="text-sm text-stone-700">
-          ¿Está seguro(a) de eliminar al estudiante <strong id="delete-student-target-name" class="text-stone-900">-</strong> (DNI: <span id="delete-student-target-dni" class="font-mono font-bold">-</span>)?
+          ¿Eliminar a <strong id="delete-student-target-name">-</strong> (DNI: <span id="delete-student-target-dni" class="font-mono font-bold">-</span>)?
         </p>
         <div class="flex gap-3 pt-2">
-          <button type="button" onclick="closeDeleteStudentModal()"
-            class="flex-1 py-2.5 rounded-xl border border-stone-300 text-stone-700 font-bold text-sm hover:bg-stone-100 cursor-pointer">
-            Cancelar
-          </button>
-          <button type="button" onclick="executeDeleteStudent()"
-            class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm shadow cursor-pointer">
-            Sí, Eliminar
-          </button>
+          <button type="button" onclick="closeDeleteStudentModal()" class="flex-1 py-2.5 rounded-xl border border-stone-300 text-stone-700 font-bold text-sm cursor-pointer">Cancelar</button>
+          <button type="button" onclick="executeDeleteStudent()" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white font-extrabold text-sm shadow cursor-pointer">Sí, Eliminar</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- JAVASCRIPT COMPLETO                                       -->
-  <!-- ========================================================= -->
   <script>
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx5GdIeiWFSVOcto7SD0_Qioa_-xXIbDVSDO3AwjChvv1NbqaE0NjRNaXZK5YK-iydZ/exec";
 
-    // =========================================================
-    // 1. CONSTANTES DE CONFIGURACIÓN Y GOOGLE APPS SCRIPT
-    // =========================================================
     const LS_KEYS = {
-      STUDENTS: 'apafa2027_students_v6',
-      VOTES: 'apafa2027_votes_v6',
-      LISTS: 'apafa2027_lists_v6',
-      ADMIN_PASS: 'apafa2027_admin_pass_v6',
-      SCRIPT_URL: 'apafa2027_script_url_v6'
+      STUDENTS: 'apafa2027_students_clean_v1',
+      VOTES: 'apafa2027_votes_clean_v1',
+      LISTS: 'apafa2027_lists_clean_v1',
+      ADMIN_PASS: 'apafa2027_admin_pass_clean_v1',
+      SCRIPT_URL: 'apafa2027_script_url_clean_v1'
     };
 
     const DEFAULT_ADMIN_PASS = 'APAFA2027';
 
-    // Código listo para copiar y pegar en Google Apps Script (Codigo.gs)
     const APPS_SCRIPT_TEMPLATE = `function doGet(e) {
   var action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action).trim() : 'getAll';
   var callback = (e && e.parameter && e.parameter.callback) ? String(e.parameter.callback).trim() : '';
   var payload = {};
   if (e && e.parameter && e.parameter.payload) {
-    try {
-      payload = JSON.parse(e.parameter.payload);
-    } catch (err) {
-      payload = {};
-    }
+    try { payload = JSON.parse(e.parameter.payload); } catch (err) { payload = {}; }
   }
   return processRequest(action, payload, callback);
 }
@@ -1045,30 +799,23 @@
 function doPost(e) {
   var body = {};
   if (e && e.postData && e.postData.contents) {
-    try {
-      body = JSON.parse(e.postData.contents);
-    } catch (err) {
-      body = {};
-    }
+    try { body = JSON.parse(e.postData.contents); } catch (err) { body = {}; }
   }
   var action = body.action ? String(body.action).trim() : 'getAll';
   return processRequest(action, body, '');
 }
 
 function processRequest(action, payload, callback) {
-  var writeActions = ['castVote', 'vote', 'addStudent', 'deleteStudent', 'saveList', 'addList', 'updateList', 'seedDefaultList', 'seedStudents'];
+  var writeActions = ['castVote', 'vote', 'addStudent', 'deleteStudent', 'saveList'];
   var needsLock = writeActions.indexOf(action) !== -1;
   var lock = LockService.getScriptLock();
-
-  if (needsLock) {
-    lock.tryLock(25000);
-  }
+  if (needsLock) lock.tryLock(25000);
 
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
 
     if (action === 'ping') {
-      return jsonResponse({ ok: true, status: 'ok', message: 'Conexión activa con Google Sheets APAFA 2027-2028' }, callback);
+      return jsonResponse({ ok: true, status: 'ok' }, callback);
     }
 
     if (action === 'getAll') {
@@ -1086,23 +833,13 @@ function processRequest(action, payload, callback) {
       var vSheet = ensureVotosSheet(ss);
       var existing = getSheetData(ss, 'votos');
       var electorKey = String(payload.elector || '').trim().toUpperCase();
+      if (!electorKey) return jsonResponse({ ok: false, error: 'INVALID_ELECTOR' }, callback);
 
-      if (!electorKey) {
-        return jsonResponse({ ok: false, error: 'INVALID_ELECTOR', message: 'Elector no válido.' }, callback);
-      }
-
-      var alreadyVoted = existing.some(function(r) {
+      var dup = existing.some(function(r) {
         return String(r.elector || '').trim().toUpperCase() === electorKey;
       });
-
-      if (alreadyVoted) {
-        return jsonResponse({
-          ok: false,
-          error: 'ALREADY_VOTED',
-          status: 'duplicate',
-          message: 'El elector ' + electorKey + ' ya registró su voto desde otra PC.',
-          votos: existing
-        }, callback);
+      if (dup) {
+        return jsonResponse({ ok: false, error: 'ALREADY_VOTED', status: 'duplicate', votos: existing }, callback);
       }
 
       vSheet.appendRow([
@@ -1113,29 +850,17 @@ function processRequest(action, payload, callback) {
         String(payload.estudiante || '').trim()
       ]);
       SpreadsheetApp.flush();
-
-      return jsonResponse({
-        ok: true,
-        status: 'ok',
-        message: 'Voto registrado correctamente en Google Sheets',
-        votos: getSheetData(ss, 'votos')
-      }, callback);
+      return jsonResponse({ ok: true, status: 'ok', votos: getSheetData(ss, 'votos') }, callback);
     }
 
     if (action === 'addStudent') {
       var sSheet = ensureSheet(ss, 'estudiante', ['dni', 'nombre', 'grado', 'seccion']);
-      var existingStudents = getSheetData(ss, 'estudiante');
       var targetDni = String(payload.dni || '').trim().toUpperCase();
-      var exists = existingStudents.some(function(s) {
+      var exists = getSheetData(ss, 'estudiante').some(function(s) {
         return String(s.dni || '').trim().toUpperCase() === targetDni;
       });
       if (!exists && targetDni) {
-        sSheet.appendRow([
-          targetDni,
-          String(payload.nombre || '').trim().toUpperCase(),
-          String(payload.grado || '').trim(),
-          String(payload.seccion || '').trim().toUpperCase()
-        ]);
+        sSheet.appendRow([targetDni, String(payload.nombre || '').trim().toUpperCase(), String(payload.grado || '').trim(), String(payload.seccion || '').trim().toUpperCase()]);
         SpreadsheetApp.flush();
       }
       return jsonResponse({ ok: true, status: 'ok', estudiante: getSheetData(ss, 'estudiante') }, callback);
@@ -1147,28 +872,23 @@ function processRequest(action, payload, callback) {
         var data = sSheetDel.getDataRange().getValues();
         var delDni = String(payload.dni || '').trim().toUpperCase();
         for (var i = data.length - 1; i >= 1; i--) {
-          if (String(data[i][0]).trim().toUpperCase() === delDni) {
-            sSheetDel.deleteRow(i + 1);
-          }
+          if (String(data[i][0]).trim().toUpperCase() === delDni) sSheetDel.deleteRow(i + 1);
         }
         SpreadsheetApp.flush();
       }
       return jsonResponse({ ok: true, status: 'ok', estudiante: getSheetData(ss, 'estudiante') }, callback);
     }
 
-    if (action === 'saveList' || action === 'addList' || action === 'updateList') {
+    if (action === 'saveList') {
       var lSheet = ensureSheet(ss, 'lista', ['id', 'numero', 'nombre', 'lema', 'candidatos_json']);
       var lData = lSheet.getDataRange().getValues();
-      var candidatosPayload = typeof payload.candidatos_json === 'string'
-        ? payload.candidatos_json
-        : JSON.stringify(payload.candidatos || payload);
       var listId = String(payload.id || 'LISTA_1').trim();
       var rowValues = [
         listId,
         String(payload.numero || '1').trim(),
         String(payload.nombre || '').trim(),
         String(payload.lema || '').trim(),
-        candidatosPayload
+        typeof payload.candidatos_json === 'string' ? payload.candidatos_json : JSON.stringify(payload)
       ];
       var updated = false;
       for (var j = 1; j < lData.length; j++) {
@@ -1178,40 +898,16 @@ function processRequest(action, payload, callback) {
           break;
         }
       }
-      if (!updated) {
-        lSheet.appendRow(rowValues);
-      }
+      if (!updated) lSheet.appendRow(rowValues);
       SpreadsheetApp.flush();
       return jsonResponse({ ok: true, status: 'ok', lista: getSheetData(ss, 'lista') }, callback);
     }
 
-    if (action === 'seedDefaultList') {
-      ensureDefaultListSheet(ss, true);
-      return jsonResponse({ ok: true, status: 'ok', lista: getSheetData(ss, 'lista') }, callback);
-    }
-
-    if (action === 'seedStudents') {
-      var seedSheet = ensureSheet(ss, 'estudiante', ['dni', 'nombre', 'grado', 'seccion']);
-      if (seedSheet.getLastRow() > 1) {
-        seedSheet.getRange(2, 1, seedSheet.getLastRow() - 1, 4).clearContent();
-      }
-      var rows = (payload.students || []).map(function(s) {
-        return [String(s.dni), String(s.nombre), String(s.grado), String(s.seccion)];
-      });
-      if (rows.length > 0) {
-        seedSheet.getRange(2, 1, rows.length, 4).setValues(rows);
-      }
-      SpreadsheetApp.flush();
-      return jsonResponse({ ok: true, status: 'ok', count: rows.length }, callback);
-    }
-
-    return jsonResponse({ ok: false, error: 'UNKNOWN_ACTION', message: 'Acción no reconocida: ' + action }, callback);
+    return jsonResponse({ ok: false, error: 'UNKNOWN_ACTION' }, callback);
   } catch (err) {
     return jsonResponse({ ok: false, error: 'SERVER_ERROR', message: err.toString() }, callback);
   } finally {
-    if (needsLock) {
-      lock.releaseLock();
-    }
+    if (needsLock) lock.releaseLock();
   }
 }
 
@@ -1222,60 +918,17 @@ function ensureVotosSheet(ss) {
     sheet.appendRow(['elector', 'voto', 'fecha', 'codigo', 'estudiante']);
   } else if (sheet.getLastRow() === 0) {
     sheet.appendRow(['elector', 'voto', 'fecha', 'codigo', 'estudiante']);
-  } else {
-    var headers = sheet.getRange(1, 1, 1, 5).getValues()[0];
-    if (!headers[0]) sheet.getRange(1, 1).setValue('elector');
-    if (!headers[1]) sheet.getRange(1, 2).setValue('voto');
-    if (!headers[2]) sheet.getRange(1, 3).setValue('fecha');
-    if (!headers[3]) sheet.getRange(1, 4).setValue('codigo');
-    if (!headers[4]) sheet.getRange(1, 5).setValue('estudiante');
   }
   return sheet;
 }
 
-function ensureDefaultListSheet(ss, forceIfEmpty) {
+function ensureDefaultListSheet(ss) {
   var sheet = ss.getSheetByName('lista');
-  var isEmpty = !sheet || sheet.getLastRow() === 0;
   if (!sheet) {
     sheet = ss.insertSheet('lista');
-  }
-  if (isEmpty || (forceIfEmpty && sheet.getLastRow() <= 1)) {
-    if (sheet.getLastRow() === 0) {
-      sheet.appendRow(['id', 'numero', 'nombre', 'lema', 'candidatos_json']);
-    }
-    var defaultList = {
-      id: 'LISTA_1',
-      numero: '1',
-      nombre: 'LISTA N° 1',
-      lema: '«Tu voz y tu compromiso hacen posible un futuro mejor para nuestros hijos»',
-      estado: 'ACTIVA',
-      presidente: 'Yesica Yadira Meza Hernández',
-      dni_presidente: '2184742',
-      vicepresidente: 'Liliana Alicia Casachagua Lara',
-      dni_vicepresidente: '21851781',
-      secretario: 'Blanca Sanchez Pachas',
-      dni_secretario: '21845831',
-      tesorero: 'Jessica Jackeline Reyes Roja',
-      dni_tesorero: '47486224',
-      vocal1: 'Luisa Magdalena Carbajal Mejia',
-      dni_vocal1: '44848631',
-      vocal2: 'Por designar',
-      dni_vocal2: '',
-      vigilancia1: 'Candy Marilu Anton Villa',
-      dni_vigilancia1: '45456734',
-      vigilancia2: 'Roxana Paredes Quispe',
-      dni_vigilancia2: '42502389',
-      vigilancia3: 'Por designar',
-      dni_vigilancia3: ''
-    };
-    sheet.appendRow([
-      defaultList.id,
-      defaultList.numero,
-      defaultList.nombre,
-      defaultList.lema,
-      JSON.stringify(defaultList)
-    ]);
-    SpreadsheetApp.flush();
+    sheet.appendRow(['id', 'numero', 'nombre', 'lema', 'candidatos_json']);
+  } else if (sheet.getLastRow() === 0) {
+    sheet.appendRow(['id', 'numero', 'nombre', 'lema', 'candidatos_json']);
   }
   return sheet;
 }
@@ -1299,9 +952,7 @@ function getSheetData(ss, name) {
   var result = [];
   for (var i = 1; i < values.length; i++) {
     var obj = {};
-    for (var j = 0; j < headers.length; j++) {
-      obj[headers[j]] = values[i][j];
-    }
+    for (var j = 0; j < headers.length; j++) obj[headers[j]] = values[i][j];
     result.push(obj);
   }
   return result;
@@ -1309,15 +960,10 @@ function getSheetData(ss, name) {
 
 function jsonResponse(data, callback) {
   var jsonStr = JSON.stringify(data);
-  if (callback) {
-    return ContentService.createTextOutput(callback + '(' + jsonStr + ');').setMimeType(ContentService.MimeType.JAVASCRIPT);
-  }
+  if (callback) return ContentService.createTextOutput(callback + '(' + jsonStr + ');').setMimeType(ContentService.MimeType.JAVASCRIPT);
   return ContentService.createTextOutput(jsonStr).setMimeType(ContentService.MimeType.JSON);
 }`;
 
-    // =========================================================
-    // 2. RESPALDO INICIAL: LISTA N° 1 Y PADRÓN SIBOE
-    // =========================================================
     const DEFAULT_CANDIDATE_LISTS = [
       {
         id: 'LISTA_1',
@@ -1350,9 +996,6 @@ function jsonResponse(data, callback) {
       { dni: '78361698', nombre: 'ALMEYDA AYALA KIARA MARÍA', grado: '1° Secundaria', seccion: 'A' }
     ];
 
-    // =========================================================
-    // 3. ESTADO GLOBAL DE LA APLICACIÓN
-    // =========================================================
     let studentsList = [];
     let votesRecords = [];
     let candidateLists = [];
@@ -1365,39 +1008,29 @@ function jsonResponse(data, callback) {
     let padronCurrentPage = 1;
     const PADRON_PAGE_SIZE = 25;
 
-    // =========================================================
-    // 4. INICIALIZACIÓN, ALMACENAMIENTO Y NORMALIZACIÓN
-    // =========================================================
     document.addEventListener('DOMContentLoaded', async () => {
       initLocalState();
-
       const codeViewer = document.getElementById('apps-script-code-viewer');
       if (codeViewer) codeViewer.value = APPS_SCRIPT_TEMPLATE;
-
       const urlInput = document.getElementById('apps-script-url-input');
       if (urlInput) urlInput.value = getScriptUrl();
 
-      // Eventos de formularios
       document.getElementById('parent-verify-form')?.addEventListener('submit', (e) => {
         e.preventDefault();
         verifyStudentDni();
       });
-
       document.getElementById('admin-login-form')?.addEventListener('submit', (e) => {
         e.preventDefault();
         handleAdminLogin();
       });
-
       document.getElementById('admin-add-student-form')?.addEventListener('submit', (e) => {
         e.preventDefault();
         handleAddStudent();
       });
-
       document.getElementById('admin-list-form')?.addEventListener('submit', (e) => {
         e.preventDefault();
         handleSaveCandidateList();
       });
-
       document.getElementById('change-password-form')?.addEventListener('submit', (e) => {
         e.preventDefault();
         handleChangeAdminPassword();
@@ -1411,47 +1044,29 @@ function jsonResponse(data, callback) {
 
     function initLocalState() {
       try {
-        const storedStudents = JSON.parse(localStorage.getItem(LS_KEYS.STUDENTS) || 'null');
-        studentsList = Array.isArray(storedStudents) && storedStudents.length > 0
-          ? storedStudents
-          : [...DEFAULT_STUDENTS_SIBOE];
-      } catch {
-        studentsList = [...DEFAULT_STUDENTS_SIBOE];
-      }
+        const s = JSON.parse(localStorage.getItem(LS_KEYS.STUDENTS) || 'null');
+        studentsList = Array.isArray(s) && s.length > 0 ? s : [...DEFAULT_STUDENTS_SIBOE];
+      } catch { studentsList = [...DEFAULT_STUDENTS_SIBOE]; }
 
       try {
-        const storedVotes = JSON.parse(localStorage.getItem(LS_KEYS.VOTES) || '[]');
-        votesRecords = Array.isArray(storedVotes) ? storedVotes : [];
-      } catch {
-        votesRecords = [];
-      }
+        const v = JSON.parse(localStorage.getItem(LS_KEYS.VOTES) || '[]');
+        votesRecords = Array.isArray(v) ? v : [];
+      } catch { votesRecords = []; }
 
       try {
-        const storedLists = JSON.parse(localStorage.getItem(LS_KEYS.LISTS) || 'null');
-        candidateLists = Array.isArray(storedLists) && storedLists.length > 0
-          ? storedLists
-          : JSON.parse(JSON.stringify(DEFAULT_CANDIDATE_LISTS));
-      } catch {
-        candidateLists = JSON.parse(JSON.stringify(DEFAULT_CANDIDATE_LISTS));
-      }
+        const l = JSON.parse(localStorage.getItem(LS_KEYS.LISTS) || 'null');
+        candidateLists = Array.isArray(l) && l.length > 0 ? l : JSON.parse(JSON.stringify(DEFAULT_CANDIDATE_LISTS));
+      } catch { candidateLists = JSON.parse(JSON.stringify(DEFAULT_CANDIDATE_LISTS)); }
     }
 
-    function saveLocalStudents() {
-      localStorage.setItem(LS_KEYS.STUDENTS, JSON.stringify(studentsList));
-    }
-
-    function saveLocalVotes() {
-      localStorage.setItem(LS_KEYS.VOTES, JSON.stringify(votesRecords));
-    }
-
-    function saveLocalLists() {
-      localStorage.setItem(LS_KEYS.LISTS, JSON.stringify(candidateLists));
-    }
+    function saveLocalStudents() { localStorage.setItem(LS_KEYS.STUDENTS, JSON.stringify(studentsList)); }
+    function saveLocalVotes() { localStorage.setItem(LS_KEYS.VOTES, JSON.stringify(votesRecords)); }
+    function saveLocalLists() { localStorage.setItem(LS_KEYS.LISTS, JSON.stringify(candidateLists)); }
 
     function getScriptUrl() {
       const params = new URLSearchParams(window.location.search);
-      const queryUrl = (params.get('api') || '').trim();
-      if (queryUrl) return queryUrl;
+      const q = (params.get('api') || '').trim();
+      if (q) return q;
       if ((GOOGLE_SCRIPT_URL || '').trim() !== '') return GOOGLE_SCRIPT_URL.trim();
       return (localStorage.getItem(LS_KEYS.SCRIPT_URL) || '').trim();
     }
@@ -1460,7 +1075,6 @@ function jsonResponse(data, callback) {
       const dot = document.getElementById('sheet-status-dot');
       const text = document.getElementById('sheet-status-text');
       if (!dot || !text) return;
-
       const url = getScriptUrl();
       if (!url || state === 'disconnected') {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
@@ -1477,11 +1091,8 @@ function jsonResponse(data, callback) {
       }
     }
 
-    function setSyncLoading(isLoading) {
-      const badge = document.getElementById('sync-loading-badge');
-      if (!badge) return;
-      if (isLoading) badge.classList.remove('hidden');
-      else badge.classList.add('hidden');
+    function setSyncLoading(loading) {
+      document.getElementById('sync-loading-badge')?.classList.toggle('hidden', !loading);
     }
 
     function normalizeSheetVoteRow(row) {
@@ -1510,11 +1121,7 @@ function jsonResponse(data, callback) {
     function normalizeSheetListRow(row) {
       let parsed = {};
       if (row.candidatos_json) {
-        try {
-          parsed = typeof row.candidatos_json === 'string' ? JSON.parse(row.candidatos_json) : row.candidatos_json;
-        } catch {
-          parsed = {};
-        }
+        try { parsed = typeof row.candidatos_json === 'string' ? JSON.parse(row.candidatos_json) : row.candidatos_json; } catch {}
       }
       return {
         id: String(row.id || parsed.id || 'LISTA_1').trim(),
@@ -1543,36 +1150,33 @@ function jsonResponse(data, callback) {
       };
     }
 
-    // =========================================================
-    // 5. TRIPLE TRANSPORTE ANTI-FALLOS (POST + GET + JSONP)
-    // =========================================================
     function jsonpAppsScript(url, action, payload = {}) {
       return new Promise((resolve, reject) => {
-        const callbackName = '__apafaJsonpCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const cbName = '__apafaJsonp_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
         const script = document.createElement('script');
-        const timeoutId = setTimeout(() => {
+        const timer = setTimeout(() => {
           cleanup();
-          reject(new Error('Tiempo de espera agotado (JSONP) o Apps Script no tiene acceso "Cualquier persona".'));
+          reject(new Error('Timeout JSONP'));
         }, 12000);
 
         function cleanup() {
-          clearTimeout(timeoutId);
-          delete window[callbackName];
+          clearTimeout(timer);
+          delete window[cbName];
           if (script.parentNode) script.parentNode.removeChild(script);
         }
 
-        window[callbackName] = function(data) {
+        window[cbName] = function(data) {
           cleanup();
           resolve(data);
         };
 
         script.onerror = function() {
           cleanup();
-          reject(new Error('Bloqueo de red o permisos en Google Apps Script ("Cualquier persona").'));
+          reject(new Error('Error de red o permisos en Apps Script'));
         };
 
         const sep = url.includes('?') ? '&' : '?';
-        script.src = `${url}${sep}action=${encodeURIComponent(action)}&payload=${encodeURIComponent(JSON.stringify(payload))}&callback=${encodeURIComponent(callbackName)}&t=${Date.now()}`;
+        script.src = `${url}${sep}action=${encodeURIComponent(action)}&payload=${encodeURIComponent(JSON.stringify(payload))}&callback=${encodeURIComponent(cbName)}&t=${Date.now()}`;
         document.head.appendChild(script);
       });
     }
@@ -1581,69 +1185,53 @@ function jsonResponse(data, callback) {
       const url = getScriptUrl();
       if (!url) {
         updateConnectionBanner('disconnected');
-        return { ok: false, error: 'NO_URL', message: 'No hay URL de Google Apps Script configurada.' };
+        return { ok: false, error: 'NO_URL' };
       }
 
       setSyncLoading(true);
       try {
-        // Intento 1: POST con text/plain;charset=utf-8
         try {
           const postRes = await fetch(url, {
             method: 'POST',
             redirect: 'follow',
-            headers: {
-              'Content-Type': 'text/plain;charset=utf-8'
-            },
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ action, ...payload })
           });
-
           if (postRes.ok) {
-            const rawText = await postRes.text();
-            if (rawText.trim().startsWith('<')) {
-              throw new Error('Apps Script devolvió HTML en lugar de JSON (verifique permisos "Cualquier persona").');
-            }
-            const parsed = JSON.parse(rawText);
-            if (parsed && (parsed.ok === true || parsed.status === 'ok' || parsed.error || parsed.status === 'duplicate')) {
-              updateConnectionBanner('ok');
-              return parsed;
-            }
-          }
-        } catch (postErr) {
-          // Continuar al fallback GET / JSONP sin romper flujo
-        }
-
-        // Intento 2: Fallback a GET estándar
-        try {
-          const getUrl = `${url}?action=${encodeURIComponent(action)}&payload=${encodeURIComponent(JSON.stringify(payload))}&t=${Date.now()}`;
-          const getRes = await fetch(getUrl, {
-            method: 'GET',
-            redirect: 'follow'
-          });
-
-          if (getRes.ok) {
-            const getRawText = await getRes.text();
-            if (!getRawText.trim().startsWith('<')) {
-              const getParsed = JSON.parse(getRawText);
-              if (getParsed && (getParsed.ok === true || getParsed.status === 'ok' || getParsed.error || getParsed.status === 'duplicate')) {
+            const raw = await postRes.text();
+            if (!raw.trim().startsWith('<')) {
+              const parsed = JSON.parse(raw);
+              if (parsed && (parsed.ok === true || parsed.status === 'ok' || parsed.error || parsed.status === 'duplicate')) {
                 updateConnectionBanner('ok');
-                return getParsed;
+                return parsed;
               }
             }
           }
-        } catch (getErr) {
-          // Continuar al fallback JSONP para entornos sandbox/iframe (blob:)
-        }
+        } catch {}
 
-        // Intento 3: Fallback JSONP (evita restricciones CORS en redirecciones 302 de script.googleusercontent.com)
-        const jsonpParsed = await jsonpAppsScript(url, action, payload);
-        if (jsonpParsed && (jsonpParsed.ok === true || jsonpParsed.status === 'ok' || jsonpParsed.error || jsonpParsed.status === 'duplicate')) {
+        try {
+          const getUrl = `${url}?action=${encodeURIComponent(action)}&payload=${encodeURIComponent(JSON.stringify(payload))}&t=${Date.now()}`;
+          const getRes = await fetch(getUrl, { method: 'GET', redirect: 'follow' });
+          if (getRes.ok) {
+            const rawGet = await getRes.text();
+            if (!rawGet.trim().startsWith('<')) {
+              const parsedGet = JSON.parse(rawGet);
+              if (parsedGet && (parsedGet.ok === true || parsedGet.status === 'ok' || parsedGet.error || parsedGet.status === 'duplicate')) {
+                updateConnectionBanner('ok');
+                return parsedGet;
+              }
+            }
+          }
+        } catch {}
+
+        const jsonpRes = await jsonpAppsScript(url, action, payload);
+        if (jsonpRes && (jsonpRes.ok === true || jsonpRes.status === 'ok' || jsonpRes.error || jsonpRes.status === 'duplicate')) {
           updateConnectionBanner('ok');
-          return jsonpParsed;
+          return jsonpRes;
         }
-
-        throw new Error('La respuesta recibida no es un JSON válido del Web App');
+        throw new Error('Respuesta no válida');
       } catch (err) {
-        console.warn(`Aviso de conexión con Google Sheets (${action}):`, err.message);
+        console.warn('Aviso conexión Google Sheets:', err.message);
         updateConnectionBanner('error');
         return { ok: false, error: 'NETWORK_OR_CORS', message: err.message };
       } finally {
@@ -1651,19 +1239,15 @@ function jsonResponse(data, callback) {
       }
     }
 
-    // Sincronización completa desde Google Sheets (getAll)
     async function syncFromGoogleSheets(showFeedback = false) {
       const url = getScriptUrl();
       if (!url) {
         updateConnectionBanner('disconnected');
-        if (showFeedback) {
-          showSheetConfigFeedback('warning', 'Configure primero la URL del Web App de Google Apps Script.');
-        }
+        if (showFeedback) showSheetConfigFeedback('warning', 'Configure primero la URL del Web App.');
         return false;
       }
 
       const data = await callAppsScript('getAll', {});
-
       if (data && (data.ok === true || data.status === 'ok')) {
         if (Array.isArray(data.estudiante) && data.estudiante.length > 0) {
           studentsList = data.estudiante.map(s => ({
@@ -1674,41 +1258,27 @@ function jsonResponse(data, callback) {
           })).filter(s => s.dni !== '');
           saveLocalStudents();
         }
-
         if (Array.isArray(data.lista) && data.lista.length > 0) {
           candidateLists = data.lista.map(normalizeSheetListRow).filter(l => l.id !== '');
           saveLocalLists();
-        } else if (candidateLists.length > 0) {
-          await callAppsScript('saveList', {
-            id: candidateLists[0].id,
-            numero: candidateLists[0].numero || '1',
-            nombre: candidateLists[0].nombre,
-            lema: candidateLists[0].lema,
-            candidatos_json: JSON.stringify(candidateLists[0])
-          });
         }
-
         if (Array.isArray(data.votos)) {
           votesRecords = data.votos.map(normalizeSheetVoteRow).filter(v => v.dni_estudiante !== '');
           saveLocalVotes();
         }
-
-        if (isAdminLoggedIn) {
-          refreshAllAdminViews();
-        }
+        if (isAdminLoggedIn) refreshAllAdminViews();
         if (showFeedback) {
-          showSheetConfigFeedback('success', `Conectado y sincronizado: ${studentsList.length} alumnos, ${votesRecords.length} votos y ${candidateLists.length} listas.`);
+          showSheetConfigFeedback('success', `Sincronizado: ${studentsList.length} alumnos, ${votesRecords.length} votos y ${candidateLists.length} listas.`);
         }
         return true;
       } else {
         if (showFeedback) {
-          showSheetConfigFeedback('error', 'No se pudo conectar con Google Sheets. Verifique que la implementación de Apps Script sea una "Nueva versión" con acceso para "Cualquier persona".');
+          showSheetConfigFeedback('error', 'Error de conexión con Google Sheets. Verifique que el Apps Script tenga acceso para "Cualquier persona".');
         }
         return false;
       }
     }
 
-    // Verificación de DNI de estudiante y cupos disponibles (PADRE / MADRE)
     async function verifyStudentDni() {
       const input = document.getElementById('parent-dni-input');
       const dni = (input.value || '').trim().toUpperCase();
@@ -1721,18 +1291,17 @@ function jsonResponse(data, callback) {
       resetRoleSelectionUI();
 
       if (!dni) {
-        showParentFeedback('error', 'Por favor ingrese el <strong>DNI o Código SIBOE</strong> del estudiante.');
+        showParentFeedback('error', 'Ingrese el <strong>DNI o Código SIBOE</strong> del estudiante.');
         return;
       }
 
-      // Sincronizar votos más recientes desde Google Sheets antes de mostrar los cupos
       if (getScriptUrl()) {
         await syncFromGoogleSheets(false);
       }
 
       const student = studentsList.find(s => String(s.dni).trim().toUpperCase() === dni);
       if (!student) {
-        showParentFeedback('error', `No se encontró ningún estudiante matriculado con el DNI / Código <strong>${escapeHtml(dni)}</strong>. Verifique los dígitos o consulte con el Comité Electoral.`);
+        showParentFeedback('error', `No se encontró el DNI / Código <strong>${escapeHtml(dni)}</strong> en el padrón.`);
         return;
       }
 
@@ -1745,16 +1314,13 @@ function jsonResponse(data, callback) {
       const padreUsed = studentVotes.some(v => v.rol_elector === 'PADRE' || String(v.elector).toUpperCase().endsWith('- PADRE'));
       const madreUsed = studentVotes.some(v => v.rol_elector === 'MADRE' || String(v.elector).toUpperCase().endsWith('- MADRE'));
 
-      const roleStates = [
+      [
         { role: 'PADRE', used: padreUsed },
         { role: 'MADRE', used: madreUsed }
-      ];
-
-      roleStates.forEach(({ role, used }) => {
+      ].forEach(({ role, used }) => {
         const btn = document.getElementById(`btn-select-role-${role}`);
         const statusEl = document.getElementById(`status-role-${role}`);
         const radioEl = document.getElementById(`radio-role-${role}`);
-
         if (used) {
           btn.disabled = true;
           btn.className = 'text-left p-4 rounded-2xl border-2 border-stone-200 bg-stone-100 opacity-75 cursor-not-allowed flex items-start justify-between gap-3';
@@ -1778,9 +1344,9 @@ function jsonResponse(data, callback) {
 
       if (availableCount === 0) {
         badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-red-100 text-red-800';
-        badge.textContent = '0 de 2 cupos disponibles (Completo)';
+        badge.textContent = '0 de 2 cupos disponibles';
         selectionArea.classList.add('hidden');
-        showParentFeedback('warning', `Los <strong>2 cupos familiares (PADRE y MADRE)</strong> correspondientes al estudiante <strong>${escapeHtml(student.nombre)}</strong> ya fueron utilizados.`);
+        showParentFeedback('warning', `Los <strong>2 cupos familiares</strong> de <strong>${escapeHtml(student.nombre)}</strong> ya fueron utilizados.`);
       } else {
         badge.className = availableCount === 2
           ? 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800'
@@ -1802,7 +1368,6 @@ function jsonResponse(data, callback) {
     function selectVoterRole(role) {
       const btn = document.getElementById(`btn-select-role-${role}`);
       if (btn.disabled) return;
-
       selectedVoterRole = role;
 
       ['PADRE', 'MADRE'].forEach(r => {
@@ -1827,16 +1392,13 @@ function jsonResponse(data, callback) {
 
     function proceedToBallot() {
       if (!verifiedStudent || !selectedVoterRole || isAdminLoggedIn) return;
-
       selectedBallotOption = null;
       document.getElementById('ballot-role-avatar').textContent = selectedVoterRole === 'PADRE' ? 'P' : 'M';
       document.getElementById('ballot-role-badge').textContent = `ELECTOR: ${selectedVoterRole}`;
       document.getElementById('ballot-student-dni').textContent = verifiedStudent.dni;
       document.getElementById('ballot-student-name').textContent = verifiedStudent.nombre;
       document.getElementById('ballot-student-grade').textContent = `${verifiedStudent.grado} — Sección "${verifiedStudent.seccion}"`;
-
       renderBallotOptions();
-
       document.getElementById('parent-step-login').classList.add('hidden');
       document.getElementById('parent-step-receipt').classList.add('hidden');
       document.getElementById('parent-step-ballot').classList.remove('hidden');
@@ -1845,7 +1407,6 @@ function jsonResponse(data, callback) {
     function renderBallotOptions() {
       const grid = document.getElementById('ballot-options-grid');
       const activeLists = candidateLists.filter(l => l.estado === 'ACTIVA');
-
       let html = '';
 
       activeLists.forEach((lista, index) => {
@@ -1860,26 +1421,15 @@ function jsonResponse(data, callback) {
                   <span class="text-3xl font-black leading-none">${escapeHtml(listNumber)}</span>
                 </div>
                 <div>
-                  <span class="inline-block text-xs font-bold uppercase tracking-wider text-burgundy bg-burgundy-soft px-2.5 py-0.5 rounded-md mb-1">
-                    Candidatura Oficial
-                  </span>
+                  <span class="inline-block text-xs font-bold uppercase tracking-wider text-burgundy bg-burgundy-soft px-2.5 py-0.5 rounded-md mb-1">Candidatura Oficial</span>
                   <h3 class="text-xl sm:text-2xl font-extrabold text-stone-900">${escapeHtml(lista.nombre)}</h3>
                   ${lista.lema ? `<p class="text-xs italic text-stone-600 mt-0.5">${escapeHtml(lista.lema)}</p>` : ''}
                 </div>
               </div>
-              <div id="ballot-check-${lista.id}"
-                class="w-14 h-14 rounded-xl border-2 border-stone-400 bg-stone-50 flex items-center justify-center text-3xl font-black text-burgundy transition-all group-hover:border-burgundy">
-              </div>
+              <div id="ballot-check-${lista.id}" class="w-14 h-14 rounded-xl border-2 border-stone-400 bg-stone-50 flex items-center justify-center text-3xl font-black text-burgundy transition-all"></div>
             </div>
-
             <div class="mt-4 overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                <thead>
-                  <tr class="bg-ivory border-b border-gold/40 text-burgundy-dark uppercase text-[11px]">
-                    <th class="py-2 px-3 font-extrabold">Cargo</th>
-                    <th class="py-2 px-3 font-extrabold">Integrante</th>
-                  </tr>
-                </thead>
                 <tbody class="divide-y divide-stone-200/80">
                   <tr><td class="py-1.5 px-3 font-bold text-burgundy">Presidente(a)</td><td class="py-1.5 px-3 font-semibold text-stone-900">${escapeHtml(lista.presidente)}</td></tr>
                   <tr><td class="py-1.5 px-3 font-bold text-burgundy">Vicepresidente(a)</td><td class="py-1.5 px-3 font-semibold text-stone-900">${escapeHtml(lista.vicepresidente)}</td></tr>
@@ -1897,33 +1447,23 @@ function jsonResponse(data, callback) {
         `;
       });
 
-      // Opción Voto en Blanco
       html += `
         <div onclick="selectBallotOption('BLANCO')" id="ballot-card-BLANCO"
           class="cursor-pointer rounded-2xl border-2 border-stone-300 hover:border-stone-600 bg-stone-50/80 transition-all p-5 sm:p-6 flex flex-col justify-between relative group shadow-sm hover:shadow-md">
           <div>
             <div class="flex items-center justify-between gap-3 pb-4 border-b border-stone-200">
-              <div class="w-16 h-16 rounded-2xl bg-white border-2 border-stone-300 flex items-center justify-center text-stone-400 shadow-inner">
+              <div class="w-16 h-16 rounded-2xl bg-white border-2 border-stone-300 flex items-center justify-center text-stone-400">
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
               </div>
-              <div id="ballot-check-BLANCO"
-                class="w-14 h-14 rounded-xl border-2 border-stone-400 bg-white flex items-center justify-center text-3xl font-black text-stone-800 transition-all group-hover:border-stone-700">
-              </div>
+              <div id="ballot-check-BLANCO" class="w-14 h-14 rounded-xl border-2 border-stone-400 bg-white flex items-center justify-center text-3xl font-black text-stone-800 transition-all"></div>
             </div>
             <div class="mt-5">
-              <span class="inline-block text-xs font-bold uppercase tracking-wider text-stone-500 bg-stone-200/80 px-2.5 py-0.5 rounded-md mb-2">
-                Opción Electoral
-              </span>
+              <span class="inline-block text-xs font-bold uppercase tracking-wider text-stone-500 bg-stone-200/80 px-2.5 py-0.5 rounded-md mb-2">Opción Electoral</span>
               <h3 class="text-2xl font-extrabold text-stone-800">VOTO EN BLANCO</h3>
               <p class="text-sm font-medium text-stone-700 mt-2">«No deseo respaldar ninguna lista»</p>
-              <p class="text-xs text-stone-500 mt-3 leading-relaxed">
-                Su participación quedará registrada y su voto se contabilizará oficialmente como voto en blanco.
-              </p>
             </div>
           </div>
-          <div class="mt-6 p-3.5 rounded-xl bg-white border border-stone-200 text-xs text-stone-500">
-            Haga clic aquí para marcar Voto en Blanco.
-          </div>
+          <div class="mt-6 p-3.5 rounded-xl bg-white border border-stone-200 text-xs text-stone-500">Haga clic aquí para marcar Voto en Blanco.</div>
         </div>
       `;
 
@@ -1949,7 +1489,7 @@ function jsonResponse(data, callback) {
           check.innerHTML = '✕';
         } else {
           card.className = 'lg:col-span-2 cursor-pointer rounded-2xl border-2 border-stone-300 hover:border-burgundy bg-white transition-all p-5 sm:p-6 relative group shadow-sm hover:shadow-md';
-          check.className = 'w-14 h-14 rounded-xl border-2 border-stone-400 bg-stone-50 flex items-center justify-center text-3xl font-black text-burgundy transition-all group-hover:border-burgundy';
+          check.className = 'w-14 h-14 rounded-xl border-2 border-stone-400 bg-stone-50 flex items-center justify-center text-3xl font-black text-burgundy transition-all';
           check.innerHTML = '';
         }
       });
@@ -1963,14 +1503,13 @@ function jsonResponse(data, callback) {
           checkB.innerHTML = '✕';
         } else {
           cardB.className = 'cursor-pointer rounded-2xl border-2 border-stone-300 hover:border-stone-600 bg-stone-50/80 transition-all p-5 sm:p-6 flex flex-col justify-between relative group shadow-sm hover:shadow-md';
-          checkB.className = 'w-14 h-14 rounded-xl border-2 border-stone-400 bg-white flex items-center justify-center text-3xl font-black text-stone-800 transition-all group-hover:border-stone-700';
+          checkB.className = 'w-14 h-14 rounded-xl border-2 border-stone-400 bg-white flex items-center justify-center text-3xl font-black text-stone-800 transition-all';
           checkB.innerHTML = '';
         }
       }
 
       const btnEmitir = document.getElementById('btn-emitir-voto');
       const labelEl = document.getElementById('ballot-selection-label');
-
       if (!selectedBallotOption) {
         btnEmitir.disabled = true;
         btnEmitir.className = 'w-full sm:w-auto px-8 py-4 rounded-xl font-extrabold text-base transition-all flex items-center justify-center gap-2 bg-stone-300 text-stone-500 cursor-not-allowed';
@@ -1978,22 +1517,17 @@ function jsonResponse(data, callback) {
       } else {
         btnEmitir.disabled = false;
         btnEmitir.className = 'w-full sm:w-auto px-8 py-4 rounded-xl font-extrabold text-base transition-all flex items-center justify-center gap-2 burgundy-gradient hover:opacity-95 text-white shadow-lg cursor-pointer';
-        if (selectedBallotOption === 'BLANCO') {
-          labelEl.textContent = 'VOTO EN BLANCO';
-        } else {
-          const found = candidateLists.find(l => l.id === selectedBallotOption);
-          labelEl.textContent = found ? found.nombre : selectedBallotOption;
-        }
+        labelEl.textContent = selectedBallotOption === 'BLANCO'
+          ? 'VOTO EN BLANCO'
+          : (candidateLists.find(l => l.id === selectedBallotOption)?.nombre || selectedBallotOption);
       }
     }
 
     function openVoteConfirmModal() {
       if (!verifiedStudent || !selectedVoterRole || !selectedBallotOption || isAdminLoggedIn) return;
-
       const choiceName = selectedBallotOption === 'BLANCO'
         ? 'VOTO EN BLANCO'
         : (candidateLists.find(l => l.id === selectedBallotOption)?.nombre || selectedBallotOption);
-
       document.getElementById('confirm-modal-role').textContent = selectedVoterRole;
       document.getElementById('confirm-modal-student').textContent = `${verifiedStudent.nombre} (DNI: ${verifiedStudent.dni})`;
       document.getElementById('confirm-modal-choice').textContent = choiceName;
@@ -2007,11 +1541,9 @@ function jsonResponse(data, callback) {
 
     async function confirmAndSaveVote() {
       if (!verifiedStudent || !selectedVoterRole || !selectedBallotOption || isAdminLoggedIn) return;
-
       const btnConfirm = document.getElementById('btn-final-confirm-vote');
       const errorBox = document.getElementById('vote-confirm-error');
       errorBox.classList.add('hidden');
-
       btnConfirm.disabled = true;
       btnConfirm.textContent = 'Enviando a Google Sheets...';
 
@@ -2019,7 +1551,6 @@ function jsonResponse(data, callback) {
       const votoTexto = selectedBallotOption === 'BLANCO'
         ? 'VOTO EN BLANCO'
         : (candidateLists.find(l => l.id === selectedBallotOption)?.nombre || selectedBallotOption);
-
       const now = new Date();
       const timestamp = now.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
         ' ' + now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -2037,7 +1568,6 @@ function jsonResponse(data, callback) {
           estudiante: verifiedStudent.nombre
         });
 
-        // Caso 1: Cupo ya registrado desde otra PC
         if (serverResp && (serverResp.error === 'ALREADY_VOTED' || serverResp.status === 'duplicate')) {
           if (Array.isArray(serverResp.votos)) {
             votesRecords = serverResp.votos.map(normalizeSheetVoteRow);
@@ -2047,66 +1577,37 @@ function jsonResponse(data, callback) {
           btnConfirm.textContent = 'Confirmar Voto';
           closeVoteConfirmModal();
           cancelParentSession();
-          showParentFeedback('warning', `<strong>Voto bloqueado:</strong> El cupo <strong>${electorFormatted}</strong> (${selectedVoterRole}) ya fue registrado desde otra PC.`);
+          showParentFeedback('warning', `El cupo <strong>${electorFormatted}</strong> ya fue registrado.`);
           return;
         }
 
-        // Caso 2: Error de red/permisos teniendo una URL configurada -> no avanzar hasta confirmar o reintentar
         if (!serverResp || (serverResp.ok !== true && serverResp.status !== 'ok')) {
           btnConfirm.disabled = false;
           btnConfirm.textContent = 'Reintentar Envío';
-          errorBox.innerHTML = `
-            <strong>No se pudo guardar el voto en Google Sheets.</strong><br>
-            Verifique que la implementación de Apps Script tenga acceso configurado para <em>"Cualquier persona"</em> y haya sido publicada como <em>"Nueva versión"</em>.<br>
-            Su selección sigue marcada; presione <strong>"Reintentar Envío"</strong>.
-          `;
+          errorBox.innerHTML = 'No se pudo guardar en Google Sheets. Verifique permisos "Cualquier persona" y vuelva a intentar.';
           errorBox.classList.remove('hidden');
           return;
         }
 
-        // Caso 3: Éxito confirmado por Google Sheets
         isSyncedToCloud = true;
         if (Array.isArray(serverResp.votos)) {
           votesRecords = serverResp.votos.map(normalizeSheetVoteRow);
         } else {
-          votesRecords.push(normalizeSheetVoteRow({
-            elector: electorFormatted,
-            voto: votoTexto,
-            fecha: timestamp,
-            codigo: receiptCode,
-            estudiante: verifiedStudent.nombre
-          }));
+          votesRecords.push(normalizeSheetVoteRow({ elector: electorFormatted, voto: votoTexto, fecha: timestamp, codigo: receiptCode, estudiante: verifiedStudent.nombre }));
         }
         saveLocalVotes();
       } else {
-        // Modo local sin URL configurada
-        const duplicateLocal = votesRecords.some(v => String(v.elector).trim().toUpperCase() === electorFormatted);
-        if (duplicateLocal) {
-          btnConfirm.disabled = false;
-          btnConfirm.textContent = 'Confirmar Voto';
-          closeVoteConfirmModal();
-          cancelParentSession();
-          showParentFeedback('warning', `El cupo ${selectedVoterRole} ya fue registrado anteriormente.`);
-          return;
-        }
-        votesRecords.push(normalizeSheetVoteRow({
-          elector: electorFormatted,
-          voto: votoTexto,
-          fecha: timestamp,
-          codigo: receiptCode,
-          estudiante: verifiedStudent.nombre
-        }));
+        votesRecords.push(normalizeSheetVoteRow({ elector: electorFormatted, voto: votoTexto, fecha: timestamp, codigo: receiptCode, estudiante: verifiedStudent.nombre }));
         saveLocalVotes();
       }
 
-      // Mostrar Constancia de Sufragio con badge de estado
       const syncBadge = document.getElementById('constancia-sync-badge');
       if (isSyncedToCloud) {
         syncBadge.className = 'inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white';
         syncBadge.textContent = '✓ Sincronizado en Google Sheets';
       } else {
         syncBadge.className = 'inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-600 text-white';
-        syncBadge.textContent = 'Guardado en Modo Local (Sin URL Apps Script)';
+        syncBadge.textContent = 'Guardado en Modo Local';
       }
 
       document.getElementById('constancia-code').textContent = receiptCode;
@@ -2118,7 +1619,6 @@ function jsonResponse(data, callback) {
       btnConfirm.disabled = false;
       btnConfirm.textContent = 'Confirmar Voto';
       closeVoteConfirmModal();
-
       document.getElementById('parent-step-ballot').classList.add('hidden');
       document.getElementById('parent-step-receipt').classList.remove('hidden');
     }
@@ -2142,14 +1642,10 @@ function jsonResponse(data, callback) {
     function showParentFeedback(type, html) {
       const el = document.getElementById('parent-login-feedback');
       el.classList.remove('hidden', 'bg-red-50', 'border-red-200', 'text-red-800', 'bg-amber-50', 'border-amber-200', 'text-amber-800');
-      if (type === 'error') el.classList.add('bg-red-50', 'border-red-200', 'text-red-800');
-      else el.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
+      el.classList.add(...(type === 'error' ? ['bg-red-50', 'border-red-200', 'text-red-800'] : ['bg-amber-50', 'border-amber-200', 'text-amber-800']));
       el.innerHTML = html;
     }
 
-    // =========================================================
-    // 6. ACCESO Y PANEL DE ADMINISTRACIÓN (4 PESTAÑAS)
-    // =========================================================
     function openAdminLoginModal() {
       document.getElementById('admin-password-input').value = '';
       document.getElementById('admin-login-error').classList.add('hidden');
@@ -2164,22 +1660,14 @@ function jsonResponse(data, callback) {
     async function handleAdminLogin() {
       const entered = document.getElementById('admin-password-input').value;
       const storedPass = localStorage.getItem(LS_KEYS.ADMIN_PASS) || DEFAULT_ADMIN_PASS;
-
       if (entered === storedPass) {
         isAdminLoggedIn = true;
-        verifiedStudent = null;
-        selectedVoterRole = null;
-        selectedBallotOption = null;
-
         closeAdminLoginModal();
-
         document.getElementById('parent-portal-view').classList.add('hidden');
         document.getElementById('btn-open-admin-modal').classList.add('hidden');
-
         document.getElementById('btn-logout-admin').classList.remove('hidden');
         document.getElementById('admin-sub-bar').classList.remove('hidden');
         document.getElementById('admin-portal-view').classList.remove('hidden');
-
         if (getScriptUrl()) {
           await syncFromGoogleSheets(false);
           startAdminAutoSync();
@@ -2195,9 +1683,7 @@ function jsonResponse(data, callback) {
       if (!getScriptUrl()) return;
       document.getElementById('admin-autosync-badge').classList.remove('hidden');
       adminAutoSyncInterval = setInterval(() => {
-        if (isAdminLoggedIn && getScriptUrl()) {
-          syncFromGoogleSheets(false);
-        }
+        if (isAdminLoggedIn && getScriptUrl()) syncFromGoogleSheets(false);
       }, 15000);
     }
 
@@ -2215,7 +1701,6 @@ function jsonResponse(data, callback) {
       document.getElementById('admin-portal-view').classList.add('hidden');
       document.getElementById('admin-sub-bar').classList.add('hidden');
       document.getElementById('btn-logout-admin').classList.add('hidden');
-
       document.getElementById('btn-open-admin-modal').classList.remove('hidden');
       document.getElementById('parent-portal-view').classList.remove('hidden');
       cancelParentSession();
@@ -2223,9 +1708,7 @@ function jsonResponse(data, callback) {
 
     function switchAdminTab(tabName) {
       if (!isAdminLoggedIn) return;
-      const tabs = ['resultados', 'padron', 'listas', 'conexion'];
-
-      tabs.forEach(t => {
+      ['resultados', 'padron', 'listas', 'conexion'].forEach(t => {
         const panel = document.getElementById(`admin-panel-${t}`);
         const btn = document.getElementById(`admin-tab-${t}`);
         if (t === tabName) {
@@ -2236,7 +1719,6 @@ function jsonResponse(data, callback) {
           btn.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold text-white/85 hover:bg-white/10 transition cursor-pointer';
         }
       });
-
       refreshAllAdminViews();
     }
 
@@ -2247,7 +1729,6 @@ function jsonResponse(data, callback) {
       renderAdminLists();
     }
 
-    // --- PESTAÑA A: RESULTADOS Y ESCRUTINIO ---
     function renderAdminResults() {
       const totalAlumnos = studentsList.length;
       const maxPosibles = totalAlumnos * 2;
@@ -2256,7 +1737,6 @@ function jsonResponse(data, callback) {
       const votosMadre = votesRecords.filter(v => v.rol_elector === 'MADRE' || String(v.elector).endsWith('MADRE')).length;
       const votosBlanco = votesRecords.filter(v => v.opcion_id === 'BLANCO' || String(v.voto).toUpperCase().includes('BLANCO')).length;
       const votosListas = totalVotos - votosBlanco;
-
       const partPct = maxPosibles > 0 ? ((totalVotos / maxPosibles) * 100).toFixed(1) : '0.0';
       const listasPct = totalVotos > 0 ? ((votosListas / totalVotos) * 100).toFixed(1) : '0.0';
       const blancoPct = totalVotos > 0 ? ((votosBlanco / totalVotos) * 100).toFixed(1) : '0.0';
@@ -2271,140 +1751,97 @@ function jsonResponse(data, callback) {
       document.getElementById('kpi-votos-blanco').textContent = votosBlanco;
       document.getElementById('kpi-votos-blanco-pct').textContent = `${blancoPct}% del total emitido`;
 
-      const barsContainer = document.getElementById('results-bars-container');
-      let barsHtml = '';
-
-      candidateLists.forEach(lista => {
-        const count = votesRecords.filter(v =>
-          v.opcion_id === lista.id ||
-          String(v.voto).trim().toUpperCase() === lista.nombre.trim().toUpperCase()
-        ).length;
+      let barsHtml = candidateLists.map(lista => {
+        const count = votesRecords.filter(v => v.opcion_id === lista.id || String(v.voto).trim().toUpperCase() === lista.nombre.trim().toUpperCase()).length;
         const pct = totalVotos > 0 ? ((count / totalVotos) * 100).toFixed(1) : '0.0';
-        barsHtml += `
+        return `
           <div class="p-5 rounded-2xl border-2 border-burgundy/20 bg-white">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <div class="flex items-center gap-3">
                 <span class="px-3 py-1 rounded-lg burgundy-gradient text-white font-extrabold text-xs">${escapeHtml(lista.nombre)}</span>
-                <span class="font-bold text-stone-900 text-sm">${escapeHtml(lista.presidente)} (Presidencia)</span>
-                ${lista.estado !== 'ACTIVA' ? '<span class="px-2 py-0.5 rounded bg-stone-200 text-stone-600 text-[10px] font-bold">INACTIVA</span>' : ''}
+                <span class="font-bold text-stone-900 text-sm">${escapeHtml(lista.presidente)}</span>
               </div>
-              <div>
-                <span class="text-2xl font-black text-burgundy">${count}</span>
-                <span class="text-sm font-bold text-stone-500 ml-1">(${pct}%)</span>
-              </div>
+              <div><span class="text-2xl font-black text-burgundy">${count}</span><span class="text-sm font-bold text-stone-500 ml-1">(${pct}%)</span></div>
             </div>
             <div class="w-full h-5 bg-stone-100 rounded-full overflow-hidden border border-stone-200">
               <div class="h-full burgundy-gradient transition-all duration-500 rounded-full" style="width: ${pct}%"></div>
             </div>
           </div>
         `;
-      });
+      }).join('');
 
       barsHtml += `
         <div class="p-5 rounded-2xl border border-stone-200 bg-stone-50/70">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <div class="flex items-center gap-3">
-              <span class="px-3 py-1 rounded-lg bg-stone-600 text-white font-extrabold text-xs">VOTO EN BLANCO</span>
-              <span class="font-bold text-stone-700 text-sm">No respalda ninguna lista</span>
-            </div>
-            <div>
-              <span class="text-2xl font-black text-stone-800">${votosBlanco}</span>
-              <span class="text-sm font-bold text-stone-500 ml-1">(${blancoPct}%)</span>
-            </div>
+            <span class="px-3 py-1 rounded-lg bg-stone-600 text-white font-extrabold text-xs">VOTO EN BLANCO</span>
+            <div><span class="text-2xl font-black text-stone-800">${votosBlanco}</span><span class="text-sm font-bold text-stone-500 ml-1">(${blancoPct}%)</span></div>
           </div>
           <div class="w-full h-5 bg-stone-200 rounded-full overflow-hidden">
             <div class="h-full bg-stone-600 transition-all duration-500 rounded-full" style="width: ${blancoPct}%"></div>
           </div>
         </div>
       `;
-      barsContainer.innerHTML = barsHtml;
+      document.getElementById('results-bars-container').innerHTML = barsHtml;
 
-      // Tabla resumen por Grado y Sección
       const map = new Map();
       studentsList.forEach(s => {
         const key = `${s.grado}||${s.seccion}`;
-        if (!map.has(key)) {
-          map.set(key, { grado: s.grado, seccion: s.seccion, alumnos: 0, padres: 0, madres: 0 });
-        }
+        if (!map.has(key)) map.set(key, { grado: s.grado, seccion: s.seccion, alumnos: 0, padres: 0, madres: 0 });
         map.get(key).alumnos += 1;
       });
-
       votesRecords.forEach(v => {
         const st = studentsList.find(s => String(s.dni).trim() === String(v.dni_estudiante).trim());
         const g = st ? st.grado : v.grado;
         const sec = st ? st.seccion : v.seccion;
         if (!g && !sec) return;
         const key = `${g}||${sec}`;
-        if (!map.has(key)) {
-          map.set(key, { grado: g, seccion: sec, alumnos: 0, padres: 0, madres: 0 });
-        }
+        if (!map.has(key)) map.set(key, { grado: g, seccion: sec, alumnos: 0, padres: 0, madres: 0 });
         if (v.rol_elector === 'PADRE') map.get(key).padres += 1;
         else if (v.rol_elector === 'MADRE') map.get(key).madres += 1;
       });
 
-      const sortedGroups = Array.from(map.values()).sort((a, b) => {
-        if (a.grado !== b.grado) return a.grado.localeCompare(b.grado);
-        return a.seccion.localeCompare(b.seccion);
-      });
-
-      document.getElementById('breakdown-tbody').innerHTML = sortedGroups.map(g => {
+      document.getElementById('breakdown-tbody').innerHTML = Array.from(map.values()).map(g => {
         const sumVotos = g.padres + g.madres;
         const maxSec = g.alumnos * 2;
         const pct = maxSec > 0 ? ((sumVotos / maxSec) * 100).toFixed(1) : '0.0';
         return `
           <tr class="hover:bg-stone-50">
-            <td class="py-2.5 px-4 font-semibold text-stone-800">${escapeHtml(g.grado)}</td>
+            <td class="py-2.5 px-4 font-semibold">${escapeHtml(g.grado)}</td>
             <td class="py-2.5 px-4 text-center font-bold text-burgundy">${escapeHtml(g.seccion)}</td>
             <td class="py-2.5 px-4 text-center font-mono">${g.alumnos}</td>
             <td class="py-2.5 px-4 text-center font-mono font-bold text-burgundy">${g.padres}</td>
             <td class="py-2.5 px-4 text-center font-mono font-bold text-gold-dark">${g.madres}</td>
-            <td class="py-2.5 px-4 text-center font-mono font-extrabold text-stone-900">${sumVotos} / ${maxSec}</td>
+            <td class="py-2.5 px-4 text-center font-mono font-extrabold">${sumVotos} / ${maxSec}</td>
             <td class="py-2.5 px-4 text-right font-mono font-bold text-emerald-700">${pct}%</td>
           </tr>
         `;
       }).join('');
 
-      // Tabla detallada de votos recibidos desde todas las PCs
       document.getElementById('chronological-count').textContent = `${votesRecords.length} registros`;
       const chronoTbody = document.getElementById('chronological-tbody');
       if (votesRecords.length === 0) {
-        chronoTbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-stone-500">Aún no se han registrado votos en la jornada.</td></tr>`;
+        chronoTbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-stone-500">Sin votos registrados.</td></tr>`;
       } else {
-        const reversed = [...votesRecords].reverse();
-        chronoTbody.innerHTML = reversed.map(v => `
+        chronoTbody.innerHTML = [...votesRecords].reverse().map(v => `
           <tr class="hover:bg-stone-50">
             <td class="py-2.5 px-4 font-mono font-bold text-burgundy">${escapeHtml(v.elector)}</td>
-            <td class="py-2.5 px-4 font-medium text-stone-900">${escapeHtml(v.estudiante)}</td>
+            <td class="py-2.5 px-4 font-medium">${escapeHtml(v.estudiante)}</td>
             <td class="py-2.5 px-4 text-stone-600">${escapeHtml(v.grado)} ${v.seccion ? `"${escapeHtml(v.seccion)}"` : ''}</td>
-            <td class="py-2.5 px-4 text-center">
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${v.opcion_id === 'BLANCO' ? 'bg-stone-200 text-stone-800' : 'bg-emerald-100 text-emerald-800'}">
-                ${escapeHtml(v.voto)}
-              </span>
-            </td>
-            <td class="py-2.5 px-4 font-mono text-xs text-stone-600">${escapeHtml(v.codigo)}</td>
+            <td class="py-2.5 px-4 text-center"><span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">${escapeHtml(v.voto)}</span></td>
+            <td class="py-2.5 px-4 font-mono text-xs">${escapeHtml(v.codigo)}</td>
             <td class="py-2.5 px-4 text-right font-mono text-xs text-stone-500">${escapeHtml(v.fecha)}</td>
           </tr>
         `).join('');
       }
     }
 
-    // --- PESTAÑA B: PADRÓN DE ALUMNOS (AÑADIR / ELIMINAR) ---
-    function resetPadronPageAndRender() {
-      padronCurrentPage = 1;
-      renderPadronTable();
-    }
-
-    function changePadronPage(delta) {
-      padronCurrentPage += delta;
-      if (padronCurrentPage < 1) padronCurrentPage = 1;
-      renderPadronTable();
-    }
+    function resetPadronPageAndRender() { padronCurrentPage = 1; renderPadronTable(); }
+    function changePadronPage(delta) { padronCurrentPage = Math.max(1, padronCurrentPage + delta); renderPadronTable(); }
 
     function renderPadronTable() {
       const search = (document.getElementById('filter-padron-search').value || '').toLowerCase().trim();
       const gradoFilter = document.getElementById('filter-padron-grado').value;
       const seccionFilter = document.getElementById('filter-padron-seccion').value;
-
       document.getElementById('padron-total-label').textContent = studentsList.length;
 
       const votesByDni = new Map();
@@ -2415,55 +1852,38 @@ function jsonResponse(data, callback) {
         if (v.rol_elector === 'MADRE') votesByDni.get(d).madre = true;
       });
 
-      const filtered = studentsList.filter(s => {
-        const matchSearch = s.dni.toLowerCase().includes(search) || s.nombre.toLowerCase().includes(search);
-        const matchGrado = gradoFilter === 'ALL' || s.grado === gradoFilter;
-        const matchSec = seccionFilter === 'ALL' || s.seccion === seccionFilter;
-        return matchSearch && matchGrado && matchSec;
-      });
+      const filtered = studentsList.filter(s =>
+        (s.dni.toLowerCase().includes(search) || s.nombre.toLowerCase().includes(search)) &&
+        (gradoFilter === 'ALL' || s.grado === gradoFilter) &&
+        (seccionFilter === 'ALL' || s.seccion === seccionFilter)
+      );
 
       const totalPages = Math.max(1, Math.ceil(filtered.length / PADRON_PAGE_SIZE));
       if (padronCurrentPage > totalPages) padronCurrentPage = totalPages;
-
       const startIdx = (padronCurrentPage - 1) * PADRON_PAGE_SIZE;
       const pageItems = filtered.slice(startIdx, startIdx + PADRON_PAGE_SIZE);
 
-      document.getElementById('padron-page-indicator').textContent = `Página ${padronCurrentPage} de ${totalPages} (${filtered.length} alumnos)`;
+      document.getElementById('padron-page-indicator').textContent = `Página ${padronCurrentPage} de ${totalPages} (${filtered.length})`;
       document.getElementById('btn-padron-prev').disabled = padronCurrentPage <= 1;
       document.getElementById('btn-padron-next').disabled = padronCurrentPage >= totalPages;
 
-      const tbody = document.getElementById('padron-tbody');
-      if (pageItems.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-stone-500">No se encontraron estudiantes con los criterios seleccionados.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = pageItems.map((s, idx) => {
-        const status = votesByDni.get(String(s.dni).trim().toUpperCase()) || { padre: false, madre: false };
-        let statusBadge = '';
-        if (status.padre && status.madre) {
-          statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">2/2 Completo (Padre ✓ Madre ✓)</span>`;
-        } else if (status.padre) {
-          statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">1/2 (Padre ✓ | Madre Pend.)</span>`;
-        } else if (status.madre) {
-          statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">1/2 (Padre Pend. | Madre ✓)</span>`;
-        } else {
-          statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 text-stone-600">0/2 Pendiente</span>`;
-        }
-
+      document.getElementById('padron-tbody').innerHTML = pageItems.map((s, idx) => {
+        const st = votesByDni.get(String(s.dni).trim().toUpperCase()) || { padre: false, madre: false };
+        const badge = st.padre && st.madre
+          ? `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">2/2 Completo</span>`
+          : (st.padre || st.madre)
+            ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">1/2 Parcial</span>`
+            : `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 text-stone-600">0/2 Pendiente</span>`;
         return `
           <tr class="hover:bg-stone-50">
             <td class="py-2.5 px-4 font-mono text-xs text-stone-500">${startIdx + idx + 1}</td>
-            <td class="py-2.5 px-4 font-mono font-bold text-stone-800">${escapeHtml(s.dni)}</td>
-            <td class="py-2.5 px-4 font-semibold text-stone-900">${escapeHtml(s.nombre)}</td>
-            <td class="py-2.5 px-4 text-stone-700">${escapeHtml(s.grado)}</td>
+            <td class="py-2.5 px-4 font-mono font-bold">${escapeHtml(s.dni)}</td>
+            <td class="py-2.5 px-4 font-semibold">${escapeHtml(s.nombre)}</td>
+            <td class="py-2.5 px-4">${escapeHtml(s.grado)}</td>
             <td class="py-2.5 px-4 text-center font-bold text-burgundy">${escapeHtml(s.seccion)}</td>
-            <td class="py-2.5 px-4 text-center">${statusBadge}</td>
+            <td class="py-2.5 px-4 text-center">${badge}</td>
             <td class="py-2.5 px-4 text-right">
-              <button type="button" onclick="openDeleteStudentModal('${escapeHtml(s.dni)}')"
-                class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 text-xs font-bold transition cursor-pointer">
-                Eliminar
-              </button>
+              <button type="button" onclick="openDeleteStudentModal('${escapeHtml(s.dni)}')" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 text-xs font-bold cursor-pointer">Eliminar</button>
             </td>
           </tr>
         `;
@@ -2471,52 +1891,26 @@ function jsonResponse(data, callback) {
     }
 
     async function handleAddStudent() {
-      const dniInput = document.getElementById('new-student-dni');
-      const nameInput = document.getElementById('new-student-name');
-      const gradoInput = document.getElementById('new-student-grado');
-      const secInput = document.getElementById('new-student-seccion');
-      const fb = document.getElementById('add-student-feedback');
-
-      const dni = dniInput.value.trim().toUpperCase();
-      const nombre = nameInput.value.trim().toUpperCase();
-      const grado = gradoInput.value;
-      const seccion = secInput.value;
-
-      fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-red-50', 'border-red-200', 'text-red-800');
-
-      if (!dni || !nombre) {
-        fb.classList.add('bg-red-50', 'border-red-200', 'text-red-800');
-        fb.textContent = 'Complete el DNI/Código y los Apellidos y Nombres del estudiante.';
-        return;
-      }
-
-      const exists = studentsList.some(s => String(s.dni).trim().toUpperCase() === dni);
-      if (exists) {
-        fb.classList.add('bg-red-50', 'border-red-200', 'text-red-800');
-        fb.textContent = `Ya existe un estudiante registrado con el DNI / Código ${dni}.`;
-        return;
-      }
-
+      const dni = document.getElementById('new-student-dni').value.trim().toUpperCase();
+      const nombre = document.getElementById('new-student-name').value.trim().toUpperCase();
+      const grado = document.getElementById('new-student-grado').value;
+      const seccion = document.getElementById('new-student-seccion').value;
+      if (!dni || !nombre || studentsList.some(s => s.dni === dni)) return;
       const newStudent = { dni, nombre, grado, seccion };
       studentsList.unshift(newStudent);
       saveLocalStudents();
       refreshAllAdminViews();
-
-      dniInput.value = '';
-      nameInput.value = '';
-
+      document.getElementById('new-student-dni').value = '';
+      document.getElementById('new-student-name').value = '';
       await callAppsScript('addStudent', newStudent);
-
-      fb.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
-      fb.textContent = `Estudiante "${nombre}" (DNI: ${dni}) añadido y sincronizado con Google Sheets.`;
     }
 
     function openDeleteStudentModal(dni) {
-      const student = studentsList.find(s => String(s.dni).trim() === String(dni).trim());
-      if (!student) return;
-      pendingDeleteStudentDni = student.dni;
-      document.getElementById('delete-student-target-name').textContent = student.nombre;
-      document.getElementById('delete-student-target-dni').textContent = student.dni;
+      const st = studentsList.find(s => s.dni === dni);
+      if (!st) return;
+      pendingDeleteStudentDni = st.dni;
+      document.getElementById('delete-student-target-name').textContent = st.nombre;
+      document.getElementById('delete-student-target-dni').textContent = st.dni;
       document.getElementById('delete-student-modal').classList.remove('hidden');
     }
 
@@ -2527,109 +1921,68 @@ function jsonResponse(data, callback) {
 
     async function executeDeleteStudent() {
       if (!pendingDeleteStudentDni) return;
-      const targetDni = pendingDeleteStudentDni;
-
-      studentsList = studentsList.filter(s => String(s.dni).trim() !== String(targetDni).trim());
+      const d = pendingDeleteStudentDni;
+      studentsList = studentsList.filter(s => s.dni !== d);
       saveLocalStudents();
       closeDeleteStudentModal();
       refreshAllAdminViews();
-
-      await callAppsScript('deleteStudent', {
-        dni: targetDni
-      });
+      await callAppsScript('deleteStudent', { dni: d });
     }
 
-    // --- PESTAÑA C: LISTAS CANDIDATAS (AÑADIR / ACTUALIZAR) ---
     function renderAdminLists() {
-      const container = document.getElementById('admin-lists-cards');
-      if (candidateLists.length === 0) {
-        container.innerHTML = `<p class="text-xs text-stone-500">No hay listas registradas.</p>`;
-        return;
-      }
-
-      container.innerHTML = candidateLists.map(lista => `
-        <div class="p-4 rounded-2xl border-2 ${lista.estado === 'ACTIVA' ? 'border-burgundy/30 bg-ivory/60' : 'border-stone-200 bg-stone-50'} space-y-3">
-          <div class="flex items-start justify-between gap-2">
+      document.getElementById('admin-lists-cards').innerHTML = candidateLists.map(lista => `
+        <div class="p-4 rounded-2xl border-2 border-burgundy/30 bg-ivory/60 space-y-2">
+          <div class="flex items-center justify-between gap-2">
             <div>
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded bg-burgundy text-white font-black text-xs">N° ${escapeHtml(lista.numero || '1')}</span>
-                <h4 class="font-extrabold text-stone-900 text-base">${escapeHtml(lista.nombre)}</h4>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${lista.estado === 'ACTIVA' ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-200 text-stone-700'}">
-                  ${escapeHtml(lista.estado)}
-                </span>
-              </div>
-              ${lista.lema ? `<p class="text-xs italic text-stone-600 mt-0.5">${escapeHtml(lista.lema)}</p>` : ''}
+              <span class="px-2 py-0.5 rounded bg-burgundy text-white font-black text-xs">N° ${escapeHtml(lista.numero || '1')}</span>
+              <strong class="font-extrabold text-stone-900 ml-1">${escapeHtml(lista.nombre)}</strong>
             </div>
-            <button type="button" onclick="loadListForEdit('${escapeHtml(lista.id)}')"
-              class="px-3 py-1.5 rounded-lg bg-burgundy hover:bg-burgundy-dark text-white text-xs font-bold shadow-xs transition cursor-pointer shrink-0">
-              Editar / Actualizar Lista
-            </button>
+            <button type="button" onclick="loadListForEdit('${escapeHtml(lista.id)}')" class="px-3 py-1.5 rounded-lg bg-burgundy text-white text-xs font-bold cursor-pointer">Editar</button>
           </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-stone-700 pt-2 border-t border-stone-200">
-            <div><strong class="text-burgundy">Presidente(a):</strong> ${escapeHtml(lista.presidente)} ${lista.dni_presidente ? `<span class="text-stone-400 font-mono">(${escapeHtml(lista.dni_presidente)})</span>` : ''}</div>
-            <div><strong class="text-burgundy">Vicepresidente(a):</strong> ${escapeHtml(lista.vicepresidente)} ${lista.dni_vicepresidente ? `<span class="text-stone-400 font-mono">(${escapeHtml(lista.dni_vicepresidente)})</span>` : ''}</div>
-            <div><strong class="text-burgundy">Secretario(a):</strong> ${escapeHtml(lista.secretario)} ${lista.dni_secretario ? `<span class="text-stone-400 font-mono">(${escapeHtml(lista.dni_secretario)})</span>` : ''}</div>
-            <div><strong class="text-burgundy">Tesorero(a):</strong> ${escapeHtml(lista.tesorero)} ${lista.dni_tesorero ? `<span class="text-stone-400 font-mono">(${escapeHtml(lista.dni_tesorero)})</span>` : ''}</div>
-            <div><strong class="text-stone-600">Vocal 1:</strong> ${escapeHtml(lista.vocal1 || '-')} ${lista.dni_vocal1 ? `<span class="text-stone-400 font-mono">(${escapeHtml(lista.dni_vocal1)})</span>` : ''}</div>
-            <div><strong class="text-stone-600">Vocal 2:</strong> ${escapeHtml(lista.vocal2 || '-')} ${lista.dni_vocal2 ? `<span class="text-stone-400 font-mono">(${escapeHtml(lista.dni_vocal2)})</span>` : ''}</div>
-            <div><strong class="text-gold-dark">Vigilancia 1:</strong> ${escapeHtml(lista.vigilancia1 || '-')} ${lista.dni_vigilancia1 ? `<span class="text-stone-400 font-mono">(${escapeHtml(lista.dni_vigilancia1)})</span>` : ''}</div>
-            <div><strong class="text-gold-dark">Vigilancia 2:</strong> ${escapeHtml(lista.vigilancia2 || '-')} ${lista.dni_vigilancia2 ? `<span class="text-stone-400 font-mono">(${escapeHtml(lista.dni_vigilancia2)})</span>` : ''}</div>
-            ${lista.vigilancia3 ? `<div class="sm:col-span-2"><strong class="text-gold-dark">Vigilancia 3:</strong> ${escapeHtml(lista.vigilancia3)} ${lista.dni_vigilancia3 ? `<span class="text-stone-400 font-mono">(${escapeHtml(lista.dni_vigilancia3)})</span>` : ''}</div>` : ''}
-          </div>
+          <div class="text-xs text-stone-700">Presidente(a): <strong>${escapeHtml(lista.presidente)}</strong></div>
         </div>
       `).join('');
     }
 
     function loadListForEdit(listId) {
-      const lista = candidateLists.find(l => l.id === listId);
-      if (!lista) return;
-
-      document.getElementById('edit-list-id').value = lista.id;
-      document.getElementById('list-numero').value = lista.numero || '1';
-      document.getElementById('list-nombre').value = lista.nombre;
-      document.getElementById('list-estado').value = lista.estado;
-      document.getElementById('list-lema').value = lista.lema || '';
-
-      document.getElementById('cargo-presidente').value = lista.presidente || '';
-      document.getElementById('dni-presidente').value = lista.dni_presidente || '';
-      document.getElementById('cargo-vicepresidente').value = lista.vicepresidente || '';
-      document.getElementById('dni-vicepresidente').value = lista.dni_vicepresidente || '';
-      document.getElementById('cargo-secretario').value = lista.secretario || '';
-      document.getElementById('dni-secretario').value = lista.dni_secretario || '';
-      document.getElementById('cargo-tesorero').value = lista.tesorero || '';
-      document.getElementById('dni-tesorero').value = lista.dni_tesorero || '';
-      document.getElementById('cargo-vocal1').value = lista.vocal1 || '';
-      document.getElementById('dni-vocal1').value = lista.dni_vocal1 || '';
-      document.getElementById('cargo-vocal2').value = lista.vocal2 || '';
-      document.getElementById('dni-vocal2').value = lista.dni_vocal2 || '';
-      document.getElementById('cargo-vigilancia1').value = lista.vigilancia1 || '';
-      document.getElementById('dni-vigilancia1').value = lista.dni_vigilancia1 || '';
-      document.getElementById('cargo-vigilancia2').value = lista.vigilancia2 || '';
-      document.getElementById('dni-vigilancia2').value = lista.dni_vigilancia2 || '';
-      document.getElementById('cargo-vigilancia3').value = lista.vigilancia3 || '';
-      document.getElementById('dni-vigilancia3').value = lista.dni_vigilancia3 || '';
-
-      document.getElementById('list-form-title').textContent = `Actualizando: ${lista.nombre}`;
-      document.getElementById('btn-submit-list').textContent = 'Actualizar Lista Candidata';
+      const l = candidateLists.find(x => x.id === listId);
+      if (!l) return;
+      document.getElementById('edit-list-id').value = l.id;
+      document.getElementById('list-numero').value = l.numero || '1';
+      document.getElementById('list-nombre').value = l.nombre || '';
+      document.getElementById('list-estado').value = l.estado || 'ACTIVA';
+      document.getElementById('list-lema').value = l.lema || '';
+      document.getElementById('cargo-presidente').value = l.presidente || '';
+      document.getElementById('dni-presidente').value = l.dni_presidente || '';
+      document.getElementById('cargo-vicepresidente').value = l.vicepresidente || '';
+      document.getElementById('dni-vicepresidente').value = l.dni_vicepresidente || '';
+      document.getElementById('cargo-secretario').value = l.secretario || '';
+      document.getElementById('dni-secretario').value = l.dni_secretario || '';
+      document.getElementById('cargo-tesorero').value = l.tesorero || '';
+      document.getElementById('dni-tesorero').value = l.dni_tesorero || '';
+      document.getElementById('cargo-vocal1').value = l.vocal1 || '';
+      document.getElementById('dni-vocal1').value = l.dni_vocal1 || '';
+      document.getElementById('cargo-vocal2').value = l.vocal2 || '';
+      document.getElementById('dni-vocal2').value = l.dni_vocal2 || '';
+      document.getElementById('cargo-vigilancia1').value = l.vigilancia1 || '';
+      document.getElementById('dni-vigilancia1').value = l.dni_vigilancia1 || '';
+      document.getElementById('cargo-vigilancia2').value = l.vigilancia2 || '';
+      document.getElementById('dni-vigilancia2').value = l.dni_vigilancia2 || '';
+      document.getElementById('cargo-vigilancia3').value = l.vigilancia3 || '';
+      document.getElementById('dni-vigilancia3').value = l.dni_vigilancia3 || '';
       document.getElementById('btn-cancel-edit-list').classList.remove('hidden');
-      document.getElementById('list-form-feedback').classList.add('hidden');
     }
 
     function resetListForm() {
       document.getElementById('admin-list-form').reset();
       document.getElementById('edit-list-id').value = '';
-      document.getElementById('list-form-title').textContent = 'Añadir Nueva Lista Candidata';
-      document.getElementById('btn-submit-list').textContent = 'Guardar Lista Candidata';
       document.getElementById('btn-cancel-edit-list').classList.add('hidden');
     }
 
     async function handleSaveCandidateList() {
       const editId = document.getElementById('edit-list-id').value.trim();
-      const isUpdate = editId !== '';
-      const listId = isUpdate ? editId : 'LISTA_' + Date.now();
-
-      const listObj = {
+      const listId = editId || ('LISTA_' + Date.now());
+      const obj = {
         id: listId,
         numero: document.getElementById('list-numero').value.trim(),
         nombre: document.getElementById('list-nombre').value.trim(),
@@ -2654,253 +2007,89 @@ function jsonResponse(data, callback) {
         vigilancia3: document.getElementById('cargo-vigilancia3').value.trim(),
         dni_vigilancia3: document.getElementById('dni-vigilancia3').value.trim()
       };
-
-      if (isUpdate) {
-        const idx = candidateLists.findIndex(l => l.id === listId);
-        if (idx !== -1) candidateLists[idx] = listObj;
-      } else {
-        candidateLists.push(listObj);
-      }
-
+      const idx = candidateLists.findIndex(x => x.id === listId);
+      if (idx !== -1) candidateLists[idx] = obj;
+      else candidateLists.push(obj);
       saveLocalLists();
       renderAdminLists();
       renderAdminResults();
-
-      // Sincronizar con la hoja "lista": [id, numero, nombre, lema, candidatos_json]
-      await callAppsScript('saveList', {
-        id: listObj.id,
-        numero: listObj.numero,
-        nombre: listObj.nombre,
-        lema: listObj.lema,
-        candidatos_json: JSON.stringify(listObj)
-      });
-
-      const fb = document.getElementById('list-form-feedback');
-      fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
-      fb.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
-      fb.textContent = isUpdate
-        ? `La lista "${listObj.nombre}" fue actualizada y sincronizada con Google Sheets.`
-        : `La nueva lista "${listObj.nombre}" fue añadida y sincronizada con Google Sheets.`;
-
+      await callAppsScript('saveList', { id: obj.id, numero: obj.numero, nombre: obj.nombre, lema: obj.lema, candidatos_json: JSON.stringify(obj) });
       resetListForm();
     }
 
-    // --- PESTAÑA D: CONEXIÓN GOOGLE SHEETS Y ACTA ---
     async function saveAppsScriptUrl() {
-      const inputVal = document.getElementById('apps-script-url-input').value.trim();
-      localStorage.setItem(LS_KEYS.SCRIPT_URL, inputVal);
+      const val = document.getElementById('apps-script-url-input').value.trim();
+      localStorage.setItem(LS_KEYS.SCRIPT_URL, val);
       updateConnectionBanner();
-
-      if (inputVal || (GOOGLE_SCRIPT_URL || '').trim() !== '') {
-        await testConnectionAndSyncLists();
-        startAdminAutoSync();
-      } else {
-        stopAdminAutoSync();
-        showSheetConfigFeedback('warning', 'URL eliminada. El sistema operará en Modo Local.');
-      }
+      await testConnectionAndSyncLists();
     }
 
     async function testConnectionAndSyncLists() {
-      const url = getScriptUrl();
-      if (!url) {
-        showSheetConfigFeedback('warning', 'Ingrese o pegue primero la URL /exec del Web App de Google Apps Script.');
+      const ping = await callAppsScript('ping', {});
+      if (!ping || (ping.ok !== true && ping.status !== 'ok')) {
+        showSheetConfigFeedback('error', 'No se pudo conectar. Verifique que Apps Script tenga acceso para "Cualquier persona".');
         return;
       }
-
-      showSheetConfigFeedback('info', 'Probando conexión con Google Apps Script y sincronizando hojas...');
-      const pingResp = await callAppsScript('ping', {});
-      if (!pingResp || (pingResp.ok !== true && pingResp.status !== 'ok')) {
-        showSheetConfigFeedback('error', 'No se recibió respuesta válida del Web App. Verifique que en Apps Script haya elegido "Implementar > Nueva implementación > Aplicación web" con acceso para "Cualquier persona".');
-        return;
+      for (const l of candidateLists) {
+        await callAppsScript('saveList', { id: l.id, numero: l.numero || '1', nombre: l.nombre, lema: l.lema, candidatos_json: JSON.stringify(l) });
       }
-
-      // Asegurar que todas las listas locales existan en la hoja "lista"
-      for (const lista of candidateLists) {
-        await callAppsScript('saveList', {
-          id: lista.id,
-          numero: lista.numero || '1',
-          nombre: lista.nombre,
-          lema: lista.lema,
-          candidatos_json: JSON.stringify(lista)
-        });
-      }
-
       await syncFromGoogleSheets(true);
-    }
-
-    async function uploadInitialDataToSheet() {
-      const url = getScriptUrl();
-      if (!url) {
-        showSheetConfigFeedback('warning', 'Guarde primero la URL de Google Apps Script antes de subir el padrón.');
-        return;
-      }
-
-      showSheetConfigFeedback('info', `Subiendo ${studentsList.length} estudiantes y listas al Google Sheet... Por favor espere.`);
-
-      const resStudents = await callAppsScript('seedStudents', {
-        students: studentsList
-      });
-
-      for (const lista of candidateLists) {
-        await callAppsScript('saveList', {
-          id: lista.id,
-          numero: lista.numero || '1',
-          nombre: lista.nombre,
-          lema: lista.lema,
-          candidatos_json: JSON.stringify(lista)
-        });
-      }
-
-      if (resStudents && (resStudents.ok === true || resStudents.status === 'ok')) {
-        showSheetConfigFeedback('success', `Padrón inicial (${studentsList.length} estudiantes) y listas subidos correctamente al Google Sheet.`);
-      } else {
-        showSheetConfigFeedback('error', 'Ocurrió un error al subir el padrón. Verifique la URL y permisos del Apps Script ("Cualquier persona").');
-      }
     }
 
     function showSheetConfigFeedback(type, msg) {
       const fb = document.getElementById('sheet-config-feedback');
-      fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-red-50', 'border-red-200', 'text-red-800', 'bg-amber-50', 'border-amber-200', 'text-amber-800', 'bg-blue-50', 'border-blue-200', 'text-blue-800');
-      if (type === 'success') fb.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
-      else if (type === 'error') fb.classList.add('bg-red-50', 'border-red-200', 'text-red-800');
-      else if (type === 'info') fb.classList.add('bg-blue-50', 'border-blue-200', 'text-blue-800');
-      else fb.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
+      fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-red-50', 'border-red-200', 'text-red-800', 'bg-amber-50', 'border-amber-200', 'text-amber-800');
+      fb.classList.add(...(type === 'success' ? ['bg-emerald-50', 'border-emerald-200', 'text-emerald-800'] : type === 'error' ? ['bg-red-50', 'border-red-200', 'text-red-800'] : ['bg-amber-50', 'border-amber-200', 'text-amber-800']));
       fb.textContent = msg;
     }
 
     function copyAppsScriptCode() {
-      const textarea = document.getElementById('apps-script-code-viewer');
-      textarea.select();
-      textarea.setSelectionRange(0, 99999);
+      const ta = document.getElementById('apps-script-code-viewer');
+      ta.select();
       document.execCommand('copy');
-      showSheetConfigFeedback('success', 'Código Google Apps Script (Codigo.gs) copiado al portapapeles.');
+      showSheetConfigFeedback('success', 'Código copiado al portapapeles.');
     }
 
     function handleChangeAdminPassword() {
       const p1 = document.getElementById('new-admin-pass').value.trim();
       const p2 = document.getElementById('confirm-admin-pass').value.trim();
       const fb = document.getElementById('pass-change-feedback');
-
       fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-red-50', 'border-red-200', 'text-red-800');
-
-      if (p1.length < 4) {
+      if (p1.length < 4 || p1 !== p2) {
         fb.classList.add('bg-red-50', 'border-red-200', 'text-red-800');
-        fb.textContent = 'La contraseña debe tener al menos 4 caracteres.';
+        fb.textContent = 'Verifique que la contraseña tenga al menos 4 caracteres y coincida.';
         return;
       }
-      if (p1 !== p2) {
-        fb.classList.add('bg-red-50', 'border-red-200', 'text-red-800');
-        fb.textContent = 'Las contraseñas no coinciden.';
-        return;
-      }
-
       localStorage.setItem(LS_KEYS.ADMIN_PASS, p1);
       document.getElementById('new-admin-pass').value = '';
       document.getElementById('confirm-admin-pass').value = '';
       fb.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
-      fb.textContent = 'Contraseña de administrador actualizada correctamente.';
+      fb.textContent = 'Contraseña actualizada.';
     }
 
     function exportActaExcel() {
       const wb = XLSX.utils.book_new();
-      const totalAlumnos = studentsList.length;
-      const maxPosibles = totalAlumnos * 2;
-      const totalVotos = votesRecords.length;
-      const votosPadre = votesRecords.filter(v => v.rol_elector === 'PADRE' || String(v.elector).endsWith('PADRE')).length;
-      const votosMadre = votesRecords.filter(v => v.rol_elector === 'MADRE' || String(v.elector).endsWith('MADRE')).length;
-      const votosBlanco = votesRecords.filter(v => v.opcion_id === 'BLANCO' || String(v.voto).toUpperCase().includes('BLANCO')).length;
-
-      // Hoja 1: Resumen de Escrutinio
-      const resumenRows = [
-        ['ACTA OFICIAL DE ESCRUTINIO - ELECCIONES COMITÉ APAFA 2027 - 2028'],
-        ['Fecha y Hora de Emisión:', new Date().toLocaleString('es-PE')],
-        [],
-        ['PARTICIPACIÓN ELECTORAL (2 VOTOS POR ESTUDIANTE: PADRE Y MADRE)'],
-        ['Total Estudiantes Matriculados:', totalAlumnos],
-        ['Total Votos Posibles (Alumnos x 2):', maxPosibles],
-        ['Total Votos Emitidos:', totalVotos],
-        ['Votos Emitidos por PADRES:', votosPadre],
-        ['Votos Emitidos por MADRES:', votosMadre],
-        ['Porcentaje de Participación:', maxPosibles > 0 ? ((totalVotos / maxPosibles) * 100).toFixed(2) + '%' : '0.00%'],
-        [],
-        ['RESULTADOS POR OPCIÓN ELECTORAL'],
-        ['Opción Electoral', 'Votos Obtenidos', 'Porcentaje (%)']
-      ];
-
-      candidateLists.forEach(l => {
-        const count = votesRecords.filter(v =>
-          v.opcion_id === l.id ||
-          String(v.voto).trim().toUpperCase() === l.nombre.trim().toUpperCase()
-        ).length;
-        const pct = totalVotos > 0 ? ((count / totalVotos) * 100).toFixed(2) + '%' : '0.00%';
-        resumenRows.push([`${l.nombre} (${l.presidente})`, count, pct]);
-      });
-
-      resumenRows.push([
-        'VOTO EN BLANCO',
-        votosBlanco,
-        totalVotos > 0 ? ((votosBlanco / totalVotos) * 100).toFixed(2) + '%' : '0.00%'
-      ]);
-      resumenRows.push(['TOTAL VOTOS EMITIDOS', totalVotos, '100.00%']);
-
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(resumenRows), 'Resumen_Escrutinio');
-
-      // Hoja 2: Control de Participación Familiar por Estudiante
-      const votesMap = new Map();
-      votesRecords.forEach(v => {
-        const d = String(v.dni_estudiante).trim().toUpperCase();
-        if (!votesMap.has(d)) votesMap.set(d, { padre: false, madre: false });
-        if (v.rol_elector === 'PADRE') votesMap.get(d).padre = true;
-        if (v.rol_elector === 'MADRE') votesMap.get(d).madre = true;
-      });
-
-      const controlRows = studentsList.map((s, i) => {
-        const st = votesMap.get(String(s.dni).trim().toUpperCase()) || { padre: false, madre: false };
-        return {
-          'N°': i + 1,
-          'DNI / Código': s.dni,
-          'Apellidos y Nombres': s.nombre,
-          'Grado': s.grado,
-          'Sección': s.seccion,
-          'Voto Padre': st.padre ? 'SÍ' : 'PENDIENTE',
-          'Voto Madre': st.madre ? 'SÍ' : 'PENDIENTE',
-          'Total Cupos Usados': (st.padre ? 1 : 0) + (st.madre ? 1 : 0)
-        };
-      });
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(controlRows), 'Control_Padre_Madre');
-
-      // Hoja 3: Registro de Votos Sincronizados
-      const logRows = votesRecords.map((v, i) => ({
-        'N°': i + 1,
-        'Elector (DNI - Rol)': v.elector,
-        'Voto Emitido': v.voto,
-        'Fecha y Hora': v.fecha,
-        'Código Constancia': v.codigo,
-        'Estudiante': v.estudiante
+      const rows = candidateLists.map(l => ({
+        Lista: l.nombre,
+        Presidente: l.presidente,
+        Votos: votesRecords.filter(v => v.opcion_id === l.id || v.voto === l.nombre).length
       }));
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(logRows), 'Votos_Sincronizados');
-
-      XLSX.writeFile(wb, 'Acta_Oficial_APAFA_2027_2028.xlsx');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Resultados');
+      XLSX.writeFile(wb, 'Acta_APAFA_2027_2028.xlsx');
     }
 
-    // Utilidades
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
     }
 
-    function printElement(elementId) {
+    function printElement(id) {
       document.querySelectorAll('.print-target').forEach(el => el.classList.remove('print-target'));
-      const target = document.getElementById(elementId);
-      if (target) {
-        target.classList.add('print-target');
+      const t = document.getElementById(id);
+      if (t) {
+        t.classList.add('print-target');
         window.print();
-        target.classList.remove('print-target');
+        t.classList.remove('print-target');
       }
     }
   </script>
