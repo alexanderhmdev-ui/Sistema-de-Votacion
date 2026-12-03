@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elecciones Comité APAFA 2027 - 2028 | Sistema de Votación Electrónica</title>
+  <!-- Tailwind CSS vía CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS (xlsx) vía CDN para exportar actas e importar padrones -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Fuentes institucionales -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            burgundy: {
+              DEFAULT: '#7A1120',
+              dark: '#5A0B16',
+              light: '#9B1B2E',
+              soft: '#FDF2F4'
+            },
+            gold: {
+              DEFAULT: '#C59B27',
+              light: '#E5C158',
+              dark: '#9C7816',
+              soft: '#FBF7EA'
+            },
+            cream: '#FDFBF7'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FDFBF7;
+      color: #1F2937;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .gold-gradient {
+      background: linear-gradient(135deg, #E5C158 0%, #C59B27 55%, #9C7816 100%);
+    }
+
+    .burgundy-gradient {
+      background: linear-gradient(135deg, #8F1527 0%, #7A1120 60%, #5A0B16 100%);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeIn {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+
+    /* Estilos de impresión para Constancia de Sufragio o Acta Oficial */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      .print-target, .print-target * {
+        visibility: visible;
+      }
+      .print-target {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        border: 2px solid #7A1120 !important;
+        box-shadow: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ========================================================= -->
+  <!-- ENCABEZADO INSTITUCIONAL                                  -->
+  <!-- ========================================================= -->
+  <header class="burgundy-gradient text-white shadow-lg border-b-4 border-gold">
+    <div class="max-w-6xl mx-auto px-4 py-4 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <!-- Emblema SVG + Título y Lema -->
+      <div class="flex items-center gap-4 text-center sm:text-left">
+        <div class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-full bg-burgundy-dark border-4 border-gold shadow-xl flex items-center justify-center p-1">
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <defs>
+              <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#F7DC79"/>
+                <stop offset="50%" stop-color="#C59B27"/>
+                <stop offset="100%" stop-color="#8F6A0C"/>
+              </linearGradient>
+            </defs>
+            <circle cx="60" cy="60" r="56" fill="#5A0B16" stroke="url(#goldGrad)" stroke-width="4"/>
+            <circle cx="60" cy="60" r="46" fill="#FDFBF7" stroke="url(#goldGrad)" stroke-width="1.5"/>
+            <!-- Laureles dorados -->
+            <path d="M22,78 Q14,60 24,44 M20,70 L14,67 M18,60 L12,56 M20,50 L15,45" stroke="url(#goldGrad)" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M98,78 Q106,60 96,44 M100,70 L106,67 M102,60 L108,56 M100,50 L105,45" stroke="url(#goldGrad)" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <!-- Cinta superior -->
+            <path d="M16,34 Q60,14 104,34 L98,48 Q60,30 22,48 Z" fill="#7A1120" stroke="url(#goldGrad)" stroke-width="2"/>
+            <text x="60" y="34" text-anchor="middle" fill="#F7DC79" font-size="13" font-weight="800" font-family="serif" letter-spacing="1">APAFA</text>
+            <text x="60" y="45" text-anchor="middle" fill="#FFFFFF" font-size="7.5" font-weight="700">2027 - 2028</text>
+            <!-- Silueta Familia -->
+            <circle cx="48" cy="61" r="6" fill="#7A1120"/>
+            <path d="M36,80 C36,70 60,70 60,80 Z" fill="#7A1120"/>
+            <circle cx="72" cy="63" r="5.5" fill="#7A1120"/>
+            <path d="M60,80 C60,71 84,71 84,80 Z" fill="#7A1120"/>
+            <circle cx="60" cy="70" r="4.5" fill="url(#goldGrad)"/>
+            <path d="M51,83 C51,76 69,76 69,83 Z" fill="url(#goldGrad)"/>
+            <!-- Libro abierto -->
+            <path d="M28,84 Q44,80 60,86 Q76,80 92,84 L88,94 Q74,90 60,95 Q46,90 32,94 Z" fill="url(#goldGrad)"/>
+          </svg>
+        </div>
+
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-gold/20 text-gold-light border border-gold/40 mb-1">
+            Comité Electoral Institucional
+          </span>
+          <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight text-white">
+            ELECCIONES COMITÉ APAFA <span class="text-gold-light">2027 - 2028</span>
+          </h1>
+          <p class="font-serif italic text-xs sm:text-sm text-amber-100/95 mt-0.5">
+            «Tu voz y tu compromiso hacen posible un futuro mejor para nuestros hijos»
+          </p>
+        </div>
+      </div>
+
+      <!-- Botón discreto en esquina superior derecha para Padres / Botón Cerrar Sesión para Admin -->
+      <div class="shrink-0 self-center sm:self-start">
+        <button id="btn-open-admin-modal" type="button" onclick="openAdminLoginModal()"
+          class="px-3.5 py-2 rounded-xl bg-black/25 hover:bg-black/40 text-amber-100/90 hover:text-white border border-gold/30 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5 text-gold-light" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          Acceso Comité / Admin
+        </button>
+
+        <button id="btn-logout-admin" type="button" onclick="logoutAdmin()"
+          class="hidden px-4 py-2 rounded-xl bg-gold hover:bg-gold-light text-burgundy-dark text-xs font-extrabold shadow-md transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          Cerrar Sesión Admin
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra exclusiva del MODO ADMINISTRADOR (Oculta para los padres) -->
+    <div id="admin-sub-bar" class="hidden bg-burgundy-dark border-t border-gold/30">
+      <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs font-extrabold tracking-wider uppercase text-gold-light">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          MODO ADMINISTRADOR (COMITÉ ELECTORAL) — Votación deshabilitada en esta sesión
+        </div>
+        <nav class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="switchAdminTab('resultados')" id="admin-tab-resultados"
+            class="px-3.5 py-2 rounded-lg text-xs font-bold bg-gold text-burgundy-dark shadow transition cursor-pointer">
+            1. Resultados y Escrutinio
+          </button>
+          <button type="button" onclick="switchAdminTab('padron')" id="admin-tab-padron"
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold text-white/85 hover:bg-white/10 transition cursor-pointer">
+            2. Padrón Electoral SIBOE (<span id="admin-tab-count">783</span>)
+          </button>
+          <button type="button" onclick="switchAdminTab('acta')" id="admin-tab-acta"
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold text-white/85 hover:bg-white/10 transition cursor-pointer">
+            3. Acta Oficial y Configuración
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- CONTENIDO PRINCIPAL                                       -->
+  <!-- ========================================================= -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ======================================================= -->
+    <!-- A) VISTA PÚBLICA / PADRES DE FAMILIA (SOLO LOGIN + VOTO)-->
+    <!-- ======================================================= -->
+    <section id="parent-portal-view" class="space-y-6">
+
+      <!-- PASO 1: LOGIN CON DNI / CÓDIGO SIBOE DEL ESTUDIANTE -->
+      <div id="parent-step-login" class="max-w-xl mx-auto bg-white rounded-2xl shadow-lg border border-stone-200 overflow-hidden animate-fadeIn">
+        <div class="bg-burgundy-soft border-b border-burgundy/15 px-6 py-5">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-full bg-burgundy text-white font-extrabold flex items-center justify-center text-sm shadow">1</span>
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-burgundy-dark">Identificación del Padre de Familia</h2>
+              <p class="text-xs sm:text-sm text-stone-600">Ingrese el DNI (8 dígitos) o Código SIBOE (14 dígitos) de su hijo(a).</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-5">
+          <form id="parent-login-form" class="space-y-4">
+            <div>
+              <label for="parent-dni-input" class="block text-sm font-bold text-stone-700 mb-2">
+                DNI o Código de Estudiante SIBOE
+              </label>
+              <input type="text" id="parent-dni-input" inputmode="numeric" maxlength="14" autocomplete="off"
+                placeholder="Ej. 78361698"
+                class="w-full px-4 py-3.5 text-xl font-mono tracking-widest text-center rounded-xl border-2 border-stone-300 focus:border-burgundy focus:ring-4 focus:ring-burgundy/15 outline-none transition" />
+              <p class="text-[11px] text-stone-500 mt-1.5 text-center">
+                Se admite un (1) voto oficial por cada estudiante matriculado en el padrón SIBOE.
+              </p>
+            </div>
+
+            <button type="submit"
+              class="w-full py-4 rounded-xl burgundy-gradient hover:opacity-95 text-white font-extrabold text-base shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
+              <svg class="w-5 h-5 text-gold-light" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Ingresar a la Cédula de Votación
+            </button>
+          </form>
+
+          <!-- Mensaje de alerta de validación -->
+          <div id="parent-login-feedback" class="hidden p-4 rounded-xl border text-sm"></div>
+        </div>
+      </div>
+
+      <!-- PASO 2: LISTA DE CANDIDATOS / CÉDULA DE SUFRAGIO -->
+      <div id="parent-step-ballot" class="hidden space-y-6 animate-fadeIn">
+
+        <!-- Tarjeta superior con datos verificados del estudiante -->
+        <div class="bg-emerald-50 border-2 border-emerald-500/40 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Estudiante Verificado en Padrón SIBOE</span>
+              <h3 class="text-lg sm:text-xl font-extrabold text-stone-900" id="verified-student-name">-</h3>
+              <p class="text-sm text-stone-700">
+                DNI / Código: <span class="font-mono font-bold" id="verified-student-dni">-</span> &bull;
+                Grado y Sección: <span class="font-bold text-burgundy" id="verified-student-grade">-</span>
+              </p>
+            </div>
+          </div>
+          <button type="button" onclick="cancelParentSession()"
+            class="px-4 py-2.5 rounded-xl bg-white hover:bg-stone-100 text-stone-700 border border-stone-300 text-xs font-bold shadow-xs transition cursor-pointer">
+            Cancelar / Salir
+          </button>
+        </div>
+
+        <!-- Cédula de Sufragio Oficial -->
+        <div class="bg-white rounded-2xl shadow-lg border-2 border-burgundy/20 overflow-hidden">
+          <div class="burgundy-gradient px-6 py-4 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-full bg-gold text-burgundy-dark font-extrabold flex items-center justify-center text-sm shadow">2</span>
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold">Cédula Oficial de Sufragio — APAFA 2027 - 2028</h2>
+                <p class="text-xs text-amber-100">Haga clic sobre la opción de su preferencia para marcarla y luego presione «Emitir Voto Oficial».</p>
+              </div>
+            </div>
+            <span class="text-xs font-bold bg-black/25 px-3 py-1 rounded-full border border-gold/40 text-gold-light self-start sm:self-center">
+              Voto Secreto
+            </span>
+          </div>
+
+          <div class="p-6 space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+              <!-- OPCIÓN 1: LISTA N° 1 -->
+              <div onclick="selectBallotChoice('LISTA_1')" id="ballot-card-LISTA_1"
+                class="lg:col-span-2 cursor-pointer rounded-2xl border-2 border-stone-300 hover:border-burgundy bg-white transition-all p-5 sm:p-6 relative group shadow-sm hover:shadow-md">
+
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b-2 border-gold/40">
+                  <div class="flex items-center gap-4">
+                    <!-- Insignia "1" -->
+                    <div class="w-16 h-16 rounded-2xl burgundy-gradient border-2 border-gold flex flex-col items-center justify-center text-white shadow-md shrink-0">
+                      <span class="text-[10px] font-bold uppercase tracking-widest text-gold-light">LISTA</span>
+                      <span class="text-3xl font-black leading-none">1</span>
+                    </div>
+                    <div>
+                      <span class="inline-block text-xs font-bold uppercase tracking-wider text-burgundy bg-burgundy-soft px-2.5 py-0.5 rounded-md mb-1">
+                        Lista Oficial Inscrita
+                      </span>
+                      <h3 class="text-xl sm:text-2xl font-extrabold text-stone-900">LISTA N° 1</h3>
+                      <p class="text-xs text-stone-500">Comité Directivo y Comité de Vigilancia APAFA 2027 - 2028</p>
+                    </div>
+                  </div>
+
+                  <!-- Casilla de marca -->
+                  <div id="ballot-check-LISTA_1"
+                    class="w-14 h-14 rounded-xl border-2 border-stone-400 bg-stone-50 flex items-center justify-center text-3xl font-black text-burgundy transition-all group-hover:border-burgundy">
+                  </div>
+                </div>
+
+                <!-- Tabla completa de candidatos inscritos -->
+                <div class="mt-4 overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                      <tr class="bg-cream border-b border-gold/40 text-burgundy-dark uppercase text-[11px]">
+                        <th class="py-2 px-3 font-extrabold">Cargo</th>
+                        <th class="py-2 px-3 font-extrabold">Nombres y Apellidos</th>
+                        <th class="py-2 px-3 font-extrabold text-right">DNI</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-stone-200/80">
+                      <tr>
+                        <td class="py-2 px-3 font-bold text-burgundy">Presidente(a)</td>
+                        <td class="py-2 px-3 font-semibold text-stone-900">Yesica Yadira Meza Hernández</td>
+                        <td class="py-2 px-3 font-mono text-stone-600 text-right">2184742</td>
+                      </tr>
+                      <tr>
+                        <td class="py-2 px-3 font-bold text-burgundy">Vicepresidente(a)</td>
+                        <td class="py-2 px-3 font-semibold text-stone-900">Liliana Alicia Casachagua Lara</td>
+                        <td class="py-2 px-3 font-mono text-stone-600 text-right">21851781</td>
+                      </tr>
+                      <tr>
+                        <td class="py-2 px-3 font-bold text-burgundy">Secretario(a)</td>
+                        <td class="py-2 px-3 font-semibold text-stone-900">Blanca Sanchez Pachas</td>
+                        <td class="py-2 px-3 font-mono text-stone-600 text-right">21845831</td>
+                      </tr>
+                      <tr>
+                        <td class="py-2 px-3 font-bold text-burgundy">Tesorero(a)</td>
+                        <td class="py-2 px-3 font-semibold text-stone-900">Jessica Jackeline Reyes Roja</td>
+                        <td class="py-2 px-3 font-mono text-stone-600 text-right">47486224</td>
+                      </tr>
+                      <tr>
+                        <td class="py-2 px-3 font-bold text-burgundy">Vocal 1</td>
+                        <td class="py-2 px-3 font-semibold text-stone-900">Luisa Magdalena Carbajal Mejia</td>
+                        <td class="py-2 px-3 font-mono text-stone-600 text-right">44848631</td>
+                      </tr>
+                      <tr class="bg-stone-50/70">
+                        <td class="py-2 px-3 font-semibold text-stone-400">Vocal 2</td>
+                        <td class="py-2 px-3 italic text-stone-400">(Vacante)</td>
+                        <td class="py-2 px-3 text-right text-stone-400">-</td>
+                      </tr>
+                      <tr class="bg-gold-soft/40">
+                        <td class="py-2 px-3 font-bold text-gold-dark">Comité de vigilancia</td>
+                        <td class="py-2 px-3 font-semibold text-stone-900">Candy Marilu Anton Villa</td>
+                        <td class="py-2 px-3 font-mono text-stone-600 text-right">45456734</td>
+                      </tr>
+                      <tr class="bg-gold-soft/40">
+                        <td class="py-2 px-3 font-bold text-gold-dark">Comité de vigilancia</td>
+                        <td class="py-2 px-3 font-semibold text-stone-900">Roxana Paredes Quispe</td>
+                        <td class="py-2 px-3 font-mono text-stone-600 text-right">42502389</td>
+                      </tr>
+                      <tr class="bg-stone-50/70">
+                        <td class="py-2 px-3 font-semibold text-stone-400">Comité de vigilancia</td>
+                        <td class="py-2 px-3 italic text-stone-400">(Vacante)</td>
+                        <td class="py-2 px-3 text-right text-stone-400">-</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- OPCIÓN 2: VOTO EN BLANCO -->
+              <div onclick="selectBallotChoice('BLANCO')" id="ballot-card-BLANCO"
+                class="cursor-pointer rounded-2xl border-2 border-stone-300 hover:border-stone-600 bg-stone-50/80 transition-all p-5 sm:p-6 flex flex-col justify-between relative group shadow-sm hover:shadow-md">
+
+                <div>
+                  <div class="flex items-center justify-between gap-3 pb-4 border-b border-stone-200">
+                    <div class="w-16 h-16 rounded-2xl bg-white border-2 border-stone-300 flex items-center justify-center text-stone-400 shadow-inner">
+                      <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    </div>
+
+                    <div id="ballot-check-BLANCO"
+                      class="w-14 h-14 rounded-xl border-2 border-stone-400 bg-white flex items-center justify-center text-3xl font-black text-stone-800 transition-all group-hover:border-stone-700">
+                    </div>
+                  </div>
+
+                  <div class="mt-5">
+                    <span class="inline-block text-xs font-bold uppercase tracking-wider text-stone-500 bg-stone-200/80 px-2.5 py-0.5 rounded-md mb-2">
+                      Opción Electoral
+                    </span>
+                    <h3 class="text-2xl font-extrabold text-stone-800">VOTO EN BLANCO</h3>
+                    <p class="text-sm font-medium text-stone-700 mt-2">
+                      «No deseo respaldar ninguna lista»
+                    </p>
+                    <p class="text-xs text-stone-500 mt-3 leading-relaxed">
+                      Al marcar esta opción, su participación quedará registrada y su voto se contabilizará oficialmente como voto en blanco.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="mt-6 p-3.5 rounded-xl bg-white border border-stone-200 text-xs text-stone-500">
+                  Toque esta tarjeta para seleccionar Voto en Blanco.
+                </div>
+              </div>
+            </div>
+
+            <!-- Pie de cédula con botón Emitir Voto Oficial -->
+            <div class="pt-4 border-t border-stone-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div class="text-sm text-stone-600">
+                Selección actual: <strong id="ballot-selection-label" class="text-burgundy">Ninguna opción marcada</strong>
+              </div>
+              <button type="button" id="btn-emitir-voto" disabled onclick="openVoteConfirmModal()"
+                class="w-full sm:w-auto px-8 py-4 rounded-xl font-extrabold text-base transition-all flex items-center justify-center gap-2 bg-stone-300 text-stone-500 cursor-not-allowed">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                Emitir Voto Oficial
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 3: CONSTANCIA DE SUFRAGIO -->
+      <div id="parent-step-receipt" class="hidden max-w-2xl mx-auto animate-fadeIn">
+        <div id="printable-constancia" class="bg-white rounded-2xl shadow-xl border-2 border-gold overflow-hidden">
+          <div class="burgundy-gradient text-white px-6 py-6 text-center border-b-4 border-gold">
+            <div class="w-14 h-14 mx-auto mb-2 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-lg">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold">Constancia de Sufragio</h2>
+            <p class="text-xs sm:text-sm text-amber-100 mt-1">Elecciones Comité APAFA 2027 - 2028 &bull; Voto Registrado</p>
+          </div>
+
+          <div class="p-6 sm:p-8 space-y-5">
+            <div class="bg-cream border border-gold/40 rounded-xl p-4 text-center">
+              <div class="text-xs font-bold uppercase tracking-wider text-stone-500">Código Único de Comprobante</div>
+              <div class="text-2xl font-mono font-black text-burgundy tracking-wider mt-1" id="constancia-code">APAFA-000000</div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+              <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200">
+                <span class="text-xs text-stone-500 block">Estudiante Representado</span>
+                <strong class="text-stone-900" id="constancia-student-name">-</strong>
+              </div>
+              <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200">
+                <span class="text-xs text-stone-500 block">DNI / Código SIBOE</span>
+                <strong class="font-mono text-stone-900" id="constancia-student-dni">-</strong>
+              </div>
+              <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200">
+                <span class="text-xs text-stone-500 block">Grado y Sección</span>
+                <strong class="text-stone-900" id="constancia-student-grade">-</strong>
+              </div>
+              <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200">
+                <span class="text-xs text-stone-500 block">Fecha y Hora de Emisión</span>
+                <strong class="text-stone-900" id="constancia-timestamp">-</strong>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-start gap-2.5">
+              <svg class="w-5 h-5 shrink-0 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              <span>
+                <strong>Voto Secreto Garantizado:</strong> Su elección ha sido almacenada de forma anónima e independiente al DNI del estudiante. Esta constancia certifica únicamente su participación electoral.
+              </span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 pt-2 no-print">
+              <button type="button" onclick="printElement('printable-constancia')"
+                class="flex-1 px-5 py-3.5 rounded-xl bg-burgundy hover:bg-burgundy-dark text-white font-bold shadow transition flex items-center justify-center gap-2 cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                Imprimir Constancia
+              </button>
+              <button type="button" onclick="finishAndReturnHome()"
+                class="flex-1 px-5 py-3.5 rounded-xl bg-gold hover:bg-gold-light text-burgundy-dark font-extrabold shadow transition flex items-center justify-center gap-2 cursor-pointer">
+                Finalizar y Volver al Inicio
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- B) VISTA DE ADMINISTRADOR (TODO MENOS VOTAR)            -->
+    <!-- ======================================================= -->
+    <section id="admin-portal-view" class="hidden space-y-6 animate-fadeIn">
+
+      <!-- SUB-PESTAÑA ADMIN 1: RESULTADOS Y ESCRUTINIO -->
+      <div id="admin-panel-resultados" class="space-y-6">
+        <div class="bg-white rounded-2xl shadow-md border border-stone-200 p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-stone-200">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-burgundy">Escrutinio Oficial en Tiempo Real</span>
+              <h2 class="text-2xl font-extrabold text-stone-900">Resultados y Participación Electoral</h2>
+              <p class="text-sm text-stone-600">Consolidado general sobre el padrón oficial SIBOE.</p>
+            </div>
+            <button type="button" onclick="exportActaExcel()"
+              class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow transition flex items-center gap-2 self-start sm:self-center cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              Exportar Acta Excel (.xlsx)
+            </button>
+          </div>
+
+          <!-- KPIs -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 my-6">
+            <div class="p-4 rounded-2xl bg-cream border border-gold/40">
+              <div class="text-xs font-bold uppercase text-stone-500">Padrón SIBOE</div>
+              <div class="text-3xl font-black text-stone-900 mt-1" id="kpi-total-padron">783</div>
+              <div class="text-xs text-stone-500 mt-1">Estudiantes habilitados</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-burgundy-soft border border-burgundy/20">
+              <div class="text-xs font-bold uppercase text-burgundy">Votos Emitidos</div>
+              <div class="text-3xl font-black text-burgundy mt-1" id="kpi-total-votos">0</div>
+              <div class="text-xs font-semibold text-burgundy/80 mt-1" id="kpi-participacion">0.0% de participación</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+              <div class="text-xs font-bold uppercase text-emerald-800">Votos Lista N° 1</div>
+              <div class="text-3xl font-black text-emerald-700 mt-1" id="kpi-lista1">0</div>
+              <div class="text-xs font-semibold text-emerald-700/80 mt-1" id="kpi-lista1-pct">0.0% de votos emitidos</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-stone-100 border border-stone-200">
+              <div class="text-xs font-bold uppercase text-stone-600">Votos en Blanco</div>
+              <div class="text-3xl font-black text-stone-800 mt-1" id="kpi-blanco">0</div>
+              <div class="text-xs font-semibold text-stone-500 mt-1" id="kpi-blanco-pct">0.0% de votos emitidos</div>
+            </div>
+          </div>
+
+          <!-- Barras de Progreso Porcentuales -->
+          <div class="space-y-5">
+            <div class="p-5 rounded-2xl border-2 border-burgundy/20 bg-white">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-3">
+                  <span class="px-3 py-1 rounded-lg burgundy-gradient text-white font-extrabold text-xs">LISTA N° 1</span>
+                  <span class="font-bold text-stone-900 text-sm sm:text-base">Yesica Yadira Meza Hernández (Presidencia)</span>
+                </div>
+                <div>
+                  <span class="text-2xl font-black text-burgundy" id="bar-text-lista1-count">0</span>
+                  <span class="text-sm font-bold text-stone-500 ml-1" id="bar-text-lista1-pct">(0.0%)</span>
+                </div>
+              </div>
+              <div class="w-full h-5 bg-stone-100 rounded-full overflow-hidden border border-stone-200">
+                <div id="bar-fill-lista1" class="h-full burgundy-gradient transition-all duration-500 rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl border border-stone-200 bg-stone-50/70">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-3">
+                  <span class="px-3 py-1 rounded-lg bg-stone-600 text-white font-extrabold text-xs">VOTO EN BLANCO</span>
+                  <span class="font-bold text-stone-700 text-sm sm:text-base">No respalda ninguna lista</span>
+                </div>
+                <div>
+                  <span class="text-2xl font-black text-stone-800" id="bar-text-blanco-count">0</span>
+                  <span class="text-sm font-bold text-stone-500 ml-1" id="bar-text-blanco-pct">(0.0%)</span>
+                </div>
+              </div>
+              <div class="w-full h-5 bg-stone-200 rounded-full overflow-hidden">
+                <div id="bar-fill-blanco" class="h-full bg-stone-600 transition-all duration-500 rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabla de Participación Desglosada por Grado y Sección -->
+        <div class="bg-white rounded-2xl shadow-md border border-stone-200 overflow-hidden">
+          <div class="px-6 py-4 border-b border-stone-200 bg-cream">
+            <h3 class="text-lg font-extrabold text-stone-900">Participación Desglosada por Grado y Sección (1° a 5° Secundaria)</h3>
+            <p class="text-xs text-stone-500">Control de asistencia electoral por aula (no muestra preferencia de voto).</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead class="bg-stone-100 text-stone-700 text-xs uppercase">
+                <tr>
+                  <th class="py-3 px-4 border-b">Grado</th>
+                  <th class="py-3 px-4 border-b text-center">Sección</th>
+                  <th class="py-3 px-4 border-b text-center">Matriculados</th>
+                  <th class="py-3 px-4 border-b text-center">Votaron</th>
+                  <th class="py-3 px-4 border-b text-center">Pendientes</th>
+                  <th class="py-3 px-4 border-b text-right">% Avance</th>
+                </tr>
+              </thead>
+              <tbody id="breakdown-tbody" class="divide-y divide-stone-200">
+                <!-- Generado por JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-PESTAÑA ADMIN 2: PADRÓN ELECTORAL SIBOE (783) -->
+      <div id="admin-panel-padron" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl shadow-md border border-stone-200 overflow-hidden">
+          <div class="p-6 border-b border-stone-200 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <h2 class="text-xl font-extrabold text-stone-900">Padrón Electoral SIBOE (<span id="padron-header-total">783</span> Estudiantes)</h2>
+                <p class="text-xs text-stone-500">Consulta de asistencia electoral. Por secreto del voto, solo se indica si ya votó o está pendiente.</p>
+              </div>
+              <label class="px-4 py-2.5 rounded-xl bg-gold-soft hover:bg-gold/25 text-gold-dark border border-gold/40 text-xs font-extrabold cursor-pointer transition inline-flex items-center gap-2 self-start">
+                <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleAdminPadronUpload(event)" />
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                Cargar / Actualizar Excel SIBOE
+              </label>
+            </div>
+
+            <div id="admin-upload-feedback" class="hidden p-3 rounded-xl border text-xs"></div>
+
+            <!-- Filtros en tiempo real -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input type="text" id="filter-padron-search" oninput="renderPadronTable()"
+                placeholder="Buscar por DNI/Código o Apellidos..."
+                class="px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:border-burgundy outline-none" />
+
+              <select id="filter-padron-grado" onchange="renderPadronTable()"
+                class="px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:border-burgundy outline-none bg-white">
+                <option value="ALL">Todos los Grados</option>
+                <option value="1° Secundaria">1° Secundaria</option>
+                <option value="2° Secundaria">2° Secundaria</option>
+                <option value="3° Secundaria">3° Secundaria</option>
+                <option value="4° Secundaria">4° Secundaria</option>
+                <option value="5° Secundaria">5° Secundaria</option>
+              </select>
+
+              <select id="filter-padron-estado" onchange="renderPadronTable()"
+                class="px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:border-burgundy outline-none bg-white">
+                <option value="ALL">Todos los Estados</option>
+                <option value="VOTED">Ya votó</option>
+                <option value="PENDING">Pendiente</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto max-h-[520px]">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead class="bg-stone-100 text-stone-700 text-xs uppercase sticky top-0 z-10">
+                <tr>
+                  <th class="py-3 px-4 border-b">N°</th>
+                  <th class="py-3 px-4 border-b">DNI / Código</th>
+                  <th class="py-3 px-4 border-b">Apellidos y Nombres</th>
+                  <th class="py-3 px-4 border-b">Grado</th>
+                  <th class="py-3 px-4 border-b text-center">Sección</th>
+                  <th class="py-3 px-4 border-b text-center">Estado</th>
+                  <th class="py-3 px-4 border-b text-right">Hora de Voto</th>
+                </tr>
+              </thead>
+              <tbody id="padron-tbody" class="divide-y divide-stone-200">
+                <!-- Renderizado dinámico -->
+              </tbody>
+            </table>
+          </div>
+          <div class="px-6 py-3 bg-stone-50 border-t border-stone-200 text-xs text-stone-500 flex justify-between">
+            <span id="padron-filtered-info">Mostrando 783 registros</span>
+            <span>Base de datos SIBOE sincronizada en navegador</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-PESTAÑA ADMIN 3: ACTA OFICIAL Y CONFIGURACIÓN -->
+      <div id="admin-panel-acta" class="hidden space-y-6">
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Exportar e Imprimir Acta Oficial -->
+          <div id="printable-acta-oficial" class="bg-white rounded-2xl shadow-md border border-stone-200 p-6 space-y-5">
+            <div class="border-b border-stone-200 pb-4">
+              <span class="text-xs font-bold uppercase tracking-wider text-burgundy">Documentación Electoral</span>
+              <h2 class="text-xl font-extrabold text-stone-900">Acta Oficial de Escrutinio APAFA 2027 - 2028</h2>
+              <p class="text-xs text-stone-500 mt-1" id="acta-fecha-emision">Fecha de consulta: -</p>
+            </div>
+
+            <!-- Resumen numérico dentro del acta imprimible -->
+            <div class="space-y-2 text-sm bg-cream p-4 rounded-xl border border-gold/40">
+              <div class="flex justify-between"><span>Total Estudiantes Padrón SIBOE:</span> <strong id="acta-stat-total">783</strong></div>
+              <div class="flex justify-between"><span>Total Familias que Votaron:</span> <strong id="acta-stat-votaron">0</strong></div>
+              <div class="flex justify-between"><span>Votos LISTA N° 1:</span> <strong id="acta-stat-l1">0</strong></div>
+              <div class="flex justify-between"><span>Votos EN BLANCO:</span> <strong id="acta-stat-blanco">0</strong></div>
+            </div>
+
+            <!-- Lista N° 1 Inscrita -->
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-burgundy mb-2">Lista N° 1 Inscrita (Candidatos Oficiales):</h3>
+              <ul class="text-xs space-y-1.5 text-stone-700 bg-stone-50 p-3.5 rounded-xl border border-stone-200">
+                <li><strong>Presidente(a):</strong> Yesica Yadira Meza Hernández (DNI: 2184742)</li>
+                <li><strong>Vicepresidente(a):</strong> Liliana Alicia Casachagua Lara (DNI: 21851781)</li>
+                <li><strong>Secretario(a):</strong> Blanca Sanchez Pachas (DNI: 21845831)</li>
+                <li><strong>Tesorero(a):</strong> Jessica Jackeline Reyes Roja (DNI: 47486224)</li>
+                <li><strong>Vocal 1:</strong> Luisa Magdalena Carbajal Mejia (DNI: 44848631)</li>
+                <li><strong>Vocal 2:</strong> (Vacante)</li>
+                <li><strong>Comité de vigilancia:</strong> Candy Marilu Anton Villa (DNI: 45456734)</li>
+                <li><strong>Comité de vigilancia:</strong> Roxana Paredes Quispe (DNI: 42502389)</li>
+                <li><strong>Comité de vigilancia:</strong> (Vacante)</li>
+              </ul>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 pt-2 no-print">
+              <button type="button" onclick="exportActaExcel()"
+                class="flex-1 py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow transition flex items-center justify-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                Descargar Excel (.xlsx)
+              </button>
+              <button type="button" onclick="printElement('printable-acta-oficial')"
+                class="flex-1 py-3 px-4 rounded-xl bg-burgundy hover:bg-burgundy-dark text-white font-bold text-xs shadow transition flex items-center justify-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                Imprimir Acta de Escrutinio
+              </button>
+            </div>
+          </div>
+
+          <!-- Configuración de Seguridad y Reinicio de Pruebas -->
+          <div class="space-y-6">
+            <!-- Cambiar Contraseña Admin -->
+            <div class="bg-white rounded-2xl shadow-md border border-stone-200 p-6 space-y-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-gold-dark">Seguridad del Comité</span>
+                <h3 class="text-lg font-extrabold text-stone-900">Cambiar Contraseña de Administrador</h3>
+                <p class="text-xs text-stone-500">Se guarda localmente en este navegador.</p>
+              </div>
+
+              <form id="change-password-form" class="space-y-3">
+                <div>
+                  <label class="block text-xs font-bold text-stone-700 mb-1">Nueva Contraseña</label>
+                  <input type="password" id="new-admin-pass" minlength="4" required placeholder="Mínimo 4 caracteres"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:border-burgundy outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-stone-700 mb-1">Confirmar Nueva Contraseña</label>
+                  <input type="password" id="confirm-admin-pass" minlength="4" required placeholder="Repita la nueva contraseña"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:border-burgundy outline-none" />
+                </div>
+                <div id="pass-change-feedback" class="hidden text-xs p-2.5 rounded-lg border"></div>
+                <button type="submit"
+                  class="w-full py-2.5 rounded-xl bg-burgundy hover:bg-burgundy-dark text-white font-bold text-xs shadow transition cursor-pointer">
+                  Guardar Nueva Contraseña
+                </button>
+              </form>
+            </div>
+
+            <!-- Reiniciar Votos (Doble confirmación) -->
+            <div class="bg-white rounded-2xl shadow-md border border-red-200 p-6 space-y-3">
+              <h3 class="text-lg font-extrabold text-red-700">Zona de Reinicio Electoral</h3>
+              <p class="text-xs text-stone-600 leading-relaxed">
+                Utilice esta opción únicamente antes de abrir la jornada electoral para limpiar votos de prueba. Se conservarán los 783 estudiantes del padrón SIBOE.
+              </p>
+              <button type="button" onclick="openResetVotesModal()"
+                class="w-full py-3 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-300 font-extrabold text-xs transition cursor-pointer">
+                Reiniciar Todos los Votos a Cero
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="bg-white border-t border-stone-200 py-4 text-center text-xs text-stone-500 no-print">
+    <div class="max-w-6xl mx-auto px-4">
+      Comité Electoral APAFA 2027 - 2028 &bull; Sistema Electrónico de Sufragio Familiar &bull; Padrón Oficial SIBOE
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: INICIO DE SESIÓN ADMINISTRADOR                   -->
+  <!-- ========================================================= -->
+  <div id="admin-login-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border-2 border-gold overflow-hidden animate-fadeIn">
+      <div class="burgundy-gradient px-6 py-4 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold">Acceso Comité / Administrador</h3>
+          <p class="text-xs text-amber-100">Ingrese la contraseña autorizada del Comité Electoral.</p>
+        </div>
+        <button type="button" onclick="closeAdminLoginModal()" class="text-white/80 hover:text-white text-xl font-bold px-2 cursor-pointer">&times;</button>
+      </div>
+
+      <form id="admin-login-form" class="p-6 space-y-4">
+        <div>
+          <label for="admin-password-input" class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+            Contraseña de Administrador
+          </label>
+          <div class="relative">
+            <input type="password" id="admin-password-input" autocomplete="off" placeholder="Ingrese contraseña"
+              class="w-full pl-4 pr-11 py-3 rounded-xl border-2 border-stone-300 focus:border-burgundy outline-none text-base font-semibold" />
+            <button type="button" onclick="toggleAdminPassVisibility()" title="Mostrar / Ocultar contraseña"
+              class="absolute inset-y-0 right-0 px-3.5 flex items-center text-stone-500 hover:text-burgundy cursor-pointer">
+              <svg id="eye-icon-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              <svg id="eye-icon-closed" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+            </button>
+          </div>
+          <p id="admin-login-error" class="hidden text-xs font-bold text-red-600 mt-2">
+            Contraseña incorrecta. Verifique e intente nuevamente.
+          </p>
+        </div>
+
+        <div class="flex gap-3 pt-2">
+          <button type="button" onclick="closeAdminLoginModal()"
+            class="flex-1 py-3 rounded-xl border border-stone-300 text-stone-700 font-bold text-sm hover:bg-stone-100 cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit"
+            class="flex-1 py-3 rounded-xl burgundy-gradient text-white font-extrabold text-sm shadow cursor-pointer">
+            Ingresar al Panel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: CONFIRMACIÓN DE VOTO (PADRES)                    -->
+  <!-- ========================================================= -->
+  <div id="vote-confirm-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border-2 border-gold overflow-hidden animate-fadeIn">
+      <div class="burgundy-gradient px-6 py-4 text-white">
+        <h3 class="text-lg font-extrabold">Confirmar Emisión de Voto</h3>
+        <p class="text-xs text-amber-100">Una vez emitido, el voto es definitivo y secreto.</p>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-sm text-stone-700">
+          ¿Está seguro(a) de registrar su voto por la siguiente opción?
+        </p>
+        <div class="p-4 rounded-xl bg-burgundy-soft border-2 border-burgundy text-center">
+          <span class="text-xs font-bold uppercase tracking-wider text-burgundy block">Opción Seleccionada</span>
+          <strong class="text-xl font-black text-stone-900 mt-1 block" id="vote-confirm-choice-text">-</strong>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="button" onclick="closeVoteConfirmModal()"
+            class="flex-1 py-3 rounded-xl border border-stone-300 text-stone-700 font-bold text-sm hover:bg-stone-100 cursor-pointer">
+            Regresar
+          </button>
+          <button type="button" onclick="confirmAndSaveVote()"
+            class="flex-1 py-3 rounded-xl burgundy-gradient text-white font-extrabold text-sm shadow cursor-pointer">
+            Sí, Confirmar Voto
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: DOBLE CONFIRMACIÓN DE REINICIO (ADMIN)           -->
+  <!-- ========================================================= -->
+  <div id="admin-reset-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-red-200 overflow-hidden animate-fadeIn">
+      <div class="bg-red-700 px-6 py-4 text-white">
+        <h3 class="text-lg font-extrabold">Doble Confirmación — Reiniciar Votos</h3>
+        <p class="text-xs text-red-100">Esta acción borrará los votos registrados en esta terminal.</p>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-xs sm:text-sm text-stone-700">
+          Para confirmar que desea poner el escrutinio en cero y habilitar nuevamente a los 783 estudiantes, escriba <strong>REINICIAR</strong> en el recuadro inferior:
+        </p>
+        <input type="text" id="reset-confirm-word" autocomplete="off" placeholder="Escriba REINICIAR"
+          class="w-full px-4 py-2.5 rounded-xl border-2 border-red-300 focus:border-red-600 outline-none font-mono font-bold text-center uppercase" />
+        <p id="reset-confirm-error" class="hidden text-xs font-bold text-red-600">Debe escribir exactamente la palabra REINICIAR.</p>
+        <div class="flex gap-3 pt-1">
+          <button type="button" onclick="closeResetVotesModal()"
+            class="flex-1 py-2.5 rounded-xl border border-stone-300 text-stone-700 font-bold text-sm hover:bg-stone-100 cursor-pointer">
+            Cancelar
+          </button>
+          <button type="button" onclick="executeResetVotes()"
+            class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm shadow cursor-pointer">
+            Confirmar Reinicio
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT: BASE DE DATOS SIBOE (783) Y LÓGICA COMPLETA   -->
+  <!-- ========================================================= -->
+  <script>
+    // Claves de almacenamiento en localStorage
+    const KEY_PADRON = 'apafa2027_padron_v3';
+    const KEY_VOTES = 'apafa2027_votes_v3';
+    const KEY_ADMIN_PASS = 'apafa2027_admin_pass_v3';
+    const DEFAULT_ADMIN_PASS = 'APAFA2027';
+
+    // Matriz compacta con los 783 estudiantes del SIBOE [dni, nombre, grado, seccion]
+    const RAW_SIBOE_DATA = [
+      ["78361698","ALMEYDA AYALA KIARA MARÍA","1° Secundaria","A"],["78131323","ALMEYDA DE LA CRUZ NAYSHA SAMIRA","1° Secundaria","A"],["78245278","ANAMPA BENAVIDES PAOLO ALEXANDER","1° Secundaria","A"],["78489506","ATAVAR REYES CHRISTOPHER MASSIMILIANO","1° Secundaria","A"],["81144903","ATUNCAR YATACO XIOMARA YULEYSI","1° Secundaria","A"],["81540693","AVALOS GUERRA WILFREDO DEL PIERO","1° Secundaria","A"],["78473157","BONIFACIO PALOMINO BIANCA JAZMÍN","1° Secundaria","A"],["77962855","BONIFACIO PALOMINO MIGUEL MATEO","1° Secundaria","A"],["78539298","CAHUANA ALMEYDA KIARY VALERIA","1° Secundaria","A"],["78493709","CARBAJAL ROJAS LUCIARA LUANA","1° Secundaria","A"],["81212738","CONDE MARCELO ELODY SOANA","1° Secundaria","A"],["81540644","CUBAS MESIAS YEIMY CLARISS","1° Secundaria","A"],["78179746","ESCATE JIMENEZ THIAGO ENMANUEL","1° Secundaria","A"],["78412172","ESTEBAN ARMACANQUI THIAGO FABRICIO","1° Secundaria","A"],["81397922","FUENTES MARTINEZ LUIS ANGEL","1° Secundaria","A"],["78281314","GODOS SIFUENTES VILANOVA AKHEMY","1° Secundaria","A"],["81167899","GONZALES RAMIREZ MILENKO DANIEL","1° Secundaria","A"],["81540701","HUAMANCHAO CANELO GERALDIN GEOMARA","1° Secundaria","A"],["78371550","LOPEZ AMORETTI GENESIS EUNICE","1° Secundaria","A"],["81144943","MENDOZA CABRERA PIERO ALEXANDER","1° Secundaria","A"],["78298150","MENESES MENESES PALOMA ROUS","1° Secundaria","A"],["81167881","MESIAS MUÑANTE BRAYAN ALONSO","1° Secundaria","A"],["81144832","MEZA GALLEGOS LUANA AIXA","1° Secundaria","A"],["78473314","ORTIZ TORRES ALFREDO EMMANUEL","1° Secundaria","A"],["81144919","PACHAS MIRANDA EVER ALONSO","1° Secundaria","A"],["78264283","PEÑA ALMEYDA FLAVIA CATALINA","1° Secundaria","A"],["78281001","QUISPE CHAVEZ CATALEYA ISIS ATENEA","1° Secundaria","A"],["78261410","ROMANI MENESES GERRARD ALEXANDER","1° Secundaria","A"],["78332994","SAENZ CASTAÑEDA JOAQUIN DEL PIERO","1° Secundaria","A"],["81540631","SIMA VILLA PATRICIA ZULMITH","1° Secundaria","A"],["80915296","TORRES MANCILLA XOANA YARUMI","1° Secundaria","A"],["78081393","TORRES MEJIA MAJALASAYSHA KAMILET","1° Secundaria","A"],["78171566","ALMEYDA ALMEYDA SANDRO DEL PIERO","1° Secundaria","B"],["81167997","ALMEYDA VALERIANO YOSMEL ALEXANDER","1° Secundaria","B"],["81406835","ARIAS PASACHE DARIO TADEO","1° Secundaria","B"],["78228507","AURIS MAGALLANES AKEMI VALERIA","1° Secundaria","B"],["78247580","AVALOS RAMOS LUCIANA CATALINA","1° Secundaria","B"],["78215135","BERNUY CHUMPITAZI JESUS SEBASTIAN","1° Secundaria","B"],["78505897","CABALLA HERNANDEZ IVANNA NOHELIA","1° Secundaria","B"],["81212731","CABRERA LEVANO ESTEBAN JESÚS ALDAIR","1° Secundaria","B"],["80915267","CANTORAL MESIAS KIMBERLY NICOLE","1° Secundaria","B"],["78254200","CARRILLO DE LA CRUZ LORENZO JESÚS","1° Secundaria","B"],["78497022","CRISOSTOMO GONZALES ARLEN AYTANA","1° Secundaria","B"],["81212981","GUERRA SARAVIA THIAGO JAVIER","1° Secundaria","B"],["81167964","LEVANO YATACO AISHA GUADALUPE","1° Secundaria","B"],["81167565","LURITA VILLAR LUCIA VALENTINA","1° Secundaria","B"],["81397902","MAGALLANES MEZA THIAGO MATHIAS","1° Secundaria","B"],["78380225","MARTINEZ DIAZ LIA DAYANA DE LOS ANGELES","1° Secundaria","B"],["78380324","MARTINEZ DIAZ XIMENA FABIANA DEL PILAR","1° Secundaria","B"],["78128866","MENESES CRISOSTOMO ANDRÉS ALEJANDRO","1° Secundaria","B"],["78242943","MOZOMBITE ZEVALLOS ANGEL RAUL","1° Secundaria","B"],["78277482","MUCHOTRIGO FERNANDEZ ZULLY ANISA","1° Secundaria","B"],["81397913","NAPA SANCHEZ DARLYN ELIZABETH","1° Secundaria","B"],["78519151","PACHAS CHAVEZ ROSITA ABIGAIL","1° Secundaria","B"],["78447175","PACHAS MENESES SANTIAGO ALDAIR","1° Secundaria","B"],["80915270","PACHAS RAMOS DARLENE ANETH","1° Secundaria","B"],["81397928","QUISPE CANELO ALEXIS JESUS","1° Secundaria","B"],["78468842","QUISPE QUISPE GIANPIERO ALESSANDRO","1° Secundaria","B"],["81167793","ROJAS RUIZ ALEX JHONNY","1° Secundaria","B"],["78253857","TARRILLO HUASASQUICHE JOHAN JESUS","1° Secundaria","B"],["78402104","VALDEZ ENRRIQUEZ GENESIS NAHOMI ABIGAIL","1° Secundaria","B"],["81397972","VILLA CANDELA LUCIANA ARELY","1° Secundaria","B"],["78364884","VILLO LEVANO VALERIA ISABEL","1° Secundaria","B"],["78412669","YANQUI LLOCYA DAMARIS AZUMI","1° Secundaria","B"],["78530429","ALMEYDA FUENTES ANGEL VICENTE","1° Secundaria","C"],["78366386","ALMEYDA SALVADOR JEZIEL GUADALUPE","1° Secundaria","C"],["81212879","AVALOS VILLA BRYANNA KAELA","1° Secundaria","C"],["78275843","AVILES HERRERA VANIA NICOLLE","1° Secundaria","C"],["78263972","CANCHARI CANDELA WILBER ANGEL","1° Secundaria","C"],["78434687","CARBAJAL ATUNCAR ELIEL ELIAS JOSE","1° Secundaria","C"],["81212909","CARBAJAL OCHOA NIJÁSH ANDRÉ","1° Secundaria","C"],["81540737","CASTILLA CAHUANA LUCIANA VALENTINA","1° Secundaria","C"],["78430076","DE LA O CHUQUE MIA LUHANA ANYERLI","1° Secundaria","C"],["78453231","FELIPE PACHAS LUIS ANGEL","1° Secundaria","C"],["81397914","FELIX HUAMAN BAYOLETH LUHANNA","1° Secundaria","C"],["81167915","GABRIEL CASTILLA VANIA ALEXANDRA","1° Secundaria","C"],["78416688","GONZALES CHUQUIURE DORIS GUADALUPE","1° Secundaria","C"],["78440116","GONZALES SARAVIA ANDREA FABIANA","1° Secundaria","C"],["78403658","HERNANDEZ YATACO GONZALO ALDAIR","1° Secundaria","C"],["78262033","LEVANO MATIAS AXEL JAIR","1° Secundaria","C"],["78363729","MAGALLANES PACHAS KAREN YAMILET","1° Secundaria","C"],["81397926","MARTINEZ ATUNCAR CRISTHOFER ANDRÉ","1° Secundaria","C"],["78096569","MENESES DE LA CRUZ YISSU VALENTINA","1° Secundaria","C"],["78069508","MENESES VILCA ASHLEY ESTRELLA","1° Secundaria","C"],["81132742","MIO SARAVIA ROSA NICOLE","1° Secundaria","C"],["77869468","PACHAS ALMEYDA ALISSON NICOLLE","1° Secundaria","C"],["78410388","PACHAS ALMEYDA JESÚS ALEXANDER","1° Secundaria","C"],["78499069","PACHAS AVALOS AMY NATHANIEL","1° Secundaria","C"],["80915253","PACHAS YALLE ROBBIN VAN PERCY","1° Secundaria","C"],["78505686","RAMOS GARCIA LIA YAMILET","1° Secundaria","C"],["81549349","ROJAS PEREZ CAMILA BELEN","1° Secundaria","C"],["78406797","SANCHEZ ALVINO JESUS SNAYDER","1° Secundaria","C"],["80915245","TASAYCO TASAYCO GENESIS GISEL","1° Secundaria","C"],["78450272","TEJADA MOREYRA ADELE JENSE","1° Secundaria","C"],["77853038","VARGAS RAMOS PIERO YADHIEL","1° Secundaria","C"],["78436420","YATACO RAMIREZ RIDEN NÍCOLAS","1° Secundaria","C"],["78436376","YATACO RAMIREZ YULIA NICOLE","1° Secundaria","C"],["91137303","ALMEYDA MAGALLANES EVELYN CHIANYRA","1° Secundaria","D"],["81167871","APARCANA SOTO MAURICIO SEBASTIAN","1° Secundaria","D"],["78563284","APOLAYA PACHAS ASHLY FABIANA","1° Secundaria","D"],["81397983","BLAS GUERRERO AYLIN NICOLLE","1° Secundaria","D"],["63183275","CANALES FAJARDO JARETH SMITH","1° Secundaria","D"],["78181125","CARBAJAL DAVALOS DANNA GABRIELA","1° Secundaria","D"],["78532605","CASTILLA FLORES MIRELLA KRISTELL","1° Secundaria","D"],["81540613","CHACALIAZA ALMEYDA DASLI YASIEL","1° Secundaria","D"],["81167575","CIERTO CARBAJAL JANS ADRIANO","1° Secundaria","D"],["78160245","ECHEGARAY AVALOS DASTAN ARYAN","1° Secundaria","D"],["81397919","FERNANDEZ ABURTO ALIARY MAGALY","1° Secundaria","D"],["81167910","GARCIA ALMEYDA JESUS SMIT","1° Secundaria","D"],["63479414","GARIBAY HERRERA ARIANA IVON","1° Secundaria","D"],["81202484","GONZALES PACHAS GIACCOMO ADRIAN","1° Secundaria","D"],["81132722","HERNANDEZ ALMEYDA GENESIS YANIRA","1° Secundaria","D"],["80915249","HUALLANCA ALMEYDA VASCO JAVIER","1° Secundaria","D"],["78157332","HUAMAN HUASASQUICHE JULIO CESAR","1° Secundaria","D"],["78409167","HUAMAN REYNA GABRIEL JESÚS","1° Secundaria","D"],["77727421","HUAYLLA AVILES RODRIGO STEFANO","1° Secundaria","D"],["81169280","HUAYLLA AVILES TIZIANA LUCIA","1° Secundaria","D"],["81397968","MARTINEZ GARRIAZO JORY SMITH","1° Secundaria","D"],["81167817","MARTINEZ HUIDOBRO LUHANA DEL PILAR","1° Secundaria","D"],["81212989","MARTINEZ OLIVARES EDUARDO SEBASTIAN","1° Secundaria","D"],["78534274","MENESES GARCIA MIA VALENTINA","1° Secundaria","D"],["78516261","MESIAS LOYOLA EMMANUEL DAVID","1° Secundaria","D"],["78505124","MURICHES DE LA CRUZ ESMERALDA JIMENA","1° Secundaria","D"],["78305188","PACHAS CHACALIAZA THAISA ISAMARA","1° Secundaria","D"],["80915282","PEÑA FAJARDO KIARA XIMENA","1° Secundaria","D"],["78136779","QUISPE SANDIGA DIOGO LEONEL","1° Secundaria","D"],["78495123","REBATTA ALMEYDA NAIRA ALEXANDRA","1° Secundaria","D"],["78405081","SALDAÑA FAJARDO ANDREA BELEN","1° Secundaria","D"],["78166836","SARAVIA VALERA ALEXANDRA LUCERO","1° Secundaria","D"],["81144924","TASAYCO NAVARRO MIA KAELA LUHANA","1° Secundaria","D"],["81397921","TIPICIANO PACHAS KEVIN JAIR","1° Secundaria","D"],["78192381","ALMEYDA MATIAS FABIAN ARTURO","1° Secundaria","E"],["78393483","ALMEYDA TORRES MELANY SAMANTA","1° Secundaria","E"],["78337622","ALMEYDA VILCA MARIAJOSE ALEJANDRA","1° Secundaria","E"],["78221717","AQUIJE CRISOSTOMO MIA YASUMI","1° Secundaria","E"],["81212993","AVILÉS ATÚNCAR LUI ANDRÉ","1° Secundaria","E"],["78055399","BARZOLA TASAYCO DANN ANDREY","1° Secundaria","E"],["78507963","BENAVIDES MEJIA LUIS FERNANDO","1° Secundaria","E"],["80915268","CANEPA LOPEZ CAROLINA MASSIEL","1° Secundaria","E"],["78454103","CANTO PACHAS EDUARDO DANIEL","1° Secundaria","E"],["78341698","CORDOVA SANCHEZ ARACELY ROXANA","1° Secundaria","E"],["78173570","DE LA CRUZ VIDALON ELIANA SAYURI","1° Secundaria","E"],["78363589","GONZALES TASAYCO ADRIANA MARIA","1° Secundaria","E"],["81132743","GUERRA ALMEYDA ANDRES","1° Secundaria","E"],["78413457","GUERRERO AVALOS LUIS EDUARDO","1° Secundaria","E"],["78498518","HUALLANCA YATACO MELANY ADRIANA","1° Secundaria","E"],["81132717","LLOSA MARTINEZ ALEXANDRA VERONICA GABRIELA","1° Secundaria","E"],["78482849","MAGALLANES CANELO LUCERO DANITZA","1° Secundaria","E"],["78368168","MARCOS TORRES YASURY JAZMIN","1° Secundaria","E"],["78276610","NEYRA SANTANA MIQUEAS OTHONIEL","1° Secundaria","E"],["78161264","PACHAS VILCAMIZA HILDA PATRICIA","1° Secundaria","E"],["78098574","PEÑA DE LA CRUZ FABIANA","1° Secundaria","E"],["81406894","QUIROZ ATUNCAR THIAGO CAMILO","1° Secundaria","E"],["81397967","QUISPE HUAROTE FLOR DAMARIS","1° Secundaria","E"],["78072037","RAMOS LOPEZ CRISTHIANS SANTIAGO","1° Secundaria","E"],["78441205","ROJAS JARAMILLO MARIA CRHISTEL DE LOS ANGELES","1° Secundaria","E"],["78516421","ROSAS ASPAJO JOSIAS GIANCARLOS","1° Secundaria","E"],["80915281","RUIZ ALMEYDA IAN","1° Secundaria","E"],["78166324","SANCHEZ MAGALLANES FABIAN ARTURO","1° Secundaria","E"],["78236815","SARAVIA PACHAS JACK KEILER","1° Secundaria","E"],["78473594","SEBASTIAN ALMEYDA ALEXANDER JOSÉ","1° Secundaria","E"],["78552998","TASAYCO SANCHEZ ANDREA FABIANA","1° Secundaria","E"],["78398318","TRILLO CHUMPITAZ SAMUEL","1° Secundaria","E"],["77845609","ALMEYDA FELIX MAYKOL ENRIQUE","2° Secundaria","A"],["77864398","ALMEYDA FUENTES KAORI YASILET","2° Secundaria","A"],["81097950","ALMEYDA YATACO ERIK ALBERTO","2° Secundaria","A"],["63184732","ARIAS ATUNCAR MARIA VALERIA","2° Secundaria","A"],["77776536","ARMAS QUISPE ANDRE JOSSIMAR","2° Secundaria","A"],["63184759","AVALOS GUERRA CAMILA YASUMI","2° Secundaria","A"],["63184781","AYLLON REYES JOSUE MICAEL","2° Secundaria","A"],["78002785","BELLEZA ANTON EHIDAN AMIR","2° Secundaria","A"],["63183790","CASTILLA GONZALES FABRICIO TOMAS","2° Secundaria","A"],["77997251","CASTILLA OPORTO ARIANA SOFÍA","2° Secundaria","A"],["77992191","CASTRO VALENCIA SANTHIAGO AMADEO","2° Secundaria","A"],["63184342","CHUMBIAUCA CRISOSTOMO LUIS ALEXANDER","2° Secundaria","A"],["77775566","CRISOSTOMO NAPA DULCE MARISABEL","2° Secundaria","A"],["77787012","DAVALOS TERRONES DANIEL JUAN","2° Secundaria","A"],["78044049","FUENTES ATUNCAR GAELA YARELY","2° Secundaria","A"],["77829913","GALLEGOS SANCHEZ MARIA ELENA","2° Secundaria","A"],["77828979","LOYOLA ALMEYDA DAYRON EDUARDO","2° Secundaria","A"],["77874011","MARCELO PALOMINO FABIANA MILAGROS","2° Secundaria","A"],["80915205","MARCOS CHUQUICAHUANA CAMILA ALEJANDRA","2° Secundaria","A"],["63184693","MARTINEZ SIFUENTES ADU ESTEFANO","2° Secundaria","A"],["63184771","MORA HUAMAN LUCYANA KAMILA","2° Secundaria","A"],["63571172","NIMA PONCE ASHLY ZUSET","2° Secundaria","A"],["81132608","PACHAS DE LA CRUZ LUIS EDUARDO","2° Secundaria","A"],["63184775","PACHAS HUAROTE JHAMPIER","2° Secundaria","A"],["77879976","PACHAS QUISPE MATEO DE JESUS","2° Secundaria","A"],["63184113","PALOMINO DIAZ PAMELA ALESSANDRA","2° Secundaria","A"],["77848729","RAMOS PACHAS ALISON ARACELI","2° Secundaria","A"],["63183568","RENDON ROJAS JULIETA","2° Secundaria","A"],["78026463","ROJAS JIMENEZ MANUEL STHEFANO","2° Secundaria","A"],["63184734","SARAVIA CHUQUISPUMA JORGE LUIS","2° Secundaria","A"],["63184733","SOLARI QUISPE MELL ALYSON","2° Secundaria","A"],["77846873","TASAYCO CAMERO VALERIA ESTEFANIA","2° Secundaria","A"],["77834401","TRILLO SANCHEZ ANGEL GABRIEL","2° Secundaria","A"],["63386088","ALMEYDA MENDOZA DALESKA LUCIANA","2° Secundaria","B"],["63184777","ARAOZ QUIROZ ABIGAIL INDHIRA","2° Secundaria","B"],["81097722","ATOCHE ANCHANTE ANGEL ANTONIO","2° Secundaria","B"],["77871246","ATUNCAR CORDOVA KEYSI ALEXA","2° Secundaria","B"],["81132579","BAUTISTA ANGULO DARLYN GUADALUPE","2° Secundaria","B"],["81097695","CARDOSO PAMPAS AXEL JOSE","2° Secundaria","B"],["81132714","CASTILLA ALMEYDA ROBERTHO JESUS ALEXANDER","2° Secundaria","B"],["78035335","CASTRO MENDEZ ANNIA","2° Secundaria","B"],["63183391","CLAVIJO ROMERO LUIS FABIANO","2° Secundaria","B"],["77612562","CRISOSTOMO PACHAS DANA MICAL","2° Secundaria","B"],["81132541","FLORES NAPA THIAGO SAMUEL","2° Secundaria","B"],["77840353","GARCIA PEVE DANNA ALEXANDRA","2° Secundaria","B"],["63184737","GUTIERREZ PAUCAR ANTONIO ABDIEL","2° Secundaria","B"],["63183710","HUASASQUICHE MARCELO DANAE ALESSANDRA","2° Secundaria","B"],["63183693","HUASASQUICHE PUNTRIANO NICOLAS LEONEL","2° Secundaria","B"],["77649616","LOPEZ TAPULLIMA VIVIAN YARILA","2° Secundaria","B"],["63184773","MAGALLANES CHUMBIAUCA GABRIEL ALONSO","2° Secundaria","B"],["77872735","MAGALLANES LEVANO VALENTINA JAZMIN","2° Secundaria","B"],["78025971","MATIAS ALMEYDA KARELY NOELIA","2° Secundaria","B"],["80915201","MESIAS VALDEZ RAMIRO ANDRES","2° Secundaria","B"],["77850741","PACHAS GARCIA ADRIANA STACY","2° Secundaria","B"],["77935715","PACHAS SARAVIA ALDAIR BENJAMIN","2° Secundaria","B"],["77961214","PORRAS QUISPE DAMARIS VALERIA","2° Secundaria","B"],["77849709","RAMOS CANELO VICTOR SEBASTIAN","2° Secundaria","B"],["63184730","RODRIGUEZ MARCELO LEYSI ALEXANDRA","2° Secundaria","B"],["63183849","ROJAS TASAYCO FABRICIO SEBASTIAN","2° Secundaria","B"],["81132662","SARAVIA ALMEYDA ANGELA DAYANA","2° Secundaria","B"],["63184797","SEBASTIAN CRISOSTOMO ARTHUR ADEMIR","2° Secundaria","B"],["77995113","TASAYCO LLOCYA IDHANIA JHAZMIN","2° Secundaria","B"],["81097719","TORRES MATIAS LIONEL DAVID","2° Secundaria","B"],["63177788","VALENCIA IGNACIO MIA NICOLE","2° Secundaria","B"],["77960378","YATACO ALMEYDA LUHANA AYLIN","2° Secundaria","B"],["77827843","YATACO YATACO PETER JUNIOR","2° Secundaria","B"],["81075417","ALMEYDA YUYARIMA PABLO KATTRIEL","2° Secundaria","C"],["77789838","AMORETTI MATTA MICAELA LUANA","2° Secundaria","C"],["77879068","ARCE HERNANDEZ JHONNY DAVID","2° Secundaria","C"],["63184324","ATUNCAR DE LA CRUZ HEYDI LISBETH","2° Secundaria","C"],["78027503","BUSTAMANTE ANTON SANTIAGO IVAN","2° Secundaria","C"],["77940144","CARPIO TIPIAN ASTRID LUHANA","2° Secundaria","C"],["77833407","CESPEDES CABANA ASHLEY MISHELLE","2° Secundaria","C"],["63183329","CONDE PACHAS DIEGO ALEXANDER","2° Secundaria","C"],["63183748","CUADROS SARAVIA ROSA ANGELA","2° Secundaria","C"],["77972463","HERNANDEZ HUAMAN BRITTANY DAELLA","2° Secundaria","C"],["81132682","HERRERA HERNANDEZ MAXIMILIANO SONYU","2° Secundaria","C"],["63183110","LEVANO FERIA JOSUE JOSIAS MISAEL","2° Secundaria","C"],["63479640","LEVANO REYES MIGUEL ANGEL","2° Secundaria","C"],["63184711","LLANOS PASACHE ALONSO JEREMIAS","2° Secundaria","C"],["77976387","MAGALLANES LEVANO DAMARYS NOEMY","2° Secundaria","C"],["62282131","MARCELO MUÑOZ JOSUE BENJAMIN","2° Secundaria","C"],["77956825","MESIAS RAMOS MARIA LUCERO","2° Secundaria","C"],["78061637","MORTOLA CUCHO LUCIANO","2° Secundaria","C"],["63580668","NAPA PEREZ CESAR ZAHID","2° Secundaria","C"],["77902736","ORMEÑO AVALOS MARIA FERNANDA","2° Secundaria","C"],["81132482","PACHAS GUERRA CRISTOFER MANUEL","2° Secundaria","C"],["81132483","PACHAS GUERRA CRISTOFER SALVADOR","2° Secundaria","C"],["80915247","PACHAS ROSADO ANGELY MIRELLA","2° Secundaria","C"],["77927019","PALOMINO MATIAS GEANFRANCO LEONEL","2° Secundaria","C"],["77839818","QUISPE CUADROS EMERSON STEVEN","2° Secundaria","C"],["63184717","QUISPE HUAROTE CARMEN YURI","2° Secundaria","C"],["81097752","RAMOS TORRES JUAN DAVID","2° Secundaria","C"],["63184150","RODRIGUEZ TORRES LUCIA DEL CARMEN","2° Secundaria","C"],["63708988","SAAVEDRA CORDOVA RODRIGO LEONEL","2° Secundaria","C"],["63184309","SARAVIA SARAVIA XIOMARA YAMILETH","2° Secundaria","C"],["78031407","TASAYCO PEREZ MILEYKA YOMIRA","2° Secundaria","C"],["77872415","VALLADARES TORRES AYLEN YASURY","2° Secundaria","C"],["63183938","ZARATE TAPULLIMA GABRIELA YSABEL","2° Secundaria","C"],["78039363","AGUILAR YATACO IAN CALEB","2° Secundaria","D"],["63184726","ALMEYDA VILCARIMA JUAN DAVID","2° Secundaria","D"],["78040849","ALZAMORA ESCOBAR JOSÉ MATEO","2° Secundaria","D"],["78042180","ATUNCAR HUAROTO ARELI TATIANA","2° Secundaria","D"],["77868985","BENBENUTO LAURA HASTONS ROSI LUIS","2° Secundaria","D"],["81097823","CABALLERO LEVANO ARELI BELEN","2° Secundaria","D"],["63184302","CHAVEZ FELIPA NATALY LIZETH","2° Secundaria","D"],["63183512","CHUMBIAUCA BENAVIDES ORIANA KAELY","2° Secundaria","D"],["78002558","CONDORI SALVADOR ARIAN FABRICIO","2° Secundaria","D"],["81097758","CUETO DE LA CRUZ BRIANNA NICOLE","2° Secundaria","D"],["63183728","DE LA CRUZ GARCIA EMELYN KARELY","2° Secundaria","D"],["63353515","FUENTES PONCE KEYLER ARTURO","2° Secundaria","D"],["63182925","HUAMAN VILLA JOB JEREMIAS","2° Secundaria","D"],["77925424","LLAMOCCA VARGAS AMY FERNANDA MILAGROS","2° Secundaria","D"],["77787076","MARCELO OCHOA JOHN DIEGO","2° Secundaria","D"],["63182790","MENDOZA APOLAYA ADRIAN ANTONIO","2° Secundaria","D"],["77955405","MENESES PACHAS IRMA GUADALUPE","2° Secundaria","D"],["77835338","NIMA YATACO RAFAELA ALEXANDRA","2° Secundaria","D"],["63183914","ORTIZ ROMANI NAOMI KARINA","2° Secundaria","D"],["77788655","QUISPE LEVANO KEYLA BRIGHITE","2° Secundaria","D"],["63226924","REVATTA QUISPE JUAN ADRIANO","2° Secundaria","D"],["81097703","SANCHEZ ATUNCAR ARIANA SURIEL","2° Secundaria","D"],["63184761","SANCHEZ MAGALLANES GENESIS ARIANA","2° Secundaria","D"],["80915224","SOLARI ORTIZ KIARA RAQUEL","2° Secundaria","D"],["63204923","TASAYCO CASTILLA CARLOS JESUS","2° Secundaria","D"],["77765563","TORRES AVALOS BRAULIO ALDAIR","2° Secundaria","D"],["63184774","TORRES TASAYCO ANGELA MARGARITA","2° Secundaria","D"],["63182910","UCEDA FLORES CARLOS JOAQUIN","2° Secundaria","D"],["78035930","VILLANUEVA CARBAJAL GUADALUPE CAMILA","2° Secundaria","D"],["63183957","YATACO VILLACORTA THIAGO ALESSANDRO","2° Secundaria","D"],["77824711","ZEGARRA ALEJOS MARCO ANTONIO","2° Secundaria","D"],["77943381","ALMEYDA ASCENCIO WILMER ALEJANDRO","2° Secundaria","E"],["80915236","ALMEYDA ORELLANA LUCIANA YASUMI","2° Secundaria","E"],["80915221","ALMEYDA PACHAS EDGAR JHOEL","2° Secundaria","E"],["77987519","ALMEYDA SANCHEZ XIOMARA ALEXANDRA","2° Secundaria","E"],["63184723","AVALOS ALMEYDA GLADYS PATRICIA","2° Secundaria","E"],["62892278","BECERRA CORDOVA LEONEL ANTHONY","2° Secundaria","E"],["81097808","BONIFACIO QUISPE GENESIS ABIGAIL","2° Secundaria","E"],["63183509","CABRERA CHAVEZ VALERY MARIETTE","2° Secundaria","E"],["77835984","CANELO MUÑANTE RAFAEL ADRIANO","2° Secundaria","E"],["77979734","CRISOSTOMO MAGALLANES JESUS MARTIN","2° Secundaria","E"],["77881957","DE LA CRUZ FELIX ARIANA ESTHER","2° Secundaria","E"],["77883270","DE LA CRUZ LOYOLA MARIANA NALLELY","2° Secundaria","E"],["81097792","DIAZ RAMOS ARIANNA GUADALUPE","2° Secundaria","E"],["63183635","FUENTES GONZALES KENIA THAIS","2° Secundaria","E"],["81097710","GONZALES CABRERA SANTIAGO JOEL","2° Secundaria","E"],["62647382","GONZALES MARTINEZ CRISTHIAN ALFREDO","2° Secundaria","E"],["77861192","GONZALES MARTINEZ VALENTINO YAN MATEO","2° Secundaria","E"],["77883362","GUERRA FLORES ARIANA LUANA","2° Secundaria","E"],["63183891","HERNANDEZ LEVANO ALEJANDRA ARACELI","2° Secundaria","E"],["77792307","JIMENEZ CHACALIAZA VALERIA FRANSHESCA","2° Secundaria","E"],["63184787","MAGALLANES MARCELO ALONSO DAVID","2° Secundaria","E"],["77764565","MARCOS LEVANO STEVEN ALDHAIR","2° Secundaria","E"],["79522702","MARCOS ROJAS MARIA FERNANDA","2° Secundaria","E"],["63435857","MEJIA ALMEYDA LUIS HUMBERTO","2° Secundaria","E"],["77898646","NAPA FLORES THIAGO XANDER","2° Secundaria","E"],["63183440","OCHOA MENESES JORGE LEONARDO","2° Secundaria","E"],["77828508","ORTIZ SIFUENTES YEZID YUZBAL","2° Secundaria","E"],["77860931","QUIROZ CORREA AZAEL ALDAIR","2° Secundaria","E"],["63182901","QUISPE MENESES MILLER ALEXANDER","2° Secundaria","E"],["63184754","ROJAS HERNANDEZ YADIEL SMITH","2° Secundaria","E"],["63183479","SARAVIA CANCHARI OSWALDO DANIEL","2° Secundaria","E"],["77372124","ALMEYDA ATALAYA ZAMIRA ADALIS","3° Secundaria","A"],["63058916","ALMEYDA ATUNCAR JOSELYN NICOL","3° Secundaria","A"],["63059438","ALMEYDA FUENTES ALESSANDRO DEL PIERO","3° Secundaria","A"],["62787886","ALMEYDA NAPA MARCOS ESTEFANO","3° Secundaria","A"],["77512734","ATUNCAR TIMANA SHAZADI NAHIARA","3° Secundaria","A"],["62892839","CANTO PACHAS LUIS FABIAN","3° Secundaria","A"],["62788020","CASTILLA FLORES RICARDO MAXIMILIANO","3° Secundaria","A"],["63184680","CASTILLA OPORTO MATHIAS SEBASTIAN","3° Secundaria","A"],["63406360","FLORES PACHAS MARIA CRISTINA","3° Secundaria","A"],["63230969","FLORES PURGUAYA DAYSI PAOLA","3° Secundaria","A"],["62892271","GARAYAR TASAYCO ADHIEL SANTIAGO","3° Secundaria","A"],["62788373","HUAMAN ALMEYDA EDWIN YEISON","3° Secundaria","A"],["63435868","JIMENEZ SOLARI DANNA ANAHI","3° Secundaria","A"],["63184691","MAGALLANES ESPINOZA LUIS FRANCO","3° Secundaria","A"],["63184690","MAGALLANES ESPINOZA LUIS STEVEN","3° Secundaria","A"],["62892155","MARCELO CAYETANO DARIKSON ALEXANDER","3° Secundaria","A"],["62787984","MATIAS CAHUANA OSCAR JESUS","3° Secundaria","A"],["62881409","MATIAS RENQUIFOR APRIL ZUEMY","3° Secundaria","A"],["63059362","MENDOZA LOPEZ KARELYNE NICOLLE","3° Secundaria","A"],["62787926","MITACC CONTRERAS DILAN LEONEL","3° Secundaria","A"],["62892973","MOREYRA CANELO EDUARD ISAAC JOSE","3° Secundaria","A"],["63184655","PACHAS CHAVEZ KEREN ABIGAIL","3° Secundaria","A"],["63406356","PACHAS CRISOSTOMO CRISTHIAN LIONEL","3° Secundaria","A"],["63187384","PACHAS JAYO JESUS ALEXANDER","3° Secundaria","A"],["62892802","RODRIGUEZ ATOCHE ROSE NAYELI","3° Secundaria","A"],["62282142","ROJAS VILCHEZ VANNIA ALHEY","3° Secundaria","A"],["63059354","SALVATIERRA VILLO NIRIEL JAMIL","3° Secundaria","A"],["63182894","SANCHEZ TORRES LUIS EDUARDO","3° Secundaria","A"],["63058786","SANTOS YARMAS PIERINA CAROLINA","3° Secundaria","A"],["63059037","SOTELO ORTIZ TAMARA DANIELA","3° Secundaria","A"],["62647150","TIPICIANO CRISOSTOMO LUIS ALEXANDER","3° Secundaria","A"],["63435892","VALDEZ MELO XIMENA ANTUANETT","3° Secundaria","A"],["63406387","VALENZUELA MATIAS REISON FABIAN","3° Secundaria","A"],["63059546","VALLE ANCHANTE DANNA JOSSYANA KARITO","3° Secundaria","A"],["63406375","VERA ORTIZ FELIX JUAQUIN","3° Secundaria","A"],["63435891","ALFONSO ALMEYDA JUNIOR SMITH","3° Secundaria","B"],["63435877","ATUNCAR MARTINEZ JESUS RAFAEL","3° Secundaria","B"],["62788322","BENBENUTO LAURA BRYAN HENDERS","3° Secundaria","B"],["63435884","CARRERA ROJAS AIDAN ALEXANDER","3° Secundaria","B"],["63058740","CASTILLA HUAMAN DIOGO JAIR","3° Secundaria","B"],["62892863","CASTILLA ROJAS PAMELA XIOMARA","3° Secundaria","B"],["77196949","CORDOVA SANCHEZ SERGIO FABRICIO","3° Secundaria","B"],["63059717","FUENTES TASAYCO ANDRE MATHIUS","3° Secundaria","B"],["62788388","HEREDIA CAHUA DAYRON ALDAIR","3° Secundaria","B"],["63307511","HERRERA ASTORAYME EMILY JULIET","3° Secundaria","B"],["62787851","HUAMAN MATIAS JHERICK LEONARDO","3° Secundaria","B"],["62282166","HUANCARI OCHOA KARLA ARIANA","3° Secundaria","B"],["62892890","LEVANO DE LA CRUZ DENILSON MANUEL","3° Secundaria","B"],["63406354","MAGALLANES SARAVIA SANTIAGO ALFONSO","3° Secundaria","B"],["63435863","MARTINEZ ALFARO ALESSANDRA MARICIELO","3° Secundaria","B"],["62282172","MARTINEZ CHIRRE IVAN DEL PIERO","3° Secundaria","B"],["63059537","MENDOZA JACOBO MARICIELO","3° Secundaria","B"],["62892145","NOLAZCO DE LA CRUZ JOSUE SEBASTIAN","3° Secundaria","B"],["63059459","PACHAS LEVANO ANA LUCIA","3° Secundaria","B"],["62771644","PACHAS PACHAS JUAN FERNANDO","3° Secundaria","B"],["63406380","PACHAS YALLE DANNA BRISETT","3° Secundaria","B"],["63182670","RAMOS AURIS KEYMI KARELY","3° Secundaria","B"],["63183225","ROJAS BELLEZA ALESSANDRO DEL PIERO","3° Secundaria","B"],["63184654","ROJAS ROJAS LUCIANA VALERIA","3° Secundaria","B"],["63183104","SOTELO PAREDES AARON ALESSANDRO","3° Secundaria","B"],["63182993","TASAYCO MATIAS CAMILA ISABELLA","3° Secundaria","B"],["62788008","TORRES CRISOSTOMO KEVIN PASCUAL","3° Secundaria","B"],["62788307","TORRES ROQUE LIA GUADALUPE","3° Secundaria","B"],["62892815","VASQUEZ AMORETTI BENJAMIN JEREMY","3° Secundaria","B"],["62900747","YATACO MAGALLANES STEFANO FABIAN","3° Secundaria","B"],["62892608","YATACO PACHAS ZULLY ADALY","3° Secundaria","B"],["63030060","ALMEYDA DE LA CRUZ CARLA BIANCA","3° Secundaria","C"],["63406355","AMORETTI CRISOSTOMO IRIS ALESSANDRA","3° Secundaria","C"],["63058920","ANAMPA BENAVIDES JAIR JESUS","3° Secundaria","C"],["63182902","ANCHANTE SIGUAS KIARA GABRIELA","3° Secundaria","C"],["62487654","ARENAS PRO NAHIARA AYLIN","3° Secundaria","C"],["63183184","AVALOS PALACIOS GIANELLA MICHAEL","3° Secundaria","C"],["62892032","AVALOS SOTELO BRUNO EDU","3° Secundaria","C"],["62892411","DE LA CRUZ CHACALIAZA MARÍA FERNANDA","3° Secundaria","C"],["63182795","DIAZ TORRES GABRIEL SABASTIAN","3° Secundaria","C"],["62282159","ESPEJO PALOMINO MARIA BELEN","3° Secundaria","C"],["62892835","ETCHEBARNE MAGALLANES ESTRELLA SHANTAL","3° Secundaria","C"],["62282191","FAJARDO DE LA CRUZ MELANY LILIANA","3° Secundaria","C"],["63058896","GALLEGOS ROJAS CIELO AMIRA","3° Secundaria","C"],["62586073","GUERRA FLORES THIAGO FABIANNO","3° Secundaria","C"],["63183146","GUERRERO PACHAS MARIA MILAGROS","3° Secundaria","C"],["62788158","HUALLANCA JAYO ZE ROBERTO","3° Secundaria","C"],["63184657","MARCELO ROJAS ALISSON XIMENA","3° Secundaria","C"],["63184688","MARCOS HUAROTE DAYRON YADIEL","3° Secundaria","C"],["63059098","MARTINEZ CHIROQUE KIARA CATALINA","3° Secundaria","C"],["62892253","MENDOZA SALVADOR LUANA KILLARI","3° Secundaria","C"],["61858219","MESIAS AVALOS PEDRO DANIEL","3° Secundaria","C"],["63183063","MESIAS LOYOLA JESUS ADRIAN","3° Secundaria","C"],["63182896","MUNAYCO CAMPOS OLIVER AMILKAR","3° Secundaria","C"],["19028217800038","ORTIZ GUILLEN JHEYSIMAR DE JOSE","3° Secundaria","C"],["63182920","ORTIZ PACHAS BRIAMY DARYANNI","3° Secundaria","C"],["62892775","PACHAS GUEVARA ELVIS SANTIAGO","3° Secundaria","C"],["63059357","PACHAS SALVADOR DANFER SMITH","3° Secundaria","C"],["63406350","PEÑA MATIAS JOSEP RAUL","3° Secundaria","C"],["62721791","SARAVIA ATUNCAR EDUARDO ALBERTO","3° Secundaria","C"],["62788080","SOLARI AQUIJE NICOLE MELANY","3° Secundaria","C"],["63406390","TORRES BACIGALUPO ESTHEFANY GUADALUPE","3° Secundaria","C"],["62892561","TORRES BONIFACIO ANDREA CRISTINA","3° Secundaria","C"],["62787529","AGUILAR CAMPUSMANA FATIMA GUADALUPE","3° Secundaria","D"],["62787965","ALMEYDA ASCENCIO DANIKSA LUCERO","3° Secundaria","D"],["63059775","ALMEYDA DE LA CRUZ XIOMARA LUCIA","3° Secundaria","D"],["63435875","ALMEYDA YATACO JHONNY ALEJANDRO","3° Secundaria","D"],["63059335","ATOCHE ANCHANTE GIA SHANTAL","3° Secundaria","D"],["62450437","AVALOS ORTIZ LUCIANO ALBERTO","3° Secundaria","D"],["77457437","BONIFACIO MAYANGA GENESIS GABRIELA BRYANNA","3° Secundaria","D"],["62487820","CACHIQUE ALMEYDA ANGEL FABRICIO","3° Secundaria","D"],["63059345","CARBAJAL AQUIJE ALEJANDRO RUBEN","3° Secundaria","D"],["63406365","CORDOVA ORTIZ CESAR JESUS","3° Secundaria","D"],["62891924","CUEVA LAURA YHARIEL MILANNY","3° Secundaria","D"],["63406389","FUCHS MENDOZA THIAGO YOSEMIR","3° Secundaria","D"],["63058877","GARCIA CASAS ANGEL DAVID","3° Secundaria","D"],["62892675","HERNANDEZ GARCIA JAZMIN RITCHEL","3° Secundaria","D"],["62892787","HERNANDEZ MARTINEZ CAMILA","3° Secundaria","D"],["62450441","MAGALLANES VILCARIMA MARIA MELCHORITA","3° Secundaria","D"],["61614345","MANRIQUE SALDAÑA WENDY JAZMIN","3° Secundaria","D"],["63183342","MARCOS PACHAS JHONATAN SMIT","3° Secundaria","D"],["62487574","MARTINEZ CARDENAS ESTRELLA SMITH","3° Secundaria","D"],["63058632","MARTINEZ HERNANDEZ EDGAR LUCIANO ANDREE","3° Secundaria","D"],["62788302","MENDOZA CRISOSTOMO GIANELLA GUADALUPE","3° Secundaria","D"],["76712491","MUCHOTRIGO FERNANDEZ HANI LIZETTE","3° Secundaria","D"],["62282186","MUNAYCO GOYAS LILIANA CECILIA","3° Secundaria","D"],["63182673","PUMA CHUQUISPUMA DARLENE LUHANA","3° Secundaria","D"],["62788155","QUINTANILLA CASTILLA JUSTIN AGUSTIN","3° Secundaria","D"],["63435878","QUISPE FUENTES LUIS ALBERTO","3° Secundaria","D"],["62788234","ROJAS ROJAS JUNIOR IGNACIO","3° Secundaria","D"],["62892417","TASAICO PACHAS AKEMY VALERIA","3° Secundaria","D"],["63059770","TASAYCO BARRIOS GENESIS JIMENA","3° Secundaria","D"],["62892380","TASAYCO GONZALES JORDANA YARELI","3° Secundaria","D"],["63184651","VENERO TORRES JOSE LUIS","3° Secundaria","D"],["62892121","YATACO SARAVIA FERNANDO JOSUE","3° Secundaria","D"],["63435869","ATUNCAR HUALLANCA HAROLD RODRIGO","3° Secundaria","E"],["62450439","AVALOS ALMEYDA ANTONIO MANUEL","3° Secundaria","E"],["62647933","BONIFACIO YALLE ALBERT JESUS","3° Secundaria","E"],["63435851","CANTO PACHAS BRAYAN LIONEL","3° Secundaria","E"],["63030059","CHUQUISPUMA SANCHEZ FRANCIS EFRAIN","3° Secundaria","E"],["62892218","CONTRERAS TASAYCO MARKO DI MARIA JHERU","3° Secundaria","E"],["63406374","DE LA CRUZ RAMOS EMELY TATIANA","3° Secundaria","E"],["63058987","DE LA CRUZ TASAYCO SLYN GIANPIER","3° Secundaria","E"],["63059241","ECHEGARAY SANTOS FABIANO RUBEN","3° Secundaria","E"],["62229107","ESTELA APOLAYA GERARDO ADRIANO","3° Secundaria","E"],["61806258","FUENTES MUNAYCO DIEGO ARMANDO","3° Secundaria","E"],["62892481","GAVILANO DE LA CRUZ NILDA MARCELA","3° Secundaria","E"],["62891970","GONZALES PEÑALOZA ALISSON MILENA","3° Secundaria","E"],["62788211","GUTIERREZ VILCARIMA FABIANA SOFIA","3° Secundaria","E"],["63742616","HUANACO MONDRAGON ANA CRISTINA","3° Secundaria","E"],["63316442","LOZA CAPCHA LUIS FABIANO","3° Secundaria","E"],["63184687","MAGALLANES CASTILLA MACIEL NICOLE","3° Secundaria","E"],["63184669","MAGALLANES HUAROTE MIA BELEN","3° Secundaria","E"],["63406381","MAGALLANES MENESES ANGEL GABRIEL ENRIQUE","3° Secundaria","E"],["63059022","MENDIGUETE ANTON KEVIN JOSSEL","3° Secundaria","E"],["62892137","MURICHES DE LA CRUZ JEFRY FABIAN","3° Secundaria","E"],["62282152","OCHOA GARRIAZO YERALD MIGUEL","3° Secundaria","E"],["62892027","PACHAS CRISOSTOMO MIA ALEXANDRA","3° Secundaria","E"],["62282147","PALOMINO MATIAS LEIDY MARIANA","3° Secundaria","E"],["63365474","PEÑA PEÑA FABIANA ADRIANA","3° Secundaria","E"],["62892961","PEREYRA LEVANO ADRIANO MIGUEL","3° Secundaria","E"],["62787960","PORTUGAL TIPACTI MARIANA VALENTINA","3° Secundaria","E"],["63058931","SALAZAR DE LA CRUZ JUAN MARTIN","3° Secundaria","E"],["63406366","SALVADOR BELLEZA KAREN LUHANA","3° Secundaria","E"],["63199080","SANCHEZ CAHUA GENESIS LUCIANA","3° Secundaria","E"],["77117554","SOLARI GUTIERREZ LEANDRO HIDALGO","3° Secundaria","E"],["62450380","TASAYCO MARTINEZ JANISSA ARIANA","3° Secundaria","E"],["62450374","ALFONSO ALMEYDA JUNIOR EDUARDO","4° Secundaria","A"],["62722138","ALMEYDA ORMEÑO ARIANA LISETH","4° Secundaria","A"],["62159582","ARIAS ATUNCAR FABIAN ANDRE","4° Secundaria","A"],["62722627","BONIFACIO QUISPE MATEO BENJAMIN","4° Secundaria","A"],["62892097","CARBAJAL MARTINEZ MELANY BRILLITH","4° Secundaria","A"],["62647906","CARDENAS CRISOSTOMO KEVIN ALDAIR","4° Secundaria","A"],["62488066","CHAVEZ FLORES NADIA VALERIA","4° Secundaria","A"],["62722325","CURA TORRES CRISTHIAN MIGUEL","4° Secundaria","A"],["62683008","DIAZ ALMEYDA ROBERTO ANTHONY RAPHAEL","4° Secundaria","A"],["62450432","DIAZ GUTIERREZ SOPHIE ELENA","4° Secundaria","A"],["62722644","FELIPA CANALES CRISTOPHER JANPIER","4° Secundaria","A"],["62787437","GARCIA FELIX REYNA JULIA","4° Secundaria","A"],["62647435","GONZALES PACHAS BIANCA MILENA","4° Secundaria","A"],["62722380","HERRERA VILLA CRISTOFER ALEXANDER","4° Secundaria","A"],["62597609","INGA TASAYCO OSCAR TADEO","4° Secundaria","A"],["62487643","LURITA FLORES DENILSON ALEXANDER","4° Secundaria","A"],["62282139","MAGALLANES CABRERA ANGEL ROBERTO","4° Secundaria","A"],["62450354","MARTINEZ MUNAYCO LUIS ANGEL","4° Secundaria","A"],["62721705","MENDOZA MUNAYCO JHOSTIN SAMIR","4° Secundaria","A"],["62487828","MESIAS YATACO ORIANA PAOLA","4° Secundaria","A"],["62722693","NAPA MATIAS CARLOS GABRIEL","4° Secundaria","A"],["62450434","PACHAS PACHAS VICENTE SAMUEL","4° Secundaria","A"],["62647421","PALOMINO DIAZ VANNYA JAZMIN","4° Secundaria","A"],["62450360","QUIROZ ATUNCAR FABIANO VALENTINO","4° Secundaria","A"],["62487977","QUISPE ALFONSO CESAR ADRIAN","4° Secundaria","A"],["62647892","SALVADOR APOLAYA NAYELLI ZAMIRA","4° Secundaria","A"],["62647610","SANCHEZ ALMEYDA YULEISY ALEXANDRA","4° Secundaria","A"],["62647671","SARAVIA PACHAS ORIANA NICOL","4° Secundaria","A"],["62722721","SOLARI ARIAS JUAN DIEGO FAUSTINO","4° Secundaria","A"],["62722160","TASAYCO HERRERA MARIA ELENA DEL ROSARIO","4° Secundaria","A"],["62647193","TIPICIANO CRISOSTOMO ANA LUCIA","4° Secundaria","A"],["62722439","TORRES LEON LUCIANA GUADALUPE","4° Secundaria","A"],["62787517","ANDIA AVALOS EVELYN ADRIANA","4° Secundaria","C"],["62648189","AVALOS ALMEYDA CANDY CELESTE","4° Secundaria","C"],["62488396","CASTILLA GONZALES KEYDI ESPERANZA","4° Secundaria","C"],["62722284","CHAVEZ RAMIREZ GENESIS DANIELA","4° Secundaria","C"],["62647980","CRUZ LAURA ARIANA THAIS","4° Secundaria","C"],["62647196","DE LA CRUZ GUERRA XIOMARA JASMIN","4° Secundaria","C"],["62450384","ESPINOZA ARIAS LUIS DOMINIC","4° Secundaria","C"],["62647711","FLORES SOLANO FELIPE ALEXANDER","4° Secundaria","C"],["62647762","GUTIERREZ ALEJOS DANNA PATRICIA","4° Secundaria","C"],["62787742","LEVANO OLIVA CARLOS FABIAN","4° Secundaria","C"],["62787568","LOZA ROSPIGLIOSI DALESKA ALEXANDRA","4° Secundaria","C"],["62648187","MAGALLANES ORTIZ ANDY LIONEL","4° Secundaria","C"],["62722222","MARCELO TORRES OLIVER DANIEL","4° Secundaria","C"],["62721839","MARTINEZ HUIDOBRO ALEJANDRA DEL PILAR","4° Secundaria","C"],["62722561","MATTA FELIX KARYM JOMAIRA","4° Secundaria","C"],["62648028","MENDOZA SARAVIA SOLANGE THALIA","4° Secundaria","C"],["74187699","MENESES VILCA CIELO ALEJANDRA","4° Secundaria","C"],["62892705","MOZOMBITE ZEVALLOS MIA SAYUMI","4° Secundaria","C"],["62787601","ORTIZ PAREDES FRANCHESKA","4° Secundaria","C"],["62647345","PACHAS SARAVIA RICARDO SAMUEL","4° Secundaria","C"],["62722396","PEVE MELENDEZ JHARULIN JORGE","4° Secundaria","C"],["62487597","QUISPE MUÑOZ CESAR MARCELO","4° Secundaria","C"],["62647968","RAMOS PEREZ VICTOR STEVE","4° Secundaria","C"],["62647524","ROJAS ALMEYDA MIA DANIELA","4° Secundaria","C"],["62788283","ROJAS MATIAS ESTRELLA ARACELY","4° Secundaria","C"],["62647773","RONCEROS FUENTES KRISTELL MASSIEL","4° Secundaria","C"],["62488146","ROSALES REYES JOSUE NICOLAS","4° Secundaria","C"],["62647983","SARAVIA TUEROS FABRIZIO XAVIER","4° Secundaria","C"],["62787322","SOLDEVILLA GURMENDI FARES ALTAIR","4° Secundaria","C"],["62771546","TASAYCO NAPA MIKEYLA MABEL","4° Secundaria","C"],["62585665","TORRES MESIAS MARIA FERNANDA","4° Secundaria","C"],["62663166","VILLANUEVA CARBAJAL LEONARDO SANTIAGO","4° Secundaria","C"],["62450364","YATACO ROJAS SHEYLA ANDREINA","4° Secundaria","C"],["62647416","AEDO ATUNCAR MIA LUCIANA DEL ROSARIO","4° Secundaria","D"],["62488004","ALMEYDA MAGALLANES MAGALY DEL PILAR","4° Secundaria","D"],["62450351","AQUIJE VILCARIMA FERNANDA AZUCENA","4° Secundaria","D"],["62488264","ATAVAR REYES ALEXA FABIANNA","4° Secundaria","D"],["62282106","AVALOS GUERRA DIEGO SALVADOR","4° Secundaria","D"],["62647278","CHUMBIAUCA REYES JAIR JESUS","4° Secundaria","D"],["62487507","FABIAN SANTANA GUILLERMO JESUS","4° Secundaria","D"],["62771556","FAJARDO AQUINO HENDRICK GONZALO","4° Secundaria","D"],["62647595","FERNANDEZ CRISOSTOMO JOSEPH SEBASTHIAN","4° Secundaria","D"],["62787434","GUERRERO ANTON JONATHAN ALEXANDER","4° Secundaria","D"],["62787930","HERNANDEZ GALLEGOS RICHARD ISMAEL","4° Secundaria","D"],["62647784","HUAMAN GONZALES IROMY CAMILA","4° Secundaria","D"],["62487838","HUAMAN VILLAJULCA KATHERINE VALERIA","4° Secundaria","D"],["62722520","LEVANO DE LA CRUZ VERNIS NICOLE","4° Secundaria","D"],["62647644","LEVANO FERIA SOL PATRICIA","4° Secundaria","D"],["62488041","LOVERA CHOQUE VALERIA GUADALUPE","4° Secundaria","D"],["62722238","MARCOS ROJAS ADRIAN ERNESTO","4° Secundaria","D"],["62159565","MARTINEZ BARRUTIA JORGE SAMUEL","4° Secundaria","D"],["62450395","MENDOZA QUIROGA JUAN DIEGO","4° Secundaria","D"],["62159556","MENESES HUALLANCA LUIS DAVID","4° Secundaria","D"],["62488136","MENESES MENESES KIMBERLY MILAGROS","4° Secundaria","D"],["20028218600018","QUINTERO CADENA DAINNER","4° Secundaria","D"],["62787485","ROMERO CARBAJAL PIERO ALDAIR","4° Secundaria","D"],["62487615","RUIZ SARAVIA JOSEPMIR GONTRAN","4° Secundaria","D"],["62647412","SALDAÑA CUMPA JASPER FREDW","4° Secundaria","D"],["62722158","SANCHEZ CARBAJAL ROBERTO FABBIANY","4° Secundaria","D"],["62507089","SARAVIA ATUNCAR YOMY SANTIAGO","4° Secundaria","D"],["62159553","SARAVIA SARAVIA JAROL ALONZO","4° Secundaria","D"],["62647307","SARAVIA VILLA DARIO GONZALO","4° Secundaria","D"],["62488222","TORRES MATIAS LIA FIORELA","4° Secundaria","D"],["62487595","VASQUEZ TORRES JOAQUIN ALEXANDER","4° Secundaria","D"],["63184681","VERA SANCHEZ JUAN DAVID","4° Secundaria","D"],["60182742","YALLE AGUADO ELINSON JHONSI","4° Secundaria","D"],["62647942","YATACO TORRES CESAR INIESTA","4° Secundaria","D"],["62282127","ALMEYDA ASCONA YOSTHIM GERARD","4° Secundaria","B"],["62345771","ALMEYDA MAGALLANES JEREMY JOAQUIN","4° Secundaria","B"],["62647727","ARIAS JACOBO MARIANA GUADALUPE","4° Secundaria","B"],["62722176","ATUNCAR CASACHAGUA LUIS ALBERTO","4° Secundaria","B"],["62450377","BARRIOS RAMOS RODRIGO GABRIEL","4° Secundaria","B"],["62721807","CASTILLA ALDERETE LEONARD GIANPIERE","4° Secundaria","B"],["62450425","CASTILLA ALMEYDA LUIS ALEXANDER","4° Secundaria","B"],["62647735","CASTILLA PALOMINO JEREMY GONZALO","4° Secundaria","B"],["62647986","CHICO TASAYCO JOSIAS GABRIEL","4° Secundaria","B"],["62282143","CRISOSTOMO OCHOA GENESIS LUCIANA","4° Secundaria","B"],["62722575","ESPINOZA JACOBO ROSA ISABEL","4° Secundaria","B"],["62648124","ESQUIRVA FERNANDEZ LUANA FERNANDA","4° Secundaria","B"],["62695632","FELIPA ESCATE ERICK ALEXANDER","4° Secundaria","B"],["62450449","FLORES LEVANO FABIANA DANIELA","4° Secundaria","B"],["62487512","FLORES RAMOS EMIR YUSUF","4° Secundaria","B"],["62488043","GRIMALDI GARCIA VASCO NICOLAS","4° Secundaria","B"],["62647217","GUERRA MENDOZA LOHANA ARIANA","4° Secundaria","B"],["62450442","JARRIN ALMEYDA DIANA SUHONEY","4° Secundaria","B"],["62282183","LEVANO MANRRIQUE ISIS","4° Secundaria","B"],["62282182","LEVANO MANRRIQUE TONANTZIN","4° Secundaria","B"],["62647629","MANRIQUE YALLE CRISTOPHER LEONEL FRANK","4° Secundaria","B"],["62159578","MARCELO PALOMINO ORLANDO EDILBERTO","4° Secundaria","B"],["62487580","MENESES ANAMPA JOSEPH ESTEVEN","4° Secundaria","B"],["62487579","MENESES ANAMPA KEVIN SMITH","4° Secundaria","B"],["62450353","PACHAS DE LA CRUZ SHIARA ALEXANDRA","4° Secundaria","B"],["62488444","RAMOS PACHAS NAHIARA NAOMI","4° Secundaria","B"],["62647513","RODRIGUEZ MATIAS VALENTINO JESUS ALFREDO","4° Secundaria","B"],["62781189","SALVADOR ROJAS JAMIL SMITH","4° Secundaria","B"],["81443056","TORRES CASTILLA DANNA MARYCLER","4° Secundaria","B"],["62647457","TORRES DIAZ PIERINA MARIA JOVANA","4° Secundaria","B"],["62450426","TORRES SALVADOR DAVID ENMANUEL","4° Secundaria","B"],["62487542","TORRES VALENTIN LUIS ALBERTO","4° Secundaria","B"],["62647889","VALLEJOS CARBAJAL JAIR MARTIN","4° Secundaria","B"],["62585987","ACEVEDO MAGALLANES MILAGROS GUADALUPE","5° Secundaria","A"],["62346084","ALZAMORA NAPA EVA NICOL","5° Secundaria","A"],["61834944","ARIAS JACOBO JOSEF LOIS","5° Secundaria","A"],["61806437","ATUNCAR MAGALLANES JOSELYN ARIANA","5° Secundaria","A"],["62159560","BONIFACIO GUEVARA CARMEN ANDREA","5° Secundaria","A"],["62346370","CASTILLA GONZALES TANIA YANELA","5° Secundaria","A"],["62345766","CORDOVA ATUNCAR WILBERT RAFAEL","5° Secundaria","A"],["61858722","CRISOSTOMO NAPA JOSE ALEXANDER","5° Secundaria","A"],["62346276","GARCIA CASAS VICTOR JESUS","5° Secundaria","A"],["73913427","GENTILLE PASTOR STEFANO FABRIZZIO","5° Secundaria","A"],["62585663","JAIME CUMPA RAYNER ERNESTO","5° Secundaria","A"],["62346352","LENGUA GUERRA SANTIAGO MAURICIO","5° Secundaria","A"],["62585966","LOPEZ CARBAJAL LUIS DANIEL","5° Secundaria","A"],["62390039","MALPASSI QUISPE MATTEO","5° Secundaria","A"],["61838820","MARRERO MARTINEZ ANGEL GABRIEL","5° Secundaria","A"],["61834662","MATIAS ALMEYDA KERLY AKEMY","5° Secundaria","A"],["62000499","MAZA TASAYCO ARIANA VICTORIA","5° Secundaria","A"],["61858691","MENDOZA NAPA CAROLINA SUGEYS","5° Secundaria","A"],["60162492","MIO SARAVIA CHRISTIAM JOEL","5° Secundaria","A"],["62000490","PACHAS CRISOSTOMO LENIN DIONEL","5° Secundaria","A"],["62000531","PALOMINO NAPA PALOMA GRACE","5° Secundaria","A"],["62346307","QUISPE SOTO SEBASTIAN ALEJANDRO","5° Secundaria","A"],["61858100","RENDON ROJAS JEREMY","5° Secundaria","A"],["62585896","RODRIGUEZ PEÑA MARICIELO BELEN","5° Secundaria","A"],["61806367","SANCHEZ LOPEZ ARIANA DESIBEL","5° Secundaria","A"],["60728618","SANCHEZ MAGALLANES MASIEL GUADALUPE","5° Secundaria","A"],["61834633","SANCHEZ RAMON DANNA CRISTEL","5° Secundaria","A"],["62585541","SARAVIA ATUNCAR MIGUEL ALESSANDRO","5° Secundaria","A"],["62000480","SOTELO GARIBAY ANGEL GABRIEL","5° Secundaria","A"],["61858817","TASAYCO BARRIOS SANTIAGO LUIS DAVID","5° Secundaria","A"],["61789167","TASAYCO LEVANO LUANA VALERIA","5° Secundaria","A"],["61858676","TASAYCO LLOCYA MARIANA NICOLL","5° Secundaria","A"],["62585921","VILLEGAS SOTO FABIO ENRIQUE","5° Secundaria","A"],["61789319","YATACO ALMEYDA HAROLD SANTIAGO","5° Secundaria","A"],["60728626","ZEGARRA ALEJOS GISEL ALEXANDRA","5° Secundaria","A"],["61858280","ALMEYDA DE LA CRUZ LUHANA NAOMI","5° Secundaria","B"],["62585737","ALVAREZ VELIZ PIERO RAUL","5° Secundaria","B"],["60609636","ANDRADE ROJAS FATIMA ROSARIO","5° Secundaria","B"],["62345835","BENAVIDES MEJIA ALVARO SEBASTIAN","5° Secundaria","B"],["62345826","CASTILLA TORRES DANIELA VALERIA","5° Secundaria","B"],["61789152","CHAVEZ ÑAHUERO LUCIANO JARED","5° Secundaria","B"],["61789343","CHIRRE PACHAS DANIELA NICOLE","5° Secundaria","B"],["62345898","CRISOSTOMO SUAREZ DAYANNA NICOLE","5° Secundaria","B"],["62000530","GUILLEN ALMEYDA ASTRI NATHANIEL","5° Secundaria","B"],["62585726","GUTIERREZ CRISOSTOMO RENZO JAIR","5° Secundaria","B"],["61858713","LEVANO AVALOS PEDRO JESUS","5° Secundaria","B"],["61658767","LEVANO DAVALOS GABRIEL ALEXANDER","5° Secundaria","B"],["62000503","MAGALLANES MEZA ANGEL ADRIAN ALESSANDRO","5° Secundaria","B"],["62585536","MAGALLANES VASQUEZ DAVID JAVIER","5° Secundaria","B"],["61870376","MARTINEZ PEBE HECTOR JAIR","5° Secundaria","B"],["77834721","MENDIGUETE TORRES AYLLIN NICOL","5° Secundaria","B"],["61814034","NAPA PEREZ CESAR FRANCISCO","5° Secundaria","B"],["61858765","NOLAZCO DE LA CRUZ FABIAN FERNANDO","5° Secundaria","B"],["61858666","ORTIZ SOLARI HANIEL VALENTINA","5° Secundaria","B"],["62585929","PACHAS MIRANDA GENESIS IVANNA","5° Secundaria","B"],["62346328","PACHAS ROJAS JESUS JAVIER","5° Secundaria","B"],["62000537","PAUCAR MANRIQUE ALEX EDUARDO","5° Secundaria","B"],["62346238","QUIROZ TASAYCO LUIS ANTONIO","5° Secundaria","B"],["73719811","ROJAS CARBAJAL NICOLE GIAMILE","5° Secundaria","B"],["63059243","SALDAÑA YALLE ISIÑO ARTURO","5° Secundaria","B"],["62000541","SALVADOR ALVAREZ JUAN JAVIER","5° Secundaria","B"],["62345877","SOLARI AQUIJE AKON SMITH","5° Secundaria","B"],["61834739","SOLARI MARTINEZ GRECIA NICOLLE","5° Secundaria","B"],["61858397","TALLA AVALOS ALEXIS ADAN","5° Secundaria","B"],["62346452","TASAYCO TASAYCO JOSELYN DEL ROSARIO","5° Secundaria","B"],["61858422","TORRES BACIGALUPO FABRICIO MARTIN","5° Secundaria","B"],["61858413","TORRES JACOBO WALTER VALENTINO","5° Secundaria","B"],["61806410","VELIZ AVALOS MARIA VALENTINA","5° Secundaria","B"],["62722426","VILCHEZ ANGULO YAMIR ALEXANDER","5° Secundaria","B"],["63183943","ABURTO PACHAS JHONATAN","5° Secundaria","C"],["62000489","ALCANTARA PACHAS NATALY BELEN","5° Secundaria","C"],["61858085","AMORETTI ALMEYDA FILIPO VICENZO","5° Secundaria","C"],["61858086","AMORETTI ALMEYDA MASSIMO GUISEPPE","5° Secundaria","C"],["62892214","APOLAYA PACHAS DAYRA CAMILA","5° Secundaria","C"],["60728643","CANELO JACOBO MARIA FERNANDA","5° Secundaria","C"],["62346487","CARDENAS MAGALLANES ANGELY LUCIA","5° Secundaria","C"],["60609611","CASTILLA CARPIO NOELIA LUCERO","5° Secundaria","C"],["61859001","CASTILLA MARTINEZ LUIS ANDERSON DANIEL","5° Secundaria","C"],["62346442","CHAVEZ FLORES MARIA FERNANDA","5° Secundaria","C"],["61669492","FAJARDO AQUINO DIEGO ALEXANDER","5° Secundaria","C"],["73413641","GODOS SIFUENTES AROM RANZHES","5° Secundaria","C"],["62346519","GUILLEN RUIZ CARLA ISABELLA","5° Secundaria","C"],["61789335","LAURA DE LA CRUZ KEYLA NARUMI","5° Secundaria","C"],["62585697","LAURA PACHAS MACIEL AYELEN","5° Secundaria","C"],["62337736","MACHUCA MUNAYCO VALERY ANAY","5° Secundaria","C"],["61834730","MAGALLANES LEVANO CAMILA XIOMARA","5° Secundaria","C"],["62000517","MARCELO CARTAGENA LINDSEY KATIUSKA","5° Secundaria","C"],["61834785","MARTINEZ CHIROQUE PIERO JAIR","5° Secundaria","C"],["62346097","MELO MENDOZA FABIANA ALEXANDRA","5° Secundaria","C"],["62000545","NAPA AYLLON JUAN JESUS","5° Secundaria","C"],["61789247","OCHOA MENESES JOSE VICTOR","5° Secundaria","C"],["62345887","ORMEÑO CARBAJAL BARBARA MILENE","5° Secundaria","C"],["61789064","ORTIZ MATTA CESAR EMANUEL","5° Secundaria","C"],["62586064","PACHAS MAGALLANES FABIAN MANUEL","5° Secundaria","C"],["61789213","QUISPE HUAROTE SUMAQ GUADALUPE","5° Secundaria","C"],["61834759","RAMOS GARCIA CLARIVET YERISEL","5° Secundaria","C"],["62000514","SARAVIA TASAYCO LUZ VANESA","5° Secundaria","C"],["61858630","SIERRA VASQUEZ GERALDINE NICOLLE","5° Secundaria","C"],["61806593","TIPICIANO MATIAS CARLOS DAVID","5° Secundaria","C"],["61834628","TORRES PACHAS JOSE FERNANDO","5° Secundaria","C"],["61858380","TRUJILLO SEBASTIAN DAYANA DARLENE","5° Secundaria","C"],["60728617","VERA ORTIZ JOSUE","5° Secundaria","C"],["61878628","ZEVALLOS DELGADO DAVID URIEL","5° Secundaria","C"],["62345808","ALBINO PACHAS CARLOS NOE","5° Secundaria","D"],["61806526","ALMEYDA ROJAS MARIA ALEXANDRA","5° Secundaria","D"],["62586106","AVILES CHAVEZ HANIA ZUMIRA","5° Secundaria","D"],["61858493","CANALES FAJARDO LUIGUI LEONELL","5° Secundaria","D"],["61859096","CARBAJAL RICSE LEONEL DEL PIERO","5° Secundaria","D"],["61789208","CARPIO TIPIAN ARIANA LUCIA","5° Secundaria","D"],["62585381","CHACALIAZA ARIAS JUNILEIS SAILIN","5° Secundaria","D"],["61627929","CHAVEZ ASCONA ADSUMY JHAMILEY","5° Secundaria","D"],["61870427","DAVALOS PEVE SAMIR YOSUE","5° Secundaria","D"],["61858338","FELIX LAURENTE LUCCIANO JESUS","5° Secundaria","D"],["61858971","FUENTES MARCELO ARIANA DE LOS ANGELES","5° Secundaria","D"],["62346347","MAGALLANES CASTILLA CESAR ALEXANDER","5° Secundaria","D"],["62346391","MAGALLANES PACHAS STEFANO PAOLO","5° Secundaria","D"],["60728644","MARTINEZ CHIRRE IVONNE ANTUANETT","5° Secundaria","D"],["60728642","MENDIGUETE LEVANO ALISSON NICOLE","5° Secundaria","D"],["62346291","MEZA MOSCAIZA EINER SMITH","5° Secundaria","D"],["61858674","MONDALGO MATIAS JESUS ANTONIO","5° Secundaria","D"],["61834528","MORAN LEVANO JOHAN ALESSANDRO","5° Secundaria","D"],["61754121","MUNAYCO GOYAS CARLOS ALFONZO","5° Secundaria","D"],["61806414","NAVARRETE ORTIZ ADRIANA VALERIA","5° Secundaria","D"],["62000516","OCHOA NAPA ANDERSON JAHIR LUCIANO","5° Secundaria","D"],["62585876","ORMEÑO CONTRERAS JOSE EMANUEL","5° Secundaria","D"],["61834715","PACHAS CHAVEZ BRAYAN RODRIGO","5° Secundaria","D"],["61834571","PACHAS GUEVARA VALERIA GUADALUPE","5° Secundaria","D"],["61834592","PAREDES QUISPE MARIA JOSE","5° Secundaria","D"],["61870616","PINEDA MENDOZA JOSE MARIA","5° Secundaria","D"],["61858402","PRADO CHUMPITAZ DAMARIS ABIGAIL","5° Secundaria","D"],["61845554","ROJAS PACCO YUENIFER FELISITA","5° Secundaria","D"],["62585396","RUIZ ALMEYDA XIOMARA CESILIA","5° Secundaria","D"],["62159570","SANCHEZ ALMEYDA BRISETH KATHERINE","5° Secundaria","D"],["61858903","SANTIAGO MUCHAYPIÑA YERLY BRISSETH","5° Secundaria","D"],["61858271","SARAVIA HUAMAN MARINA DANIELA","5° Secundaria","D"],["61806189","TIPICIANO CORDOVA GREISY GERALDINE","5° Secundaria","D"],["62346388","ALMEYDA ALMEYDA GIAN FRANCO","5° Secundaria","E"],["60728606","ALMEYDA ASCONA LUANA JARUMY","5° Secundaria","E"],["62000534","ALMEYDA MATIAS LUIS ANGEL VICENTE EUGENIO","5° Secundaria","E"],["72583680","CABRERA YZAGUIRRE AXEL SEBASTIAN","5° Secundaria","E"],["61858135","CANELO FIGUEROA RAQUEL","5° Secundaria","E"],["61858163","CARRASCO HUAMANI DAMARIS YADIRA","5° Secundaria","E"],["62450352","CRISOSTOMO QUINTANA LUCERO MADELEY","5° Secundaria","E"],["62000522","FLORES JUNCHAYA LUIS JOHAN","5° Secundaria","E"],["61834693","FLORES SALDAÑA MARICIELO","5° Secundaria","E"],["62487599","GARGUREVICH AMORETTI JOSUE GABRIEL","5° Secundaria","E"],["62000526","HUALLANCA MUNAYCO DANNY JAVIER","5° Secundaria","E"],["61858835","HUAMANCHAO CANELO JHON ROYER","5° Secundaria","E"],["74108024","JULCA AVILA PRISCILA NICOLLE","5° Secundaria","E"],["62345882","MARCOS HUAROTE ROSITA GUADALUPE","5° Secundaria","E"],["62585496","MARTINEZ HERNANDEZ ALESSANDRO LEONEL","5° Secundaria","E"],["61681985","MEJIA SULLCA JOEL ALEJANDRO","5° Secundaria","E"],["62585862","MORA RAMOS CAMILA ALEXANDRA","5° Secundaria","E"],["61858504","MUNAYCO MARCELO JEISSON VALENTINO","5° Secundaria","E"],["61806229","ORTIZ DE LA CRUZ ALFREDO ROLANDO","5° Secundaria","E"],["62337650","PACHAS ALMEYDA MARIANA BELEN","5° Secundaria","E"],["60728646","PACHAS ROSADO DIOGO JAEL","5° Secundaria","E"],["61858643","PORTUGAL TIPACTI MARIA LUCIANA","5° Secundaria","E"],["62393104","QUEZADA ROJAS RAUL FERNANDO","5° Secundaria","E"],["62000493","SAENZ LOPEZ JAZMIN NATANIEL","5° Secundaria","E"],["62003307","SANCHEZ ALVINO LUIS MARTIN","5° Secundaria","E"],["61858052","SARAVIA ALMEYDA ARTURO MATIAS TADEO","5° Secundaria","E"],["61858068","TASAYCO PEREZ YESICA JIMENA","5° Secundaria","E"],["61834504","VILLA PILLACA JAIR JESUS","5° Secundaria","E"],["61858995","YATACO MARTINEZ ALEXIX SAUL FABRIZIO","5° Secundaria","E"]
+    ];
+
+    // Estado global
+    let padronList = [];
+    let voteTally = { LISTA_1: 0, BLANCO: 0 };
+    let currentVoterStudent = null;
+    let currentSelectedChoice = null;
+    let isAdminAuthenticated = false;
+
+    // Inicialización
+    document.addEventListener('DOMContentLoaded', () => {
+      initStorageData();
+
+      // Solo dígitos en input DNI/Código de Padres (hasta 14 dígitos)
+      const parentDniInput = document.getElementById('parent-dni-input');
+      parentDniInput.addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/\D/g, '').slice(0, 14);
+      });
+
+      // Login de Padres
+      document.getElementById('parent-login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (isAdminAuthenticated) return; // Seguridad extra: Admin no puede votar
+        handleParentLogin();
+      });
+
+      // Login de Administrador
+      document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleAdminLogin();
+      });
+
+      // Cambio de contraseña de Administrador
+      document.getElementById('change-password-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleChangeAdminPassword();
+      });
+    });
+
+    // Inicializar localStorage con los 783 estudiantes si no existe o está incompleto
+    function initStorageData() {
+      try {
+        if (!localStorage.getItem(KEY_ADMIN_PASS)) {
+          localStorage.setItem(KEY_ADMIN_PASS, DEFAULT_ADMIN_PASS);
+        }
+
+        const savedPadron = localStorage.getItem(KEY_PADRON);
+        let parsed = savedPadron ? JSON.parse(savedPadron) : null;
+
+        if (!Array.isArray(parsed) || parsed.length < RAW_SIBOE_DATA.length) {
+          padronList = RAW_SIBOE_DATA.map(([dni, nombre, grado, seccion]) => ({
+            dni: String(dni).trim(),
+            nombre: String(nombre).trim(),
+            grado: String(grado).trim(),
+            seccion: String(seccion).trim(),
+            voted: false,
+            votedAt: null
+          }));
+          savePadron();
+        } else {
+          padronList = parsed;
+        }
+
+        const savedVotes = localStorage.getItem(KEY_VOTES);
+        if (savedVotes) {
+          voteTally = JSON.parse(savedVotes);
+        } else {
+          voteTally = { LISTA_1: 0, BLANCO: 0 };
+          saveVotes();
+        }
+      } catch (err) {
+        console.error('Error inicializando datos:', err);
+        padronList = RAW_SIBOE_DATA.map(([dni, nombre, grado, seccion]) => ({
+          dni: String(dni).trim(),
+          nombre: String(nombre).trim(),
+          grado: String(grado).trim(),
+          seccion: String(seccion).trim(),
+          voted: false,
+          votedAt: null
+        }));
+      }
+    }
+
+    function savePadron() {
+      localStorage.setItem(KEY_PADRON, JSON.stringify(padronList));
+    }
+
+    function saveVotes() {
+      localStorage.setItem(KEY_VOTES, JSON.stringify(voteTally));
+    }
+
+    // =========================================================
+    // LÓGICA DE VISTA DE PADRES DE FAMILIA
+    // =========================================================
+    function handleParentLogin() {
+      const inputVal = document.getElementById('parent-dni-input').value.trim();
+      const feedbackEl = document.getElementById('parent-login-feedback');
+
+      if (inputVal.length !== 8 && inputVal.length !== 14) {
+        showParentFeedback('error', 'Ingrese un DNI válido de <strong>8 dígitos</strong> o un Código de Estudiante SIBOE de <strong>14 dígitos</strong>.');
+        return;
+      }
+
+      const student = padronList.find(s => String(s.dni).trim() === inputVal);
+
+      if (!student) {
+        showParentFeedback('error', `El DNI / Código <strong>${inputVal}</strong> no se encuentra registrado en el padrón oficial del SIBOE. Verifique los dígitos o consulte con el Comité Electoral.`);
+        return;
+      }
+
+      if (student.voted) {
+        const timeInfo = student.votedAt ? ` (${student.votedAt})` : '';
+        showParentFeedback('warning', `El sufragio correspondiente al estudiante <strong>${student.nombre}</strong> ya fue emitido anteriormente${timeInfo}. Solo se permite un voto por estudiante.`);
+        return;
+      }
+
+      // Acceso concedido a la Cédula de Sufragio
+      feedbackEl.classList.add('hidden');
+      currentVoterStudent = student;
+      currentSelectedChoice = null;
+      resetBallotUI();
+
+      document.getElementById('verified-student-name').textContent = student.nombre;
+      document.getElementById('verified-student-dni').textContent = student.dni;
+      document.getElementById('verified-student-grade').textContent = `${student.grado} — Sección "${student.seccion}"`;
+
+      document.getElementById('parent-step-login').classList.add('hidden');
+      document.getElementById('parent-step-receipt').classList.add('hidden');
+      document.getElementById('parent-step-ballot').classList.remove('hidden');
+    }
+
+    function showParentFeedback(type, html) {
+      const el = document.getElementById('parent-login-feedback');
+      el.classList.remove('hidden', 'bg-red-50', 'border-red-200', 'text-red-800', 'bg-amber-50', 'border-amber-200', 'text-amber-800');
+      if (type === 'error') {
+        el.classList.add('bg-red-50', 'border-red-200', 'text-red-800');
+      } else {
+        el.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
+      }
+      el.innerHTML = html;
+    }
+
+    function cancelParentSession() {
+      currentVoterStudent = null;
+      currentSelectedChoice = null;
+      document.getElementById('parent-step-ballot').classList.add('hidden');
+      document.getElementById('parent-step-login').classList.remove('hidden');
+      document.getElementById('parent-dni-input').value = '';
+      document.getElementById('parent-login-feedback').classList.add('hidden');
+    }
+
+    function selectBallotChoice(choice) {
+      if (isAdminAuthenticated) return;
+      currentSelectedChoice = choice;
+      resetBallotUI();
+
+      const btnEmitir = document.getElementById('btn-emitir-voto');
+      const labelEl = document.getElementById('ballot-selection-label');
+
+      if (choice === 'LISTA_1') {
+        const card = document.getElementById('ballot-card-LISTA_1');
+        const box = document.getElementById('ballot-check-LISTA_1');
+        card.classList.remove('border-stone-300');
+        card.classList.add('border-burgundy', 'ring-4', 'ring-burgundy/15', 'bg-burgundy-soft/20');
+        box.classList.remove('border-stone-400', 'bg-stone-50');
+        box.classList.add('border-burgundy', 'bg-burgundy', 'text-white');
+        box.innerHTML = '✕';
+        labelEl.textContent = 'LISTA N° 1 (Comité APAFA 2027 - 2028)';
+      } else if (choice === 'BLANCO') {
+        const card = document.getElementById('ballot-card-BLANCO');
+        const box = document.getElementById('ballot-check-BLANCO');
+        card.classList.remove('border-stone-300');
+        card.classList.add('border-stone-800', 'ring-4', 'ring-stone-400/20', 'bg-white');
+        box.classList.remove('border-stone-400', 'bg-white');
+        box.classList.add('border-stone-800', 'bg-stone-800', 'text-white');
+        box.innerHTML = '✕';
+        labelEl.textContent = 'VOTO EN BLANCO';
+      }
+
+      btnEmitir.disabled = false;
+      btnEmitir.className = 'w-full sm:w-auto px-8 py-4 rounded-xl font-extrabold text-base transition-all flex items-center justify-center gap-2 burgundy-gradient hover:opacity-95 text-white shadow-lg cursor-pointer';
+    }
+
+    function resetBallotUI() {
+      const c1 = document.getElementById('ballot-card-LISTA_1');
+      const b1 = document.getElementById('ballot-check-LISTA_1');
+      c1.className = 'lg:col-span-2 cursor-pointer rounded-2xl border-2 border-stone-300 hover:border-burgundy bg-white transition-all p-5 sm:p-6 relative group shadow-sm hover:shadow-md';
+      b1.className = 'w-14 h-14 rounded-xl border-2 border-stone-400 bg-stone-50 flex items-center justify-center text-3xl font-black text-burgundy transition-all group-hover:border-burgundy';
+      b1.innerHTML = '';
+
+      const cB = document.getElementById('ballot-card-BLANCO');
+      const bB = document.getElementById('ballot-check-BLANCO');
+      cB.className = 'cursor-pointer rounded-2xl border-2 border-stone-300 hover:border-stone-600 bg-stone-50/80 transition-all p-5 sm:p-6 flex flex-col justify-between relative group shadow-sm hover:shadow-md';
+      bB.className = 'w-14 h-14 rounded-xl border-2 border-stone-400 bg-white flex items-center justify-center text-3xl font-black text-stone-800 transition-all group-hover:border-stone-700';
+      bB.innerHTML = '';
+
+      const btnEmitir = document.getElementById('btn-emitir-voto');
+      btnEmitir.disabled = true;
+      btnEmitir.className = 'w-full sm:w-auto px-8 py-4 rounded-xl font-extrabold text-base transition-all flex items-center justify-center gap-2 bg-stone-300 text-stone-500 cursor-not-allowed';
+      document.getElementById('ballot-selection-label').textContent = 'Ninguna opción marcada';
+    }
+
+    function openVoteConfirmModal() {
+      if (!currentVoterStudent || !currentSelectedChoice || isAdminAuthenticated) return;
+      document.getElementById('vote-confirm-choice-text').textContent =
+        currentSelectedChoice === 'LISTA_1' ? 'LISTA N° 1' : 'VOTO EN BLANCO';
+      document.getElementById('vote-confirm-modal').classList.remove('hidden');
+    }
+
+    function closeVoteConfirmModal() {
+      document.getElementById('vote-confirm-modal').classList.add('hidden');
+    }
+
+    function confirmAndSaveVote() {
+      if (!currentVoterStudent || !currentSelectedChoice || isAdminAuthenticated) return;
+
+      // 1. Guardar voto anónimo (sin asociación al DNI)
+      if (currentSelectedChoice === 'LISTA_1') {
+        voteTally.LISTA_1 = (voteTally.LISTA_1 || 0) + 1;
+      } else {
+        voteTally.BLANCO = (voteTally.BLANCO || 0) + 1;
+      }
+      saveVotes();
+
+      // 2. Registrar asistencia en el padrón
+      const now = new Date();
+      const timestamp = now.toLocaleDateString('es-PE', {
+        day: '2-digit', month: '2-digit', year: 'numeric'
+      }) + ' ' + now.toLocaleTimeString('es-PE', {
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+
+      const idx = padronList.findIndex(s => s.dni === currentVoterStudent.dni);
+      if (idx !== -1) {
+        padronList[idx].voted = true;
+        padronList[idx].votedAt = timestamp;
+        savePadron();
+      }
+
+      // 3. Mostrar Constancia de Sufragio
+      const receiptCode = 'APAFA-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+      document.getElementById('constancia-code').textContent = receiptCode;
+      document.getElementById('constancia-student-name').textContent = currentVoterStudent.nombre;
+      document.getElementById('constancia-student-dni').textContent = currentVoterStudent.dni;
+      document.getElementById('constancia-student-grade').textContent = `${currentVoterStudent.grado} — Sección "${currentVoterStudent.seccion}"`;
+      document.getElementById('constancia-timestamp').textContent = timestamp;
+
+      closeVoteConfirmModal();
+      document.getElementById('parent-step-ballot').classList.add('hidden');
+      document.getElementById('parent-step-receipt').classList.remove('hidden');
+    }
+
+    function finishAndReturnHome() {
+      currentVoterStudent = null;
+      currentSelectedChoice = null;
+      document.getElementById('parent-step-receipt').classList.add('hidden');
+      document.getElementById('parent-step-login').classList.remove('hidden');
+      document.getElementById('parent-dni-input').value = '';
+      document.getElementById('parent-login-feedback').classList.add('hidden');
+    }
+
+    // =========================================================
+    // LÓGICA DE ACCESO Y MODO ADMINISTRADOR (TODO MENOS VOTAR)
+    // =========================================================
+    function openAdminLoginModal() {
+      document.getElementById('admin-password-input').value = '';
+      document.getElementById('admin-password-input').type = 'password';
+      document.getElementById('eye-icon-open').classList.remove('hidden');
+      document.getElementById('eye-icon-closed').classList.add('hidden');
+      document.getElementById('admin-login-error').classList.add('hidden');
+      document.getElementById('admin-login-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('admin-password-input').focus(), 50);
+    }
+
+    function closeAdminLoginModal() {
+      document.getElementById('admin-login-modal').classList.add('hidden');
+    }
+
+    function toggleAdminPassVisibility() {
+      const input = document.getElementById('admin-password-input');
+      const eyeOpen = document.getElementById('eye-icon-open');
+      const eyeClosed = document.getElementById('eye-icon-closed');
+      if (input.type === 'password') {
+        input.type = 'text';
+        eyeOpen.classList.add('hidden');
+        eyeClosed.classList.remove('hidden');
+      } else {
+        input.type = 'password';
+        eyeOpen.classList.remove('hidden');
+        eyeClosed.classList.add('hidden');
+      }
+    }
+
+    function handleAdminLogin() {
+      const entered = document.getElementById('admin-password-input').value;
+      const storedPass = localStorage.getItem(KEY_ADMIN_PASS) || DEFAULT_ADMIN_PASS;
+
+      if (entered === storedPass) {
+        isAdminAuthenticated = true;
+        currentVoterStudent = null;
+        currentSelectedChoice = null;
+
+        closeAdminLoginModal();
+
+        // Ocultar completamente la vista de votación de Padres
+        document.getElementById('parent-portal-view').classList.add('hidden');
+        document.getElementById('btn-open-admin-modal').classList.add('hidden');
+
+        // Mostrar barra y portal exclusivo de Administrador
+        document.getElementById('btn-logout-admin').classList.remove('hidden');
+        document.getElementById('admin-sub-bar').classList.remove('hidden');
+        document.getElementById('admin-portal-view').classList.remove('hidden');
+
+        switchAdminTab('resultados');
+      } else {
+        document.getElementById('admin-login-error').classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      isAdminAuthenticated = false;
+
+      // Ocultar portal Admin
+      document.getElementById('admin-portal-view').classList.add('hidden');
+      document.getElementById('admin-sub-bar').classList.add('hidden');
+      document.getElementById('btn-logout-admin').classList.add('hidden');
+
+      // Restaurar vista limpia de Padres en Paso 1 (Login con DNI)
+      document.getElementById('btn-open-admin-modal').classList.remove('hidden');
+      document.getElementById('parent-portal-view').classList.remove('hidden');
+      finishAndReturnHome();
+    }
+
+    function switchAdminTab(tabName) {
+      if (!isAdminAuthenticated) return;
+      const tabs = ['resultados', 'padron', 'acta'];
+
+      tabs.forEach(t => {
+        const panel = document.getElementById(`admin-panel-${t}`);
+        const btn = document.getElementById(`admin-tab-${t}`);
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          btn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-gold text-burgundy-dark shadow transition cursor-pointer';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold text-white/85 hover:bg-white/10 transition cursor-pointer';
+        }
+      });
+
+      if (tabName === 'resultados') {
+        renderAdminResults();
+      } else if (tabName === 'padron') {
+        renderPadronTable();
+      } else if (tabName === 'acta') {
+        renderActaSummary();
+      }
+    }
+
+    // Renderizar Resultados y Tabla por Grado/Sección
+    function renderAdminResults() {
+      const totalPadron = padronList.length;
+      const votedStudents = padronList.filter(s => s.voted).length;
+      const l1 = voteTally.LISTA_1 || 0;
+      const bl = voteTally.BLANCO || 0;
+      const totalVotos = l1 + bl;
+
+      const partPct = totalPadron > 0 ? ((votedStudents / totalPadron) * 100).toFixed(1) : '0.0';
+      const l1Pct = totalVotos > 0 ? ((l1 / totalVotos) * 100).toFixed(1) : '0.0';
+      const blPct = totalVotos > 0 ? ((bl / totalVotos) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('admin-tab-count').textContent = totalPadron;
+      document.getElementById('kpi-total-padron').textContent = totalPadron;
+      document.getElementById('kpi-total-votos').textContent = totalVotos;
+      document.getElementById('kpi-participacion').textContent = `${partPct}% de participación`;
+      document.getElementById('kpi-lista1').textContent = l1;
+      document.getElementById('kpi-lista1-pct').textContent = `${l1Pct}% de votos emitidos`;
+      document.getElementById('kpi-blanco').textContent = bl;
+      document.getElementById('kpi-blanco-pct').textContent = `${blPct}% de votos emitidos`;
+
+      document.getElementById('bar-text-lista1-count').textContent = l1;
+      document.getElementById('bar-text-lista1-pct').textContent = `(${l1Pct}%)`;
+      document.getElementById('bar-fill-lista1').style.width = `${l1Pct}%`;
+
+      document.getElementById('bar-text-blanco-count').textContent = bl;
+      document.getElementById('bar-text-blanco-pct').textContent = `(${blPct}%)`;
+      document.getElementById('bar-fill-blanco').style.width = `${blPct}%`;
+
+      // Desglose por Grado y Sección
+      const map = new Map();
+      padronList.forEach(s => {
+        const key = `${s.grado}||${s.seccion}`;
+        if (!map.has(key)) {
+          map.set(key, { grado: s.grado, seccion: s.seccion, total: 0, voted: 0 });
+        }
+        const entry = map.get(key);
+        entry.total += 1;
+        if (s.voted) entry.voted += 1;
+      });
+
+      const sortedGroups = Array.from(map.values()).sort((a, b) => {
+        if (a.grado !== b.grado) return a.grado.localeCompare(b.grado);
+        return a.seccion.localeCompare(b.seccion);
+      });
+
+      const tbody = document.getElementById('breakdown-tbody');
+      tbody.innerHTML = sortedGroups.map(g => {
+        const pend = g.total - g.voted;
+        const pct = g.total > 0 ? ((g.voted / g.total) * 100).toFixed(1) : '0.0';
+        return `
+          <tr class="hover:bg-stone-50">
+            <td class="py-2.5 px-4 font-semibold text-stone-800">${g.grado}</td>
+            <td class="py-2.5 px-4 text-center font-bold text-burgundy">${g.seccion}</td>
+            <td class="py-2.5 px-4 text-center font-mono">${g.total}</td>
+            <td class="py-2.5 px-4 text-center font-mono font-bold text-emerald-700">${g.voted}</td>
+            <td class="py-2.5 px-4 text-center font-mono text-stone-500">${pend}</td>
+            <td class="py-2.5 px-4 text-right font-mono font-bold text-stone-800">${pct}%</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Renderizar Tabla del Padrón Electoral SIBOE
+    function renderPadronTable() {
+      const search = (document.getElementById('filter-padron-search').value || '').toLowerCase().trim();
+      const gradoFilter = document.getElementById('filter-padron-grado').value;
+      const estadoFilter = document.getElementById('filter-padron-estado').value;
+
+      document.getElementById('padron-header-total').textContent = padronList.length;
+
+      const filtered = padronList.filter(s => {
+        const matchesText = s.dni.toLowerCase().includes(search) || s.nombre.toLowerCase().includes(search);
+        const matchesGrado = gradoFilter === 'ALL' || s.grado === gradoFilter;
+        const matchesEstado =
+          estadoFilter === 'ALL' ||
+          (estadoFilter === 'VOTED' && s.voted) ||
+          (estadoFilter === 'PENDING' && !s.voted);
+        return matchesText && matchesGrado && matchesEstado;
+      });
+
+      const tbody = document.getElementById('padron-tbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-stone-500">No se encontraron estudiantes con los filtros aplicados.</td></tr>`;
+      } else {
+        tbody.innerHTML = filtered.map((s, idx) => `
+          <tr class="hover:bg-stone-50">
+            <td class="py-2.5 px-4 font-mono text-xs text-stone-500">${idx + 1}</td>
+            <td class="py-2.5 px-4 font-mono font-bold text-stone-800">${s.dni}</td>
+            <td class="py-2.5 px-4 font-medium text-stone-900">${s.nombre}</td>
+            <td class="py-2.5 px-4 text-stone-700">${s.grado}</td>
+            <td class="py-2.5 px-4 text-center font-bold text-burgundy">${s.seccion}</td>
+            <td class="py-2.5 px-4 text-center">
+              ${s.voted
+                ? '<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Ya votó</span>'
+                : '<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Pendiente</span>'}
+            </td>
+            <td class="py-2.5 px-4 text-right font-mono text-xs text-stone-500">${s.votedAt || '-'}</td>
+          </tr>
+        `).join('');
+      }
+
+      document.getElementById('padron-filtered-info').textContent = `Mostrando ${filtered.length} de ${padronList.length} estudiantes`;
+    }
+
+    // Actualizar Padrón SIBOE desde Excel/CSV (Opcional para Admin)
+    function handleAdminPadronUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+
+          const parsed = [];
+          const seen = new Set();
+
+          rows.forEach(row => {
+            const keys = Object.keys(row);
+            const dniKey = keys.find(k => /dni|documento|doc|codigo/i.test(k));
+            let rawDni = dniKey ? String(row[dniKey]).replace(/\D/g, '') : '';
+            if (rawDni.length === 7) rawDni = '0' + rawDni;
+            if ((rawDni.length !== 8 && rawDni.length !== 14) || seen.has(rawDni)) return;
+
+            const nameKey = keys.find(k => /estudiante|alumno|apellidos|nombres|nombre/i.test(k));
+            const gradoKey = keys.find(k => /grado/i.test(k));
+            const secKey = keys.find(k => /secci[oó]n/i.test(k));
+
+            seen.add(rawDni);
+            parsed.push({
+              dni: rawDni,
+              nombre: nameKey ? String(row[nameKey]).trim().toUpperCase() : `ESTUDIANTE ${rawDni}`,
+              grado: gradoKey ? String(row[gradoKey]).trim() : 'Secundaria',
+              seccion: secKey ? String(row[secKey]).trim().toUpperCase() : 'A',
+              voted: false,
+              votedAt: null
+            });
+          });
+
+          const fb = document.getElementById('admin-upload-feedback');
+          fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-red-50', 'border-red-200', 'text-red-800');
+
+          if (parsed.length === 0) {
+            fb.classList.add('bg-red-50', 'border-red-200', 'text-red-800');
+            fb.textContent = 'No se detectaron registros válidos con DNI de 8 o 14 dígitos en el archivo.';
+            return;
+          }
+
+          padronList = parsed;
+          voteTally = { LISTA_1: 0, BLANCO: 0 };
+          savePadron();
+          saveVotes();
+          renderPadronTable();
+          renderAdminResults();
+
+          fb.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+          fb.innerHTML = `Padrón actualizado exitosamente: <strong>${parsed.length}</strong> estudiantes cargados.`;
+          event.target.value = '';
+        } catch (err) {
+          console.error(err);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // Resumen en pestaña Acta Oficial
+    function renderActaSummary() {
+      const l1 = voteTally.LISTA_1 || 0;
+      const bl = voteTally.BLANCO || 0;
+      const votaron = padronList.filter(s => s.voted).length;
+
+      document.getElementById('acta-fecha-emision').textContent = `Fecha y hora de corte: ${new Date().toLocaleString('es-PE')}`;
+      document.getElementById('acta-stat-total').textContent = padronList.length;
+      document.getElementById('acta-stat-votaron').textContent = votaron;
+      document.getElementById('acta-stat-l1').textContent = l1;
+      document.getElementById('acta-stat-blanco').textContent = bl;
+    }
+
+    // Exportar Acta Oficial y Control de Participación a Excel (.xlsx)
+    function exportActaExcel() {
+      const wb = XLSX.utils.book_new();
+      const totalPadron = padronList.length;
+      const totalVotaron = padronList.filter(s => s.voted).length;
+      const l1 = voteTally.LISTA_1 || 0;
+      const bl = voteTally.BLANCO || 0;
+      const totalVotos = l1 + bl;
+
+      const actaRows = [
+        ['ACTA OFICIAL DE ESCRUTINIO - ELECCIONES COMITÉ APAFA 2027 - 2028'],
+        ['Fecha y Hora de Emisión:', new Date().toLocaleString('es-PE')],
+        [],
+        ['RESUMEN DE PARTICIPACIÓN ELECTORAL (SIBOE)'],
+        ['Total Estudiantes Matriculados:', totalPadron],
+        ['Total Familias que Sufragaron:', totalVotaron],
+        ['Pendientes / Ausentismo:', totalPadron - totalVotaron],
+        ['Porcentaje de Participación:', totalPadron > 0 ? ((totalVotaron / totalPadron) * 100).toFixed(2) + '%' : '0.00%'],
+        [],
+        ['RESULTADOS DEL ESCRUTINIO'],
+        ['Opción Electoral', 'Votos Obtenidos', 'Porcentaje (%)'],
+        ['LISTA N° 1 (Presidencia: Yesica Yadira Meza Hernández)', l1, totalVotos > 0 ? ((l1 / totalVotos) * 100).toFixed(2) + '%' : '0.00%'],
+        ['VOTO EN BLANCO', bl, totalVotos > 0 ? ((bl / totalVotos) * 100).toFixed(2) + '%' : '0.00%'],
+        ['TOTAL VOTOS EMITIDOS', totalVotos, '100.00%']
+      ];
+      const wsActa = XLSX.utils.aoa_to_sheet(actaRows);
+      XLSX.utils.book_append_sheet(wb, wsActa, 'Acta_Oficial');
+
+      const controlRows = padronList.map((s, i) => ({
+        'N°': i + 1,
+        'DNI / Código': s.dni,
+        'Apellidos y Nombres': s.nombre,
+        'Grado': s.grado,
+        'Sección': s.seccion,
+        'Estado': s.voted ? 'YA VOTÓ' : 'PENDIENTE',
+        'Fecha y Hora de Voto': s.votedAt || '-'
+      }));
+      const wsControl = XLSX.utils.json_to_sheet(controlRows);
+      XLSX.utils.book_append_sheet(wb, wsControl, 'Control_Participacion_SIBOE');
+
+      XLSX.writeFile(wb, 'Acta_Oficial_APAFA_2027_2028.xlsx');
+    }
+
+    // Cambiar contraseña de Administrador
+    function handleChangeAdminPassword() {
+      const p1 = document.getElementById('new-admin-pass').value.trim();
+      const p2 = document.getElementById('confirm-admin-pass').value.trim();
+      const fb = document.getElementById('pass-change-feedback');
+
+      fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-red-50', 'border-red-200', 'text-red-800');
+
+      if (p1.length < 4) {
+        fb.classList.add('bg-red-50', 'border-red-200', 'text-red-800');
+        fb.textContent = 'La contraseña debe tener al menos 4 caracteres.';
+        return;
+      }
+      if (p1 !== p2) {
+        fb.classList.add('bg-red-50', 'border-red-200', 'text-red-800');
+        fb.textContent = 'Las contraseñas ingresadas no coinciden.';
+        return;
+      }
+
+      localStorage.setItem(KEY_ADMIN_PASS, p1);
+      document.getElementById('new-admin-pass').value = '';
+      document.getElementById('confirm-admin-pass').value = '';
+      fb.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+      fb.textContent = 'Contraseña de administrador actualizada correctamente.';
+    }
+
+    // Doble confirmación para reiniciar votos
+    function openResetVotesModal() {
+      document.getElementById('reset-confirm-word').value = '';
+      document.getElementById('reset-confirm-error').classList.add('hidden');
+      document.getElementById('admin-reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetVotesModal() {
+      document.getElementById('admin-reset-modal').classList.add('hidden');
+    }
+
+    function executeResetVotes() {
+      const word = document.getElementById('reset-confirm-word').value.trim().toUpperCase();
+      if (word !== 'REINICIAR') {
+        document.getElementById('reset-confirm-error').classList.remove('hidden');
+        return;
+      }
+
+      padronList = padronList.map(s => ({ ...s, voted: false, votedAt: null }));
+      voteTally = { LISTA_1: 0, BLANCO: 0 };
+      savePadron();
+      saveVotes();
+
+      closeResetVotesModal();
+      renderActaSummary();
+      renderAdminResults();
+      switchAdminTab('resultados');
+    }
+
+    // Impresión focalizada (Constancia o Acta Oficial)
+    function printElement(elementId) {
+      document.querySelectorAll('.print-target').forEach(el => el.classList.remove('print-target'));
+      const target = document.getElementById(elementId);
+      if (target) {
+        target.classList.add('print-target');
+        window.print();
+        target.classList.remove('print-target');
+      }
+    }
+  </script>
+</body>
+</html>
