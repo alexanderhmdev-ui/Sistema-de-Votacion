@@ -11,7 +11,7 @@
   <!-- Fuentes institucionales -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.coaly=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
 
   <script>
     tailwind.config = {
@@ -1012,7 +1012,7 @@
   <!-- JAVASCRIPT COMPLETO                                       -->
   <!-- ========================================================= -->
   <script>
-    const GOOGLE_SCRIPT_URL = ""; // <-- PEGAR AQUÍ LA URL /exec DE APPS SCRIPT ANTES DE SUBIR A GITHUB
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB_lAjQ3efNXyP539TjZarxRzIjWtbyS-48oPS9iKb73WDZF7nx2zQsnOMKKgSyJlY/exec";
 
     // =========================================================
     // 1. CONSTANTES DE CONFIGURACIÓN Y GOOGLE APPS SCRIPT
@@ -1030,6 +1030,7 @@
     // Código listo para copiar y pegar en Google Apps Script (Codigo.gs)
     const APPS_SCRIPT_TEMPLATE = `function doGet(e) {
   var action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action).trim() : 'getAll';
+  var callback = (e && e.parameter && e.parameter.callback) ? String(e.parameter.callback).trim() : '';
   var payload = {};
   if (e && e.parameter && e.parameter.payload) {
     try {
@@ -1038,7 +1039,7 @@
       payload = {};
     }
   }
-  return processRequest(action, payload);
+  return processRequest(action, payload, callback);
 }
 
 function doPost(e) {
@@ -1051,10 +1052,10 @@ function doPost(e) {
     }
   }
   var action = body.action ? String(body.action).trim() : 'getAll';
-  return processRequest(action, body);
+  return processRequest(action, body, '');
 }
 
-function processRequest(action, payload) {
+function processRequest(action, payload, callback) {
   var writeActions = ['castVote', 'vote', 'addStudent', 'deleteStudent', 'saveList', 'addList', 'updateList', 'seedDefaultList', 'seedStudents'];
   var needsLock = writeActions.indexOf(action) !== -1;
   var lock = LockService.getScriptLock();
@@ -1067,7 +1068,7 @@ function processRequest(action, payload) {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
 
     if (action === 'ping') {
-      return jsonResponse({ ok: true, status: 'ok', message: 'Conexión activa con Google Sheets APAFA 2027-2028' });
+      return jsonResponse({ ok: true, status: 'ok', message: 'Conexión activa con Google Sheets APAFA 2027-2028' }, callback);
     }
 
     if (action === 'getAll') {
@@ -1078,7 +1079,7 @@ function processRequest(action, payload) {
         estudiante: getSheetData(ss, 'estudiante'),
         votos: getSheetData(ss, 'votos'),
         lista: getSheetData(ss, 'lista')
-      });
+      }, callback);
     }
 
     if (action === 'castVote' || action === 'vote') {
@@ -1087,7 +1088,7 @@ function processRequest(action, payload) {
       var electorKey = String(payload.elector || '').trim().toUpperCase();
 
       if (!electorKey) {
-        return jsonResponse({ ok: false, error: 'INVALID_ELECTOR', message: 'Elector no válido.' });
+        return jsonResponse({ ok: false, error: 'INVALID_ELECTOR', message: 'Elector no válido.' }, callback);
       }
 
       var alreadyVoted = existing.some(function(r) {
@@ -1101,7 +1102,7 @@ function processRequest(action, payload) {
           status: 'duplicate',
           message: 'El elector ' + electorKey + ' ya registró su voto desde otra PC.',
           votos: existing
-        });
+        }, callback);
       }
 
       vSheet.appendRow([
@@ -1118,7 +1119,7 @@ function processRequest(action, payload) {
         status: 'ok',
         message: 'Voto registrado correctamente en Google Sheets',
         votos: getSheetData(ss, 'votos')
-      });
+      }, callback);
     }
 
     if (action === 'addStudent') {
@@ -1137,7 +1138,7 @@ function processRequest(action, payload) {
         ]);
         SpreadsheetApp.flush();
       }
-      return jsonResponse({ ok: true, status: 'ok', estudiante: getSheetData(ss, 'estudiante') });
+      return jsonResponse({ ok: true, status: 'ok', estudiante: getSheetData(ss, 'estudiante') }, callback);
     }
 
     if (action === 'deleteStudent') {
@@ -1152,7 +1153,7 @@ function processRequest(action, payload) {
         }
         SpreadsheetApp.flush();
       }
-      return jsonResponse({ ok: true, status: 'ok', estudiante: getSheetData(ss, 'estudiante') });
+      return jsonResponse({ ok: true, status: 'ok', estudiante: getSheetData(ss, 'estudiante') }, callback);
     }
 
     if (action === 'saveList' || action === 'addList' || action === 'updateList') {
@@ -1181,12 +1182,12 @@ function processRequest(action, payload) {
         lSheet.appendRow(rowValues);
       }
       SpreadsheetApp.flush();
-      return jsonResponse({ ok: true, status: 'ok', lista: getSheetData(ss, 'lista') });
+      return jsonResponse({ ok: true, status: 'ok', lista: getSheetData(ss, 'lista') }, callback);
     }
 
     if (action === 'seedDefaultList') {
       ensureDefaultListSheet(ss, true);
-      return jsonResponse({ ok: true, status: 'ok', lista: getSheetData(ss, 'lista') });
+      return jsonResponse({ ok: true, status: 'ok', lista: getSheetData(ss, 'lista') }, callback);
     }
 
     if (action === 'seedStudents') {
@@ -1201,12 +1202,12 @@ function processRequest(action, payload) {
         seedSheet.getRange(2, 1, rows.length, 4).setValues(rows);
       }
       SpreadsheetApp.flush();
-      return jsonResponse({ ok: true, status: 'ok', count: rows.length });
+      return jsonResponse({ ok: true, status: 'ok', count: rows.length }, callback);
     }
 
-    return jsonResponse({ ok: false, error: 'UNKNOWN_ACTION', message: 'Acción no reconocida: ' + action });
+    return jsonResponse({ ok: false, error: 'UNKNOWN_ACTION', message: 'Acción no reconocida: ' + action }, callback);
   } catch (err) {
-    return jsonResponse({ ok: false, error: 'SERVER_ERROR', message: err.toString() });
+    return jsonResponse({ ok: false, error: 'SERVER_ERROR', message: err.toString() }, callback);
   } finally {
     if (needsLock) {
       lock.releaseLock();
@@ -1302,299 +1303,50 @@ function getSheetData(ss, name) {
       obj[headers[j]] = values[i][j];
     }
     result.push(obj);
+function jsonResponse(data, callback) {
+  var jsonStr = JSON.stringify(data);
+  if (callback) {
+    return ContentService.createTextOutput(callback + '(' + jsonStr + ');').setMimeType(ContentService.MimeType.JAVASCRIPT);
   }
-  return result;
-}
-
-function jsonResponse(data) {
-  return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(jsonStr).setMimeType(ContentService.MimeType.JSON);
 }`;
 
     // =========================================================
     // 2. RESPALDO INICIAL: LISTA N° 1 Y 783 ESTUDIANTES SIBOE
     // =========================================================
-    const INITIAL_LISTS = [
-      {
-        id: 'LISTA_1',
-        numero: '1',
-        nombre: 'LISTA N° 1',
-        lema: '«Tu voz y tu compromiso hacen posible un futuro mejor para nuestros hijos»',
-        estado: 'ACTIVA',
-        presidente: 'Yesica Yadira Meza Hernández',
-        dni_presidente: '2184742',
-        vicepresidente: 'Liliana Alicia Casachagua Lara',
-        dni_vicepresidente: '21851781',
-        secretario: 'Blanca Sanchez Pachas',
-        dni_secretario: '21845831',
-        tesorero: 'Jessica Jackeline Reyes Roja',
-        dni_tesorero: '47486224',
-        vocal1: 'Luisa Magdalena Carbajal Mejia',
-        dni_vocal1: '44848631',
-        vocal2: 'Por designar',
-        dni_vocal2: '',
-        vigilancia1: 'Candy Marilu Anton Villa',
-        dni_vigilancia1: '45456734',
-        vigilancia2: 'Roxana Paredes Quispe',
-        dni_vigilancia2: '42502389',
-        vigilancia3: 'Por designar',
-        dni_vigilancia3: ''
-      }
-    ];
-
-    const RAW_SIBOE_DATA = [
-      ["78361698","ALMEYDA AYALA KIARA MARÍA","1° Secundaria","A"],["78131323","ALMEYDA DE LA CRUZ NAYSHA SAMIRA","1° Secundaria","A"],["78245278","ANAMPA BENAVIDES PAOLO ALEXANDER","1° Secundaria","A"],["78489506","ATAVAR REYES CHRISTOPHER MASSIMILIANO","1° Secundaria","A"],["81144903","ATUNCAR YATACO XIOMARA YULEYSI","1° Secundaria","A"],["81540693","AVALOS GUERRA WILFREDO DEL PIERO","1° Secundaria","A"],["78473157","BONIFACIO PALOMINO BIANCA JAZMÍN","1° Secundaria","A"],["77962855","BONIFACIO PALOMINO MIGUEL MATEO","1° Secundaria","A"],["78539298","CAHUANA ALMEYDA KIARY VALERIA","1° Secundaria","A"],["78493709","CARBAJAL ROJAS LUCIARA LUANA","1° Secundaria","A"],["81212738","CONDE MARCELO ELODY SOANA","1° Secundaria","A"],["81540644","CUBAS MESIAS YEIMY CLARISS","1° Secundaria","A"],["78179746","ESCATE JIMENEZ THIAGO ENMANUEL","1° Secundaria","A"],["78412172","ESTEBAN ARMACANQUI THIAGO FABRICIO","1° Secundaria","A"],["81397922","FUENTES MARTINEZ LUIS ANGEL","1° Secundaria","A"],["78281314","GODOS SIFUENTES VILANOVA AKHEMY","1° Secundaria","A"],["81167899","GONZALES RAMIREZ MILENKO DANIEL","1° Secundaria","A"],["81540701","HUAMANCHAO CANELO GERALDIN GEOMARA","1° Secundaria","A"],["78371550","LOPEZ AMORETTI GENESIS EUNICE","1° Secundaria","A"],["81144943","MENDOZA CABRERA PIERO ALEXANDER","1° Secundaria","A"],["78298150","MENESES MENESES PALOMA ROUS","1° Secundaria","A"],["81167881","MESIAS MUÑANTE BRAYAN ALONSO","1° Secundaria","A"],["81144832","MEZA GALLEGOS LUANA AIXA","1° Secundaria","A"],["78473314","ORTIZ TORRES ALFREDO EMMANUEL","1° Secundaria","A"],["81144919","PACHAS MIRANDA EVER ALONSO","1° Secundaria","A"],["78264283","PEÑA ALMEYDA FLAVIA CATALINA","1° Secundaria","A"],["78281001","QUISPE CHAVEZ CATALEYA ISIS ATENEA","1° Secundaria","A"],["78261410","ROMANI MENESES GERRARD ALEXANDER","1° Secundaria","A"],["78332994","SAENZ CASTAÑEDA JOAQUIN DEL PIERO","1° Secundaria","A"],["81540631","SIMA VILLA PATRICIA ZULMITH","1° Secundaria","A"],["80915296","TORRES MANCILLA XOANA YARUMI","1° Secundaria","A"],["78081393","TORRES MEJIA MAJALASAYSHA KAMILET","1° Secundaria","A"],["78171566","ALMEYDA ALMEYDA SANDRO DEL PIERO","1° Secundaria","B"],["81167997","ALMEYDA VALERIANO YOSMEL ALEXANDER","1° Secundaria","B"],["81406835","ARIAS PASACHE DARIO TADEO","1° Secundaria","B"],["78228507","AURIS MAGALLANES AKEMI VALERIA","1° Secundaria","B"],["78247580","AVALOS RAMOS LUCIANA CATALINA","1° Secundaria","B"],["78215135","BERNUY CHUMPITAZI JESUS SEBASTIAN","1° Secundaria","B"],["78505897","CABALLA HERNANDEZ IVANNA NOHELIA","1° Secundaria","B"],["81212731","CABRERA LEVANO ESTEBAN JESÚS ALDAIR","1° Secundaria","B"],["80915267","CANTORAL MESIAS KIMBERLY NICOLE","1° Secundaria","B"],["78254200","CARRILLO DE LA CRUZ LORENZO JESÚS","1° Secundaria","B"],["78497022","CRISOSTOMO GONZALES ARLEN AYTANA","1° Secundaria","B"],["81212981","GUERRA SARAVIA THIAGO JAVIER","1° Secundaria","B"],["81167964","LEVANO YATACO AISHA GUADALUPE","1° Secundaria","B"],["81167565","LURITA VILLAR LUCIA VALENTINA","1° Secundaria","B"],["81397902","MAGALLANES MEZA THIAGO MATHIAS","1° Secundaria","B"],["78380225","MARTINEZ DIAZ LIA DAYANA DE LOS ANGELES","1° Secundaria","B"],["78380324","MARTINEZ DIAZ XIMENA FABIANA DEL PILAR","1° Secundaria","B"],["78128866","MENESES CRISOSTOMO ANDRÉS ALEJANDRO","1° Secundaria","B"],["78242943","MOZOMBITE ZEVALLOS ANGEL RAUL","1° Secundaria","B"],["78277482","MUCHOTRIGO FERNANDEZ ZULLY ANISA","1° Secundaria","B"],["81397913","NAPA SANCHEZ DARLYN ELIZABETH","1° Secundaria","B"],["78519151","PACHAS CHAVEZ ROSITA ABIGAIL","1° Secundaria","B"],["78447175","PACHAS MENESES SANTIAGO ALDAIR","1° Secundaria","B"],["80915270","PACHAS RAMOS DARLENE ANETH","1° Secundaria","B"],["81397928","QUISPE CANELO ALEXIS JESUS","1° Secundaria","B"],["78468842","QUISPE QUISPE GIANPIERO ALESSANDRO","1° Secundaria","B"],["81167793","ROJAS RUIZ ALEX JHONNY","1° Secundaria","B"],["78253857","TARRILLO HUASASQUICHE JOHAN JESUS","1° Secundaria","B"],["78402104","VALDEZ ENRRIQUEZ GENESIS NAHOMI ABIGAIL","1° Secundaria","B"],["81397972","VILLA CANDELA LUCIANA ARELY","1° Secundaria","B"],["78364884","VILLO LEVANO VALERIA ISABEL","1° Secundaria","B"],["78412669","YANQUI LLOCYA DAMARIS AZUMI","1° Secundaria","B"],["78530429","ALMEYDA FUENTES ANGEL VICENTE","1° Secundaria","C"],["78366386","ALMEYDA SALVADOR JEZIEL GUADALUPE","1° Secundaria","C"],["81212879","AVALOS VILLA BRYANNA KAELA","1° Secundaria","C"],["78275843","AVILES HERRERA VANIA NICOLLE","1° Secundaria","C"],["78263972","CANCHARI CANDELA WILBER ANGEL","1° Secundaria","C"],["78434687","CARBAJAL ATUNCAR ELIEL ELIAS JOSE","1° Secundaria","C"],["81212909","CARBAJAL OCHOA NIJÁSH ANDRÉ","1° Secundaria","C"],["81540737","CASTILLA CAHUANA LUCIANA VALENTINA","1° Secundaria","C"],["78430076","DE LA O CHUQUE MIA LUHANA ANYERLI","1° Secundaria","C"],["78453231","FELIPE PACHAS LUIS ANGEL","1° Secundaria","C"],["81397914","FELIX HUAMAN BAYOLETH LUHANNA","1° Secundaria","C"],["81167915","GABRIEL CASTILLA VANIA ALEXANDRA","1° Secundaria","C"],["78416688","GONZALES CHUQUIURE DORIS GUADALUPE","1° Secundaria","C"],["78440116","GONZALES SARAVIA ANDREA FABIANA","1° Secundaria","C"],["78403658","HERNANDEZ YATACO GONZALO ALDAIR","1° Secundaria","C"],["78262033","LEVANO MATIAS AXEL JAIR","1° Secundaria","C"],["78363729","MAGALLANES PACHAS KAREN YAMILET","1° Secundaria","C"],["81397926","MARTINEZ ATUNCAR CRISTHOFER ANDRÉ","1° Secundaria","C"],["78096569","MENESES DE LA CRUZ YISSU VALENTINA","1° Secundaria","C"],["78069508","MENESES VILCA ASHLEY ESTRELLA","1° Secundaria","C"],["81132742","MIO SARAVIA ROSA NICOLE","1° Secundaria","C"],["77869468","PACHAS ALMEYDA ALISSON NICOLLE","1° Secundaria","C"],["78410388","PACHAS ALMEYDA JESÚS ALEXANDER","1° Secundaria","C"],["78499069","PACHAS AVALOS AMY NATHANIEL","1° Secundaria","C"],["80915253","PACHAS YALLE ROBBIN VAN PERCY","1° Secundaria","C"],["78505686","RAMOS GARCIA LIA YAMILET","1° Secundaria","C"],["81549349","ROJAS PEREZ CAMILA BELEN","1° Secundaria","C"],["78406797","SANCHEZ ALVINO JESUS SNAYDER","1° Secundaria","C"],["80915245","TASAYCO TASAYCO GENESIS GISEL","1° Secundaria","C"],["78450272","TEJADA MOREYRA ADELE JENSE","1° Secundaria","C"],["77853038","VARGAS RAMOS PIERO YADHIEL","1° Secundaria","C"],["78436420","YATACO RAMIREZ RIDEN NÍCOLAS","1° Secundaria","C"],["78436376","YATACO RAMIREZ YULIA NICOLE","1° Secundaria","C"],["91137303","ALMEYDA MAGALLANES EVELYN CHIANYRA","1° Secundaria","D"],["81167871","APARCANA SOTO MAURICIO SEBASTIAN","1° Secundaria","D"],["78563284","APOLAYA PACHAS ASHLY FABIANA","1° Secundaria","D"],["81397983","BLAS GUERRERO AYLIN NICOLLE","1° Secundaria","D"],["63183275","CANALES FAJARDO JARETH SMITH","1° Secundaria","D"],["78181125","CARBAJAL DAVALOS DANNA GABRIELA","1° Secundaria","D"],["78532605","CASTILLA FLORES MIRELLA KRISTELL","1° Secundaria","D"],["81540613","CHACALIAZA ALMEYDA DASLI YASIEL","1° Secundaria","D"],["81167575","CIERTO CARBAJAL JANS ADRIANO","1° Secundaria","D"],["78160245","ECHEGARAY AVALOS DASTAN ARYAN","1° Secundaria","D"],["81397919","FERNANDEZ ABURTO ALIARY MAGALY","1° Secundaria","D"],["81167910","GARCIA ALMEYDA JESUS SMIT","1° Secundaria","D"],["63479414","GARIBAY HERRERA ARIANA IVON","1° Secundaria","D"],["81202484","GONZALES PACHAS GIACCOMO ADRIAN","1° Secundaria","D"],["81132722","HERNANDEZ ALMEYDA GENESIS YANIRA","1° Secundaria","D"],["80915249","HUALLANCA ALMEYDA VASCO JAVIER","1° Secundaria","D"],["78157332","HUAMAN HUASASQUICHE JULIO CESAR","1° Secundaria","D"],["78409167","HUAMAN REYNA GABRIEL JESÚS","1° Secundaria","D"],["77727421","HUAYLLA AVILES RODRIGO STEFANO","1° Secundaria","D"],["81169280","HUAYLLA AVILES TIZIANA LUCIA","1° Secundaria","D"],["81397968","MARTINEZ GARRIAZO JORY SMITH","1° Secundaria","D"],["81167817","MARTINEZ HUIDOBRO LUHANA DEL PILAR","1° Secundaria","D"],["81212989","MARTINEZ OLIVARES EDUARDO SEBASTIAN","1° Secundaria","D"],["78534274","MENESES GARCIA MIA VALENTINA","1° Secundaria","D"],["78516261","MESIAS LOYOLA EMMANUEL DAVID","1° Secundaria","D"],["78505124","MURICHES DE LA CRUZ ESMERALDA JIMENA","1° Secundaria","D"],["78305188","PACHAS CHACALIAZA THAISA ISAMARA","1° Secundaria","D"],["80915282","PEÑA FAJARDO KIARA XIMENA","1° Secundaria","D"],["78136779","QUISPE SANDIGA DIOGO LEONEL","1° Secundaria","D"],["78495123","REBATTA ALMEYDA NAIRA ALEXANDRA","1° Secundaria","D"],["78405081","SALDAÑA FAJARDO ANDREA BELEN","1° Secundaria","D"],["78166836","SARAVIA VALERA ALEXANDRA LUCERO","1° Secundaria","D"],["81144924","TASAYCO NAVARRO MIA KAELA LUHANA","1° Secundaria","D"],["81397921","TIPICIANO PACHAS KEVIN JAIR","1° Secundaria","D"],["78192381","ALMEYDA MATIAS FABIAN ARTURO","1° Secundaria","E"],["78393483","ALMEYDA TORRES MELANY SAMANTA","1° Secundaria","E"],["78337622","ALMEYDA VILCA MARIAJOSE ALEJANDRA","1° Secundaria","E"],["78221717","AQUIJE CRISOSTOMO MIA YASUMI","1° Secundaria","E"],["81212993","AVILÉS ATÚNCAR LUI ANDRÉ","1° Secundaria","E"],["78055399","BARZOLA TASAYCO DANN ANDREY","1° Secundaria","E"],["78507963","BENAVIDES MEJIA LUIS FERNANDO","1° Secundaria","E"],["80915268","CANEPA LOPEZ CAROLINA MASSIEL","1° Secundaria","E"],["78454103","CANTO PACHAS EDUARDO DANIEL","1° Secundaria","E"],["78341698","CORDOVA SANCHEZ ARACELY ROXANA","1° Secundaria","E"],["78173570","DE LA CRUZ VIDALON ELIANA SAYURI","1° Secundaria","E"],["78363589","GONZALES TASAYCO ADRIANA MARIA","1° Secundaria","E"],["81132743","GUERRA ALMEYDA ANDRES","1° Secundaria","E"],["78413457","GUERRERO AVALOS LUIS EDUARDO","1° Secundaria","E"],["78498518","HUALLANCA YATACO MELANY ADRIANA","1° Secundaria","E"],["81132717","LLOSA MARTINEZ ALEXANDRA VERONICA GABRIELA","1° Secundaria","E"],["78482849","MAGALLANES CANELO LUCERO DANITZA","1° Secundaria","E"],["78368168","MARCOS TORRES YASURY JAZMIN","1° Secundaria","E"],["78276610","NEYRA SANTANA MIQUEAS OTHONIEL","1° Secundaria","E"],["78161264","PACHAS VILCAMIZA HILDA PATRICIA","1° Secundaria","E"],["78098574","PEÑA DE LA CRUZ FABIANA","1° Secundaria","E"],["81406894","QUIROZ ATUNCAR THIAGO CAMILO","1° Secundaria","E"],["81397967","QUISPE HUAROTE FLOR DAMARIS","1° Secundaria","E"],["78072037","RAMOS LOPEZ CRISTHIANS SANTIAGO","1° Secundaria","E"],["78441205","ROJAS JARAMILLO MARIA CRHISTEL DE LOS ANGELES","1° Secundaria","E"],["78516421","ROSAS ASPAJO JOSIAS GIANCARLOS","1° Secundaria","E"],["80915281","RUIZ ALMEYDA IAN","1° Secundaria","E"],["78166324","SANCHEZ MAGALLANES FABIAN ARTURO","1° Secundaria","E"],["78236815","SARAVIA PACHAS JACK KEILER","1° Secundaria","E"],["78473594","SEBASTIAN ALMEYDA ALEXANDER JOSÉ","1° Secundaria","E"],["78552998","TASAYCO SANCHEZ ANDREA FABIANA","1° Secundaria","E"],["78398318","TRILLO CHUMPITAZ SAMUEL","1° Secundaria","E"],["77845609","ALMEYDA FELIX MAYKOL ENRIQUE","2° Secundaria","A"],["77864398","ALMEYDA FUENTES KAORI YASILET","2° Secundaria","A"],["81097950","ALMEYDA YATACO ERIK ALBERTO","2° Secundaria","A"],["63184732","ARIAS ATUNCAR MARIA VALERIA","2° Secundaria","A"],["77776536","ARMAS QUISPE ANDRE JOSSIMAR","2° Secundaria","A"],["63184759","AVALOS GUERRA CAMILA YASUMI","2° Secundaria","A"],["63184781","AYLLON REYES JOSUE MICAEL","2° Secundaria","A"],["78002785","BELLEZA ANTON EHIDAN AMIR","2° Secundaria","A"],["63183790","CASTILLA GONZALES FABRICIO TOMAS","2° Secundaria","A"],["77997251","CASTILLA OPORTO ARIANA SOFÍA","2° Secundaria","A"],["77992191","CASTRO VALENCIA SANTHIAGO AMADEO","2° Secundaria","A"],["63184342","CHUMBIAUCA CRISOSTOMO LUIS ALEXANDER","2° Secundaria","A"],["77775566","CRISOSTOMO NAPA DULCE MARISABEL","2° Secundaria","A"],["77787012","DAVALOS TERRONES DANIEL JUAN","2° Secundaria","A"],["78044049","FUENTES ATUNCAR GAELA YARELY","2° Secundaria","A"],["77829913","GALLEGOS SANCHEZ MARIA ELENA","2° Secundaria","A"],["77828979","LOYOLA ALMEYDA DAYRON EDUARDO","2° Secundaria","A"],["77874011","MARCELO PALOMINO FABIANA MILAGROS","2° Secundaria","A"],["80915205","MARCOS CHUQUICAHUANA CAMILA ALEJANDRA","2° Secundaria","A"],["63184693","MARTINEZ SIFUENTES ADU ESTEFANO","2° Secundaria","A"],["63184771","MORA HUAMAN LUCYANA KAMILA","2° Secundaria","A"],["63571172","NIMA PONCE ASHLY ZUSET","2° Secundaria","A"],["81132608","PACHAS DE LA CRUZ LUIS EDUARDO","2° Secundaria","A"],["63184775","PACHAS HUAROTE JHAMPIER","2° Secundaria","A"],["77879976","PACHAS QUISPE MATEO DE JESUS","2° Secundaria","A"],["63184113","PALOMINO DIAZ PAMELA ALESSANDRA","2° Secundaria","A"],["77848729","RAMOS PACHAS ALISON ARACELI","2° Secundaria","A"],["63183568","RENDON ROJAS JULIETA","2° Secundaria","A"],["78026463","ROJAS JIMENEZ MANUEL STHEFANO","2° Secundaria","A"],["63184734","SARAVIA CHUQUISPUMA JORGE LUIS","2° Secundaria","A"],["63184733","SOLARI QUISPE MELL ALYSON","2° Secundaria","A"],["77846873","TASAYCO CAMERO VALERIA ESTEFANIA","2° Secundaria","A"],["77834401","TRILLO SANCHEZ ANGEL GABRIEL","2° Secundaria","A"],["63386088","ALMEYDA MENDOZA DALESKA LUCIANA","2° Secundaria","B"],["63184777","ARAOZ QUIROZ ABIGAIL INDHIRA","2° Secundaria","B"],["81097722","ATOCHE ANCHANTE ANGEL ANTONIO","2° Secundaria","B"],["77871246","ATUNCAR CORDOVA KEYSI ALEXA","2° Secundaria","B"],["81132579","BAUTISTA ANGULO DARLYN GUADALUPE","2° Secundaria","B"],["81097695","CARDOSO PAMPAS AXEL JOSE","2° Secundaria","B"],["81132714","CASTILLA ALMEYDA ROBERTHO JESUS ALEXANDER","2° Secundaria","B"],["78035335","CASTRO MENDEZ ANNIA","2° Secundaria","B"],["63183391","CLAVIJO ROMERO LUIS FABIANO","2° Secundaria","B"],["77612562","CRISOSTOMO PACHAS DANA MICAL","2° Secundaria","B"],["81132541","FLORES NAPA THIAGO SAMUEL","2° Secundaria","B"],["77840353","GARCIA PEVE DANNA ALEXANDRA","2° Secundaria","B"],["63184737","GUTIERREZ PAUCAR ANTONIO ABDIEL","2° Secundaria","B"],["63183710","HUASASQUICHE MARCELO DANAE ALESSANDRA","2° Secundaria","B"],["63183693","HUASASQUICHE PUNTRIANO NICOLAS LEONEL","2° Secundaria","B"],["77649616","LOPEZ TAPULLIMA VIVIAN YARILA","2° Secundaria","B"],["63184773","MAGALLANES CHUMBIAUCA GABRIEL ALONSO","2° Secundaria","B"],["77872735","MAGALLANES LEVANO VALENTINA JAZMIN","2° Secundaria","B"],["78025971","MATIAS ALMEYDA KARELY NOELIA","2° Secundaria","B"],["80915201","MESIAS VALDEZ RAMIRO ANDRES","2° Secundaria","B"],["77850741","PACHAS GARCIA ADRIANA STACY","2° Secundaria","B"],["77935715","PACHAS SARAVIA ALDAIR BENJAMIN","2° Secundaria","B"],["77961214","PORRAS QUISPE DAMARIS VALERIA","2° Secundaria","B"],["77849709","RAMOS CANELO VICTOR SEBASTIAN","2° Secundaria","B"],["63184730","RODRIGUEZ MARCELO LEYSI ALEXANDRA","2° Secundaria","B"],["63183849","ROJAS TASAYCO FABRICIO SEBASTIAN","2° Secundaria","B"],["81132662","SARAVIA ALMEYDA ANGELA DAYANA","2° Secundaria","B"],["63184797","SEBASTIAN CRISOSTOMO ARTHUR ADEMIR","2° Secundaria","B"],["77995113","TASAYCO LLOCYA IDHANIA JHAZMIN","2° Secundaria","B"],["81097719","TORRES MATIAS LIONEL DAVID","2° Secundaria","B"],["63177788","VALENCIA IGNACIO MIA NICOLE","2° Secundaria","B"],["77960378","YATACO ALMEYDA LUHANA AYLIN","2° Secundaria","B"],["77827843","YATACO YATACO PETER JUNIOR","2° Secundaria","B"],["81075417","ALMEYDA YUYARIMA PABLO KATTRIEL","2° Secundaria","C"],["77789838","AMORETTI MATTA MICAELA LUANA","2° Secundaria","C"],["77879068","ARCE HERNANDEZ JHONNY DAVID","2° Secundaria","C"],["63184324","ATUNCAR DE LA CRUZ HEYDI LISBETH","2° Secundaria","C"],["78027503","BUSTAMANTE ANTON SANTIAGO IVAN","2° Secundaria","C"],["77940144","CARPIO TIPIAN ASTRID LUHANA","2° Secundaria","C"],["77833407","CESPEDES CABANA ASHLEY MISHELLE","2° Secundaria","C"],["63183329","CONDE PACHAS DIEGO ALEXANDER","2° Secundaria","C"],["63183748","CUADROS SARAVIA ROSA ANGELA","2° Secundaria","C"],["77972463","HERNANDEZ HUAMAN BRITTANY DAELLA","2° Secundaria","C"],["81132682","HERRERA HERNANDEZ MAXIMILIANO SONYU","2° Secundaria","C"],["63183110","LEVANO FERIA JOSUE JOSIAS MISAEL","2° Secundaria","C"],["63479640","LEVANO REYES MIGUEL ANGEL","2° Secundaria","C"],["63184711","LLANOS PASACHE ALONSO JEREMIAS","2° Secundaria","C"],["77976387","MAGALLANES LEVANO DAMARYS NOEMY","2° Secundaria","C"],["62282131","MARCELO MUÑOZ JOSUE BENJAMIN","2° Secundaria","C"],["77956825","MESIAS RAMOS MARIA LUCERO","2° Secundaria","C"],["78061637","MORTOLA CUCHO LUCIANO","2° Secundaria","C"],["63580668","NAPA PEREZ CESAR ZAHID","2° Secundaria","C"],["77902736","ORMEÑO AVALOS MARIA FERNANDA","2° Secundaria","C"],["81132482","PACHAS GUERRA CRISTOFER MANUEL","2° Secundaria","C"],["81132483","PACHAS GUERRA CRISTOFER SALVADOR","2° Secundaria","C"],["80915247","PACHAS ROSADO ANGELY MIRELLA","2° Secundaria","C"],["77927019","PALOMINO MATIAS GEANFRANCO LEONEL","2° Secundaria","C"],["77839818","QUISPE CUADROS EMERSON STEVEN","2° Secundaria","C"],["63184717","QUISPE HUAROTE CARMEN YURI","2° Secundaria","C"],["81097752","RAMOS TORRES JUAN DAVID","2° Secundaria","C"],["63184150","RODRIGUEZ TORRES LUCIA DEL CARMEN","2° Secundaria","C"],["63708988","SAAVEDRA CORDOVA RODRIGO LEONEL","2° Secundaria","C"],["63184309","SARAVIA SARAVIA XIOMARA YAMILETH","2° Secundaria","C"],["78031407","TASAYCO PEREZ MILEYKA YOMIRA","2° Secundaria","C"],["77872415","VALLADARES TORRES AYLEN YASURY","2° Secundaria","C"],["63183938","ZARATE TAPULLIMA GABRIELA YSABEL","2° Secundaria","C"],["78039363","AGUILAR YATACO IAN CALEB","2° Secundaria","D"],["63184726","ALMEYDA VILCARIMA JUAN DAVID","2° Secundaria","D"],["78040849","ALZAMORA ESCOBAR JOSÉ MATEO","2° Secundaria","D"],["78042180","ATUNCAR HUAROTO ARELI TATIANA","2° Secundaria","D"],["77868985","BENBENUTO LAURA HASTONS ROSI LUIS","2° Secundaria","D"],["81097823","CABALLERO LEVANO ARELI BELEN","2° Secundaria","D"],["63184302","CHAVEZ FELIPA NATALY LIZETH","2° Secundaria","D"],["63183512","CHUMBIAUCA BENAVIDES ORIANA KAELY","2° Secundaria","D"],["78002558","CONDORI SALVADOR ARIAN FABRICIO","2° Secundaria","D"],["81097758","CUETO DE LA CRUZ BRIANNA NICOLE","2° Secundaria","D"],["63183728","DE LA CRUZ GARCIA EMELYN KARELY","2° Secundaria","D"],["63353515","FUENTES PONCE KEYLER ARTURO","2° Secundaria","D"],["63182925","HUAMAN VILLA JOB JEREMIAS","2° Secundaria","D"],["77925424","LLAMOCCA VARGAS AMY FERNANDA MILAGROS","2° Secundaria","D"],["77787076","MARCELO OCHOA JOHN DIEGO","2° Secundaria","D"],["63182790","MENDOZA APOLAYA ADRIAN ANTONIO","2° Secundaria","D"],["77955405","MENESES PACHAS IRMA GUADALUPE","2° Secundaria","D"],["77835338","NIMA YATACO RAFAELA ALEXANDRA","2° Secundaria","D"],["63183914","ORTIZ ROMANI NAOMI KARINA","2° Secundaria","D"],["77788655","QUISPE LEVANO KEYLA BRIGHITE","2° Secundaria","D"],["63226924","REVATTA QUISPE JUAN ADRIANO","2° Secundaria","D"],["81097703","SANCHEZ ATUNCAR ARIANA SURIEL","2° Secundaria","D"],["63184761","SANCHEZ MAGALLANES GENESIS ARIANA","2° Secundaria","D"],["80915224","SOLARI ORTIZ KIARA RAQUEL","2° Secundaria","D"],["63204923","TASAYCO CASTILLA CARLOS JESUS","2° Secundaria","D"],["77765563","TORRES AVALOS BRAULIO ALDAIR","2° Secundaria","D"],["63184774","TORRES TASAYCO ANGELA MARGARITA","2° Secundaria","D"],["63182910","UCEDA FLORES CARLOS JOAQUIN","2° Secundaria","D"],["78035930","VILLANUEVA CARBAJAL GUADALUPE CAMILA","2° Secundaria","D"],["63183957","YATACO VILLACORTA THIAGO ALESSANDRO","2° Secundaria","D"],["77824711","ZEGARRA ALEJOS MARCO ANTONIO","2° Secundaria","D"],["77943381","ALMEYDA ASCENCIO WILMER ALEJANDRO","2° Secundaria","E"],["80915236","ALMEYDA ORELLANA LUCIANA YASUMI","2° Secundaria","E"],["80915221","ALMEYDA PACHAS EDGAR JHOEL","2° Secundaria","E"],["77987519","ALMEYDA SANCHEZ XIOMARA ALEXANDRA","2° Secundaria","E"],["63184723","AVALOS ALMEYDA GLADYS PATRICIA","2° Secundaria","E"],["62892278","BECERRA CORDOVA LEONEL ANTHONY","2° Secundaria","E"],["81097808","BONIFACIO QUISPE GENESIS ABIGAIL","2° Secundaria","E"],["63183509","CABRERA CHAVEZ VALERY MARIETTE","2° Secundaria","E"],["77835984","CANELO MUÑANTE RAFAEL ADRIANO","2° Secundaria","E"],["77979734","CRISOSTOMO MAGALLANES JESUS MARTIN","2° Secundaria","E"],["77881957","DE LA CRUZ FELIX ARIANA ESTHER","2° Secundaria","E"],["77883270","DE LA CRUZ LOYOLA MARIANA NALLELY","2° Secundaria","E"],["81097792","DIAZ RAMOS ARIANNA GUADALUPE","2° Secundaria","E"],["63183635","FUENTES GONZALES KENIA THAIS","2° Secundaria","E"],["81097710","GONZALES CABRERA SANTIAGO JOEL","2° Secundaria","E"],["62647382","GONZALES MARTINEZ CRISTHIAN ALFREDO","2° Secundaria","E"],["77861192","GONZALES MARTINEZ VALENTINO YAN MATEO","2° Secundaria","E"],["77883362","GUERRA FLORES ARIANA LUANA","2° Secundaria","E"],["63183891","HERNANDEZ LEVANO ALEJANDRA ARACELI","2° Secundaria","E"],["77792307","JIMENEZ CHACALIAZA VALERIA FRANSHESCA","2° Secundaria","E"],["63184787","MAGALLANES MARCELO ALONSO DAVID","2° Secundaria","E"],["77764565","MARCOS LEVANO STEVEN ALDHAIR","2° Secundaria","E"],["79522702","MARCOS ROJAS MARIA FERNANDA","2° Secundaria","E"],["63435857","MEJIA ALMEYDA LUIS HUMBERTO","2° Secundaria","E"],["77898646","NAPA FLORES THIAGO XANDER","2° Secundaria","E"],["63183440","OCHOA MENESES JORGE LEONARDO","2° Secundaria","E"],["77828508","ORTIZ SIFUENTES YEZID YUZBAL","2° Secundaria","E"],["77860931","QUIROZ CORREA AZAEL ALDAIR","2° Secundaria","E"],["63182901","QUISPE MENESES MILLER ALEXANDER","2° Secundaria","E"],["63184754","ROJAS HERNANDEZ YADIEL SMITH","2° Secundaria","E"],["63183479","SARAVIA CANCHARI OSWALDO DANIEL","2° Secundaria","E"],["77372124","ALMEYDA ATALAYA ZAMIRA ADALIS","3° Secundaria","A"],["63058916","ALMEYDA ATUNCAR JOSELYN NICOL","3° Secundaria","A"],["63059438","ALMEYDA FUENTES ALESSANDRO DEL PIERO","3° Secundaria","A"],["62787886","ALMEYDA NAPA MARCOS ESTEFANO","3° Secundaria","A"],["77512734","ATUNCAR TIMANA SHAZADI NAHIARA","3° Secundaria","A"],["62892839","CANTO PACHAS LUIS FABIAN","3° Secundaria","A"],["62788020","CASTILLA FLORES RICARDO MAXIMILIANO","3° Secundaria","A"],["63184680","CASTILLA OPORTO MATHIAS SEBASTIAN","3° Secundaria","A"],["63406360","FLORES PACHAS MARIA CRISTINA","3° Secundaria","A"],["63230969","FLORES PURGUAYA DAYSI PAOLA","3° Secundaria","A"],["62892271","GARAYAR TASAYCO ADHIEL SANTIAGO","3° Secundaria","A"],["62788373","HUAMAN ALMEYDA EDWIN YEISON","3° Secundaria","A"],["63435868","JIMENEZ SOLARI DANNA ANAHI","3° Secundaria","A"],["63184691","MAGALLANES ESPINOZA LUIS FRANCO","3° Secundaria","A"],["63184690","MAGALLANES ESPINOZA LUIS STEVEN","3° Secundaria","A"],["62892155","MARCELO CAYETANO DARIKSON ALEXANDER","3° Secundaria","A"],["62787984","MATIAS CAHUANA OSCAR JESUS","3° Secundaria","A"],["62881409","MATIAS RENQUIFOR APRIL ZUEMY","3° Secundaria","A"],["63059362","MENDOZA LOPEZ KARELYNE NICOLLE","3° Secundaria","A"],["62787926","MITACC CONTRERAS DILAN LEONEL","3° Secundaria","A"],["62892973","MOREYRA CANELO EDUARD ISAAC JOSE","3° Secundaria","A"],["63184655","PACHAS CHAVEZ KEREN ABIGAIL","3° Secundaria","A"],["63406356","PACHAS CRISOSTOMO CRISTHIAN LIONEL","3° Secundaria","A"],["63187384","PACHAS JAYO JESUS ALEXANDER","3° Secundaria","A"],["62892802","RODRIGUEZ ATOCHE ROSE NAYELI","3° Secundaria","A"],["62282142","ROJAS VILCHEZ VANNIA ALHEY","3° Secundaria","A"],["63059354","SALVATIERRA VILLO NIRIEL JAMIL","3° Secundaria","A"],["63182894","SANCHEZ TORRES LUIS EDUARDO","3° Secundaria","A"],["63058786","SANTOS YARMAS PIERINA CAROLINA","3° Secundaria","A"],["63059037","SOTELO ORTIZ TAMARA DANIELA","3° Secundaria","A"],["62647150","TIPICIANO CRISOSTOMO LUIS ALEXANDER","3° Secundaria","A"],["63435892","VALDEZ MELO XIMENA ANTUANETT","3° Secundaria","A"],["63406387","VALENZUELA MATIAS REISON FABIAN","3° Secundaria","A"],["63059546","VALLE ANCHANTE DANNA JOSSYANA KARITO","3° Secundaria","A"],["63406375","VERA ORTIZ FELIX JUAQUIN","3° Secundaria","A"],["63435891","ALFONSO ALMEYDA JUNIOR SMITH","3° Secundaria","B"],["63435877","ATUNCAR MARTINEZ JESUS RAFAEL","3° Secundaria","B"],["62788322","BENBENUTO LAURA BRYAN HENDERS","3° Secundaria","B"],["63435884","CARRERA ROJAS AIDAN ALEXANDER","3° Secundaria","B"],["63058740","CASTILLA HUAMAN DIOGO JAIR","3° Secundaria","B"],["62892863","CASTILLA ROJAS PAMELA XIOMARA","3° Secundaria","B"],["77196949","CORDOVA SANCHEZ SERGIO FABRICIO","3° Secundaria","B"],["63059717","FUENTES TASAYCO ANDRE MATHIUS","3° Secundaria","B"],["62788388","HEREDIA CAHUA DAYRON ALDAIR","3° Secundaria","B"],["63307511","HERRERA ASTORAYME EMILY JULIET","3° Secundaria","B"],["62787851","HUAMAN MATIAS JHERICK LEONARDO","3° Secundaria","B"],["62282166","HUANCARI OCHOA KARLA ARIANA","3° Secundaria","B"],["62892890","LEVANO DE LA CRUZ DENILSON MANUEL","3° Secundaria","B"],["63406354","MAGALLANES SARAVIA SANTIAGO ALFONSO","3° Secundaria","B"],["63435863","MARTINEZ ALFARO ALESSANDRA MARICIELO","3° Secundaria","B"],["62282172","MARTINEZ CHIRRE IVAN DEL PIERO","3° Secundaria","B"],["63059537","MENDOZA JACOBO MARICIELO","3° Secundaria","B"],["62892145","NOLAZCO DE LA CRUZ JOSUE SEBASTIAN","3° Secundaria","B"],["63059459","PACHAS LEVANO ANA LUCIA","3° Secundaria","B"],["62771644","PACHAS PACHAS JUAN FERNANDO","3° Secundaria","B"],["63406380","PACHAS YALLE DANNA BRISETT","3° Secundaria","B"],["63182670","RAMOS AURIS KEYMI KARELY","3° Secundaria","B"],["63183225","ROJAS BELLEZA ALESSANDRO DEL PIERO","3° Secundaria","B"],["63184654","ROJAS ROJAS LUCIANA VALERIA","3° Secundaria","B"],["63183104","SOTELO PAREDES AARON ALESSANDRO","3° Secundaria","B"],["63182993","TASAYCO MATIAS CAMILA ISABELLA","3° Secundaria","B"],["62788008","TORRES CRISOSTOMO KEVIN PASCUAL","3° Secundaria","B"],["62788307","TORRES ROQUE LIA GUADALUPE","3° Secundaria","B"],["62892815","VASQUEZ AMORETTI BENJAMIN JEREMY","3° Secundaria","B"],["62900747","YATACO MAGALLANES STEFANO FABIAN","3° Secundaria","B"],["62892608","YATACO PACHAS ZULLY ADALY","3° Secundaria","B"],["63030060","ALMEYDA DE LA CRUZ CARLA BIANCA","3° Secundaria","C"],["63406355","AMORETTI CRISOSTOMO IRIS ALESSANDRA","3° Secundaria","C"],["63058920","ANAMPA BENAVIDES JAIR JESUS","3° Secundaria","C"],["63182902","ANCHANTE SIGUAS KIARA GABRIELA","3° Secundaria","C"],["62487654","ARENAS PRO NAHIARA AYLIN","3° Secundaria","C"],["63183184","AVALOS PALACIOS GIANELLA MICHAEL","3° Secundaria","C"],["62892032","AVALOS SOTELO BRUNO EDU","3° Secundaria","C"],["62892411","DE LA CRUZ CHACALIAZA MARÍA FERNANDA","3° Secundaria","C"],["63182795","DIAZ TORRES GABRIEL SABASTIAN","3° Secundaria","C"],["62282159","ESPEJO PALOMINO MARIA BELEN","3° Secundaria","C"],["62892835","ETCHEBARNE MAGALLANES ESTRELLA SHANTAL","3° Secundaria","C"],["62282191","FAJARDO DE LA CRUZ MELANY LILIANA","3° Secundaria","C"],["63058896","GALLEGOS ROJAS CIELO AMIRA","3° Secundaria","C"],["62586073","GUERRA FLORES THIAGO FABIANNO","3° Secundaria","C"],["63183146","GUERRERO PACHAS MARIA MILAGROS","3° Secundaria","C"],["62788158","HUALLANCA JAYO ZE ROBERTO","3° Secundaria","C"],["63184657","MARCELO ROJAS ALISSON XIMENA","3° Secundaria","C"],["63184688","MARCOS HUAROTE DAYRON YADIEL","3° Secundaria","C"],["63059098","MARTINEZ CHIROQUE KIARA CATALINA","3° Secundaria","C"],["62892253","MENDOZA SALVADOR LUANA KILLARI","3° Secundaria","C"],["61858219","MESIAS AVALOS PEDRO DANIEL","3° Secundaria","C"],["63183063","MESIAS LOYOLA JESUS ADRIAN","3° Secundaria","C"],["63182896","MUNAYCO CAMPOS OLIVER AMILKAR","3° Secundaria","C"],["19028217800038","ORTIZ GUILLEN JHEYSIMAR DE JOSE","3° Secundaria","C"],["63182920","ORTIZ PACHAS BRIAMY DARYANNI","3° Secundaria","C"],["62892775","PACHAS GUEVARA ELVIS SANTIAGO","3° Secundaria","C"],["63059357","PACHAS SALVADOR DANFER SMITH","3° Secundaria","C"],["63406350","PEÑA MATIAS JOSEP RAUL","3° Secundaria","C"],["62721791","SARAVIA ATUNCAR EDUARDO ALBERTO","3° Secundaria","C"],["62788080","SOLARI AQUIJE NICOLE MELANY","3° Secundaria","C"],["63406390","TORRES BACIGALUPO ESTHEFANY GUADALUPE","3° Secundaria","C"],["62892561","TORRES BONIFACIO ANDREA CRISTINA","3° Secundaria","C"],["62787529","AGUILAR CAMPUSMANA FATIMA GUADALUPE","3° Secundaria","D"],["62787965","ALMEYDA ASCENCIO DANIKSA LUCERO","3° Secundaria","D"],["63059775","ALMEYDA DE LA CRUZ XIOMARA LUCIA","3° Secundaria","D"],["63435875","ALMEYDA YATACO JHONNY ALEJANDRO","3° Secundaria","D"],["63059335","ATOCHE ANCHANTE GIA SHANTAL","3° Secundaria","D"],["62450437","AVALOS ORTIZ LUCIANO ALBERTO","3° Secundaria","D"],["77457437","BONIFACIO MAYANGA GENESIS GABRIELA BRYANNA","3° Secundaria","D"],["62487820","CACHIQUE ALMEYDA ANGEL FABRICIO","3° Secundaria","D"],["63059345","CARBAJAL AQUIJE ALEJANDRO RUBEN","3° Secundaria","D"],["63406365","CORDOVA ORTIZ CESAR JESUS","3° Secundaria","D"],["62891924","CUEVA LAURA YHARIEL MILANNY","3° Secundaria","D"],["63406389","FUCHS MENDOZA THIAGO YOSEMIR","3° Secundaria","D"],["63058877","GARCIA CASAS ANGEL DAVID","3° Secundaria","D"],["62892675","HERNANDEZ GARCIA JAZMIN RITCHEL","3° Secundaria","D"],["62892787","HERNANDEZ MARTINEZ CAMILA","3° Secundaria","D"],["62450441","MAGALLANES VILCARIMA MARIA MELCHORITA","3° Secundaria","D"],["61614345","MANRIQUE SALDAÑA WENDY JAZMIN","3° Secundaria","D"],["63183342","MARCOS PACHAS JHONATAN SMIT","3° Secundaria","D"],["62487574","MARTINEZ CARDENAS ESTRELLA SMITH","3° Secundaria","D"],["63058632","MARTINEZ HERNANDEZ EDGAR LUCIANO ANDREE","3° Secundaria","D"],["62788302","MENDOZA CRISOSTOMO GIANELLA GUADALUPE","3° Secundaria","D"],["76712491","MUCHOTRIGO FERNANDEZ HANI LIZETTE","3° Secundaria","D"],["62282186","MUNAYCO GOYAS LILIANA CECILIA","3° Secundaria","D"],["63182673","PUMA CHUQUISPUMA DARLENE LUHANA","3° Secundaria","D"],["62788155","QUINTANILLA CASTILLA JUSTIN AGUSTIN","3° Secundaria","D"],["63435878","QUISPE FUENTES LUIS ALBERTO","3° Secundaria","D"],["62788234","ROJAS ROJAS JUNIOR IGNACIO","3° Secundaria","D"],["62892417","TASAICO PACHAS AKEMY VALERIA","3° Secundaria","D"],["63059770","TASAYCO BARRIOS GENESIS JIMENA","3° Secundaria","D"],["62892380","TASAYCO GONZALES JORDANA YARELI","3° Secundaria","D"],["63184651","VENERO TORRES JOSE LUIS","3° Secundaria","D"],["62892121","YATACO SARAVIA FERNANDO JOSUE","3° Secundaria","D"],["63435869","ATUNCAR HUALLANCA HAROLD RODRIGO","3° Secundaria","E"],["62450439","AVALOS ALMEYDA ANTONIO MANUEL","3° Secundaria","E"],["62647933","BONIFACIO YALLE ALBERT JESUS","3° Secundaria","E"],["63435851","CANTO PACHAS BRAYAN LIONEL","3° Secundaria","E"],["63030059","CHUQUISPUMA SANCHEZ FRANCIS EFRAIN","3° Secundaria","E"],["62892218","CONTRERAS TASAYCO MARKO DI MARIA JHERU","3° Secundaria","E"],["63406374","DE LA CRUZ RAMOS EMELY TATIANA","3° Secundaria","E"],["63058987","DE LA CRUZ TASAYCO SLYN GIANPIER","3° Secundaria","E"],["63059241","ECHEGARAY SANTOS FABIANO RUBEN","3° Secundaria","E"],["62229107","ESTELA APOLAYA GERARDO ADRIANO","3° Secundaria","E"],["61806258","FUENTES MUNAYCO DIEGO ARMANDO","3° Secundaria","E"],["62892481","GAVILANO DE LA CRUZ NILDA MARCELA","3° Secundaria","E"],["62891970","GONZALES PEÑALOZA ALISSON MILENA","3° Secundaria","E"],["62788211","GUTIERREZ VILCARIMA FABIANA SOFIA","3° Secundaria","E"],["63742616","HUANACO MONDRAGON ANA CRISTINA","3° Secundaria","E"],["63316442","LOZA CAPCHA LUIS FABIANO","3° Secundaria","E"],["63184687","MAGALLANES CASTILLA MACIEL NICOLE","3° Secundaria","E"],["63184669","MAGALLANES HUAROTE MIA BELEN","3° Secundaria","E"],["63406381","MAGALLANES MENESES ANGEL GABRIEL ENRIQUE","3° Secundaria","E"],["63059022","MENDIGUETE ANTON KEVIN JOSSEL","3° Secundaria","E"],["62892137","MURICHES DE LA CRUZ JEFRY FABIAN","3° Secundaria","E"],["62282152","OCHOA GARRIAZO YERALD MIGUEL","3° Secundaria","E"],["62892027","PACHAS CRISOSTOMO MIA ALEXANDRA","3° Secundaria","E"],["62282147","PALOMINO MATIAS LEIDY MARIANA","3° Secundaria","E"],["63365474","PEÑA PEÑA FABIANA ADRIANA","3° Secundaria","E"],["62892961","PEREYRA LEVANO ADRIANO MIGUEL","3° Secundaria","E"],["62787960","PORTUGAL TIPACTI MARIANA VALENTINA","3° Secundaria","E"],["63058931","SALAZAR DE LA CRUZ JUAN MARTIN","3° Secundaria","E"],["63406366","SALVADOR BELLEZA KAREN LUHANA","3° Secundaria","E"],["63199080","SANCHEZ CAHUA GENESIS LUCIANA","3° Secundaria","E"],["77117554","SOLARI GUTIERREZ LEANDRO HIDALGO","3° Secundaria","E"],["62450380","TASAYCO MARTINEZ JANISSA ARIANA","3° Secundaria","E"],["62450374","ALFONSO ALMEYDA JUNIOR EDUARDO","4° Secundaria","A"],["62722138","ALMEYDA ORMEÑO ARIANA LISETH","4° Secundaria","A"],["62159582","ARIAS ATUNCAR FABIAN ANDRE","4° Secundaria","A"],["62722627","BONIFACIO QUISPE MATEO BENJAMIN","4° Secundaria","A"],["62892097","CARBAJAL MARTINEZ MELANY BRILLITH","4° Secundaria","A"],["62647906","CARDENAS CRISOSTOMO KEVIN ALDAIR","4° Secundaria","A"],["62488066","CHAVEZ FLORES NADIA VALERIA","4° Secundaria","A"],["62722325","CURA TORRES CRISTHIAN MIGUEL","4° Secundaria","A"],["62683008","DIAZ ALMEYDA ROBERTO ANTHONY RAPHAEL","4° Secundaria","A"],["62450432","DIAZ GUTIERREZ SOPHIE ELENA","4° Secundaria","A"],["62722644","FELIPA CANALES CRISTOPHER JANPIER","4° Secundaria","A"],["62787437","GARCIA FELIX REYNA JULIA","4° Secundaria","A"],["62647435","GONZALES PACHAS BIANCA MILENA","4° Secundaria","A"],["62722380","HERRERA VILLA CRISTOFER ALEXANDER","4° Secundaria","A"],["62597609","INGA TASAYCO OSCAR TADEO","4° Secundaria","A"],["62487643","LURITA FLORES DENILSON ALEXANDER","4° Secundaria","A"],["62282139","MAGALLANES CABRERA ANGEL ROBERTO","4° Secundaria","A"],["62450354","MARTINEZ MUNAYCO LUIS ANGEL","4° Secundaria","A"],["62721705","MENDOZA MUNAYCO JHOSTIN SAMIR","4° Secundaria","A"],["62487828","MESIAS YATACO ORIANA PAOLA","4° Secundaria","A"],["62722693","NAPA MATIAS CARLOS GABRIEL","4° Secundaria","A"],["62450434","PACHAS PACHAS VICENTE SAMUEL","4° Secundaria","A"],["62647421","PALOMINO DIAZ VANNYA JAZMIN","4° Secundaria","A"],["62450360","QUIROZ ATUNCAR FABIANO VALENTINO","4° Secundaria","A"],["62487977","QUISPE ALFONSO CESAR ADRIAN","4° Secundaria","A"],["62647892","SALVADOR APOLAYA NAYELLI ZAMIRA","4° Secundaria","A"],["62647610","SANCHEZ ALMEYDA YULEISY ALEXANDRA","4° Secundaria","A"],["62647671","SARAVIA PACHAS ORIANA NICOL","4° Secundaria","A"],["62722721","SOLARI ARIAS JUAN DIEGO FAUSTINO","4° Secundaria","A"],["62722160","TASAYCO HERRERA MARIA ELENA DEL ROSARIO","4° Secundaria","A"],["62647193","TIPICIANO CRISOSTOMO ANA LUCIA","4° Secundaria","A"],["62722439","TORRES LEON LUCIANA GUADALUPE","4° Secundaria","A"],["62787517","ANDIA AVALOS EVELYN ADRIANA","4° Secundaria","C"],["62648189","AVALOS ALMEYDA CANDY CELESTE","4° Secundaria","C"],["62488396","CASTILLA GONZALES KEYDI ESPERANZA","4° Secundaria","C"],["62722284","CHAVEZ RAMIREZ GENESIS DANIELA","4° Secundaria","C"],["62647980","CRUZ LAURA ARIANA THAIS","4° Secundaria","C"],["62647196","DE LA CRUZ GUERRA XIOMARA JASMIN","4° Secundaria","C"],["62450384","ESPINOZA ARIAS LUIS DOMINIC","4° Secundaria","C"],["62647711","FLORES SOLANO FELIPE ALEXANDER","4° Secundaria","C"],["62647762","GUTIERREZ ALEJOS DANNA PATRICIA","4° Secundaria","C"],["62787742","LEVANO OLIVA CARLOS FABIAN","4° Secundaria","C"],["62787568","LOZA ROSPIGLIOSI DALESKA ALEXANDRA","4° Secundaria","C"],["62648187","MAGALLANES ORTIZ ANDY LIONEL","4° Secundaria","C"],["62722222","MARCELO TORRES OLIVER DANIEL","4° Secundaria","C"],["62721839","MARTINEZ HUIDOBRO ALEJANDRA DEL PILAR","4° Secundaria","C"],["62722561","MATTA FELIX KARYM JOMAIRA","4° Secundaria","C"],["62648028","MENDOZA SARAVIA SOLANGE THALIA","4° Secundaria","C"],["74187699","MENESES VILCA CIELO ALEJANDRA","4° Secundaria","C"],["62892705","MOZOMBITE ZEVALLOS MIA SAYUMI","4° Secundaria","C"],["62787601","ORTIZ PAREDES FRANCHESKA","4° Secundaria","C"],["62647345","PACHAS SARAVIA RICARDO SAMUEL","4° Secundaria","C"],["62722396","PEVE MELENDEZ JHARULIN JORGE","4° Secundaria","C"],["62487597","QUISPE MUÑOZ CESAR MARCELO","4° Secundaria","C"],["62647968","RAMOS PEREZ VICTOR STEVE","4° Secundaria","C"],["62647524","ROJAS ALMEYDA MIA DANIELA","4° Secundaria","C"],["62788283","ROJAS MATIAS ESTRELLA ARACELY","4° Secundaria","C"],["62647773","RONCEROS FUENTES KRISTELL MASSIEL","4° Secundaria","C"],["62488146","ROSALES REYES JOSUE NICOLAS","4° Secundaria","C"],["62647983","SARAVIA TUEROS FABRIZIO XAVIER","4° Secundaria","C"],["62787322","SOLDEVILLA GURMENDI FARES ALTAIR","4° Secundaria","C"],["62771546","TASAYCO NAPA MIKEYLA MABEL","4° Secundaria","C"],["62585665","TORRES MESIAS MARIA FERNANDA","4° Secundaria","C"],["62663166","VILLANUEVA CARBAJAL LEONARDO SANTIAGO","4° Secundaria","C"],["62450364","YATACO ROJAS SHEYLA ANDREINA","4° Secundaria","C"],["62647416","AEDO ATUNCAR MIA LUCIANA DEL ROSARIO","4° Secundaria","D"],["62488004","ALMEYDA MAGALLANES MAGALY DEL PILAR","4° Secundaria","D"],["62450351","AQUIJE VILCARIMA FERNANDA AZUCENA","4° Secundaria","D"],["62488264","ATAVAR REYES ALEXA FABIANNA","4° Secundaria","D"],["62282106","AVALOS GUERRA DIEGO SALVADOR","4° Secundaria","D"],["62647278","CHUMBIAUCA REYES JAIR JESUS","4° Secundaria","D"],["62487507","FABIAN SANTANA GUILLERMO JESUS","4° Secundaria","D"],["62771556","FAJARDO AQUINO HENDRICK GONZALO","4° Secundaria","D"],["62647595","FERNANDEZ CRISOSTOMO JOSEPH SEBASTHIAN","4° Secundaria","D"],["62787434","GUERRERO ANTON JONATHAN ALEXANDER","4° Secundaria","D"],["62787930","HERNANDEZ GALLEGOS RICHARD ISMAEL","4° Secundaria","D"],["62647784","HUAMAN GONZALES IROMY CAMILA","4° Secundaria","D"],["62487838","HUAMAN VILLAJULCA KATHERINE VALERIA","4° Secundaria","D"],["62722520","LEVANO DE LA CRUZ VERNIS NICOLE","4° Secundaria","D"],["62647644","LEVANO FERIA SOL PATRICIA","4° Secundaria","D"],["62488041","LOVERA CHOQUE VALERIA GUADALUPE","4° Secundaria","D"],["62722238","MARCOS ROJAS ADRIAN ERNESTO","4° Secundaria","D"],["62159565","MARTINEZ BARRUTIA JORGE SAMUEL","4° Secundaria","D"],["62450395","MENDOZA QUIROGA JUAN DIEGO","4° Secundaria","D"],["62159556","MENESES HUALLANCA LUIS DAVID","4° Secundaria","D"],["62488136","MENESES MENESES KIMBERLY MILAGROS","4° Secundaria","D"],["20028218600018","QUINTERO CADENA DAINNER","4° Secundaria","D"],["62787485","ROMERO CARBAJAL PIERO ALDAIR","4° Secundaria","D"],["62487615","RUIZ SARAVIA JOSEPMIR GONTRAN","4° Secundaria","D"],["62647412","SALDAÑA CUMPA JASPER FREDW","4° Secundaria","D"],["62722158","SANCHEZ CARBAJAL ROBERTO FABBIANY","4° Secundaria","D"],["62507089","SARAVIA ATUNCAR YOMY SANTIAGO","4° Secundaria","D"],["62159553","SARAVIA SARAVIA JAROL ALONZO","4° Secundaria","D"],["62647307","SARAVIA VILLA DARIO GONZALO","4° Secundaria","D"],["62488222","TORRES MATIAS LIA FIORELA","4° Secundaria","D"],["62487595","VASQUEZ TORRES JOAQUIN ALEXANDER","4° Secundaria","D"],["63184681","VERA SANCHEZ JUAN DAVID","4° Secundaria","D"],["60182742","YALLE AGUADO ELINSON JHONSI","4° Secundaria","D"],["62647942","YATACO TORRES CESAR INIESTA","4° Secundaria","D"],["62282127","ALMEYDA ASCONA YOSTHIM GERARD","4° Secundaria","B"],["62345771","ALMEYDA MAGALLANES JEREMY JOAQUIN","4° Secundaria","B"],["62647727","ARIAS JACOBO MARIANA GUADALUPE","4° Secundaria","B"],["62722176","ATUNCAR CASACHAGUA LUIS ALBERTO","4° Secundaria","B"],["62450377","BARRIOS RAMOS RODRIGO GABRIEL","4° Secundaria","B"],["62721807","CASTILLA ALDERETE LEONARD GIANPIERE","4° Secundaria","B"],["62450425","CASTILLA ALMEYDA LUIS ALEXANDER","4° Secundaria","B"],["62647735","CASTILLA PALOMINO JEREMY GONZALO","4° Secundaria","B"],["62647986","CHICO TASAYCO JOSIAS GABRIEL","4° Secundaria","B"],["62282143","CRISOSTOMO OCHOA GENESIS LUCIANA","4° Secundaria","B"],["62722575","ESPINOZA JACOBO ROSA ISABEL","4° Secundaria","B"],["62648124","ESQUIRVA FERNANDEZ LUANA FERNANDA","4° Secundaria","B"],["62695632","FELIPA ESCATE ERICK ALEXANDER","4° Secundaria","B"],["62450449","FLORES LEVANO FABIANA DANIELA","4° Secundaria","B"],["62487512","FLORES RAMOS EMIR YUSUF","4° Secundaria","B"],["62488043","GRIMALDI GARCIA VASCO NICOLAS","4° Secundaria","B"],["62647217","GUERRA MENDOZA LOHANA ARIANA","4° Secundaria","B"],["62450442","JARRIN ALMEYDA DIANA SUHONEY","4° Secundaria","B"],["62282183","LEVANO MANRRIQUE ISIS","4° Secundaria","B"],["62282182","LEVANO MANRRIQUE TONANTZIN","4° Secundaria","B"],["62647629","MANRIQUE YALLE CRISTOPHER LEONEL FRANK","4° Secundaria","B"],["62159578","MARCELO PALOMINO ORLANDO EDILBERTO","4° Secundaria","B"],["62487580","MENESES ANAMPA JOSEPH ESTEVEN","4° Secundaria","B"],["62487579","MENESES ANAMPA KEVIN SMITH","4° Secundaria","B"],["62450353","PACHAS DE LA CRUZ SHIARA ALEXANDRA","4° Secundaria","B"],["62488444","RAMOS PACHAS NAHIARA NAOMI","4° Secundaria","B"],["62647513","RODRIGUEZ MATIAS VALENTINO JESUS ALFREDO","4° Secundaria","B"],["62781189","SALVADOR ROJAS JAMIL SMITH","4° Secundaria","B"],["81443056","TORRES CASTILLA DANNA MARYCLER","4° Secundaria","B"],["62647457","TORRES DIAZ PIERINA MARIA JOVANA","4° Secundaria","B"],["62450426","TORRES SALVADOR DAVID ENMANUEL","4° Secundaria","B"],["62487542","TORRES VALENTIN LUIS ALBERTO","4° Secundaria","B"],["62647889","VALLEJOS CARBAJAL JAIR MARTIN","4° Secundaria","B"],["62585987","ACEVEDO MAGALLANES MILAGROS GUADALUPE","5° Secundaria","A"],["62346084","ALZAMORA NAPA EVA NICOL","5° Secundaria","A"],["61834944","ARIAS JACOBO JOSEF LOIS","5° Secundaria","A"],["61806437","ATUNCAR MAGALLANES JOSELYN ARIANA","5° Secundaria","A"],["62159560","BONIFACIO GUEVARA CARMEN ANDREA","5° Secundaria","A"],["62346370","CASTILLA GONZALES TANIA YANELA","5° Secundaria","A"],["62345766","CORDOVA ATUNCAR WILBERT RAFAEL","5° Secundaria","A"],["61858722","CRISOSTOMO NAPA JOSE ALEXANDER","5° Secundaria","A"],["62346276","GARCIA CASAS VICTOR JESUS","5° Secundaria","A"],["73913427","GENTILLE PASTOR STEFANO FABRIZZIO","5° Secundaria","A"],["62585663","JAIME CUMPA RAYNER ERNESTO","5° Secundaria","A"],["62346352","LENGUA GUERRA SANTIAGO MAURICIO","5° Secundaria","A"],["62585966","LOPEZ CARBAJAL LUIS DANIEL","5° Secundaria","A"],["62390039","MALPASSI QUISPE MATTEO","5° Secundaria","A"],["61838820","MARRERO MARTINEZ ANGEL GABRIEL","5° Secundaria","A"],["61834662","MATIAS ALMEYDA KERLY AKEMY","5° Secundaria","A"],["62000499","MAZA TASAYCO ARIANA VICTORIA","5° Secundaria","A"],["61858691","MENDOZA NAPA CAROLINA SUGEYS","5° Secundaria","A"],["60162492","MIO SARAVIA CHRISTIAM JOEL","5° Secundaria","A"],["62000490","PACHAS CRISOSTOMO LENIN DIONEL","5° Secundaria","A"],["62000531","PALOMINO NAPA PALOMA GRACE","5° Secundaria","A"],["62346307","QUISPE SOTO SEBASTIAN ALEJANDRO","5° Secundaria","A"],["61858100","RENDON ROJAS JEREMY","5° Secundaria","A"],["62585896","RODRIGUEZ PEÑA MARICIELO BELEN","5° Secundaria","A"],["61806367","SANCHEZ LOPEZ ARIANA DESIBEL","5° Secundaria","A"],["60728618","SANCHEZ MAGALLANES MASIEL GUADALUPE","5° Secundaria","A"],["61834633","SANCHEZ RAMON DANNA CRISTEL","5° Secundaria","A"],["62585541","SARAVIA ATUNCAR MIGUEL ALESSANDRO","5° Secundaria","A"],["62000480","SOTELO GARIBAY ANGEL GABRIEL","5° Secundaria","A"],["61858817","TASAYCO BARRIOS SANTIAGO LUIS DAVID","5° Secundaria","A"],["61789167","TASAYCO LEVANO LUANA VALERIA","5° Secundaria","A"],["61858676","TASAYCO LLOCYA MARIANA NICOLL","5° Secundaria","A"],["62585921","VILLEGAS SOTO FABIO ENRIQUE","5° Secundaria","A"],["61789319","YATACO ALMEYDA HAROLD SANTIAGO","5° Secundaria","A"],["60728626","ZEGARRA ALEJOS GISEL ALEXANDRA","5° Secundaria","A"],["61858280","ALMEYDA DE LA CRUZ LUHANA NAOMI","5° Secundaria","B"],["62585737","ALVAREZ VELIZ PIERO RAUL","5° Secundaria","B"],["60609636","ANDRADE ROJAS FATIMA ROSARIO","5° Secundaria","B"],["62345835","BENAVIDES MEJIA ALVARO SEBASTIAN","5° Secundaria","B"],["62345826","CASTILLA TORRES DANIELA VALERIA","5° Secundaria","B"],["61789152","CHAVEZ ÑAHUERO LUCIANO JARED","5° Secundaria","B"],["61789343","CHIRRE PACHAS DANIELA NICOLE","5° Secundaria","B"],["62345898","CRISOSTOMO SUAREZ DAYANNA NICOLE","5° Secundaria","B"],["62000530","GUILLEN ALMEYDA ASTRI NATHANIEL","5° Secundaria","B"],["62585726","GUTIERREZ CRISOSTOMO RENZO JAIR","5° Secundaria","B"],["61858713","LEVANO AVALOS PEDRO JESUS","5° Secundaria","B"],["61658767","LEVANO DAVALOS GABRIEL ALEXANDER","5° Secundaria","B"],["62000503","MAGALLANES MEZA ANGEL ADRIAN ALESSANDRO","5° Secundaria","B"],["62585536","MAGALLANES VASQUEZ DAVID JAVIER","5° Secundaria","B"],["61870376","MARTINEZ PEBE HECTOR JAIR","5° Secundaria","B"],["77834721","MENDIGUETE TORRES AYLLIN NICOL","5° Secundaria","B"],["61814034","NAPA PEREZ CESAR FRANCISCO","5° Secundaria","B"],["61858765","NOLAZCO DE LA CRUZ FABIAN FERNANDO","5° Secundaria","B"],["61858666","ORTIZ SOLARI HANIEL VALENTINA","5° Secundaria","B"],["62585929","PACHAS MIRANDA GENESIS IVANNA","5° Secundaria","B"],["62346328","PACHAS ROJAS JESUS JAVIER","5° Secundaria","B"],["62000537","PAUCAR MANRIQUE ALEX EDUARDO","5° Secundaria","B"],["62346238","QUIROZ TASAYCO LUIS ANTONIO","5° Secundaria","B"],["73719811","ROJAS CARBAJAL NICOLE GIAMILE","5° Secundaria","B"],["63059243","SALDAÑA YALLE ISIÑO ARTURO","5° Secundaria","B"],["62000541","SALVADOR ALVAREZ JUAN JAVIER","5° Secundaria","B"],["62345877","SOLARI AQUIJE AKON SMITH","5° Secundaria","B"],["61834739","SOLARI MARTINEZ GRECIA NICOLLE","5° Secundaria","B"],["61858397","TALLA AVALOS ALEXIS ADAN","5° Secundaria","B"],["62346452","TASAYCO TASAYCO JOSELYN DEL ROSARIO","5° Secundaria","B"],["61858422","TORRES BACIGALUPO FABRICIO MARTIN","5° Secundaria","B"],["61858413","TORRES JACOBO WALTER VALENTINO","5° Secundaria","B"],["61806410","VELIZ AVALOS MARIA VALENTINA","5° Secundaria","B"],["62722426","VILCHEZ ANGULO YAMIR ALEXANDER","5° Secundaria","B"],["63183943","ABURTO PACHAS JHONATAN","5° Secundaria","C"],["62000489","ALCANTARA PACHAS NATALY BELEN","5° Secundaria","C"],["61858085","AMORETTI ALMEYDA FILIPO VICENZO","5° Secundaria","C"],["61858086","AMORETTI ALMEYDA MASSIMO GUISEPPE","5° Secundaria","C"],["62892214","APOLAYA PACHAS DAYRA CAMILA","5° Secundaria","C"],["60728643","CANELO JACOBO MARIA FERNANDA","5° Secundaria","C"],["62346487","CARDENAS MAGALLANES ANGELY LUCIA","5° Secundaria","C"],["60609611","CASTILLA CARPIO NOELIA LUCERO","5° Secundaria","C"],["61859001","CASTILLA MARTINEZ LUIS ANDERSON DANIEL","5° Secundaria","C"],["62346442","CHAVEZ FLORES MARIA FERNANDA","5° Secundaria","C"],["61669492","FAJARDO AQUINO DIEGO ALEXANDER","5° Secundaria","C"],["73413641","GODOS SIFUENTES AROM RANZHES","5° Secundaria","C"],["62346519","GUILLEN RUIZ CARLA ISABELLA","5° Secundaria","C"],["61789335","LAURA DE LA CRUZ KEYLA NARUMI","5° Secundaria","C"],["62585697","LAURA PACHAS MACIEL AYELEN","5° Secundaria","C"],["62337736","MACHUCA MUNAYCO VALERY ANAY","5° Secundaria","C"],["61834730","MAGALLANES LEVANO CAMILA XIOMARA","5° Secundaria","C"],["62000517","MARCELO CARTAGENA LINDSEY KATIUSKA","5° Secundaria","C"],["61834785","MARTINEZ CHIROQUE PIERO JAIR","5° Secundaria","C"],["62346097","MELO MENDOZA FABIANA ALEXANDRA","5° Secundaria","C"],["62000545","NAPA AYLLON JUAN JESUS","5° Secundaria","C"],["61789247","OCHOA MENESES JOSE VICTOR","5° Secundaria","C"],["62345887","ORMEÑO CARBAJAL BARBARA MILENE","5° Secundaria","C"],["61789064","ORTIZ MATTA CESAR EMANUEL","5° Secundaria","C"],["62586064","PACHAS MAGALLANES FABIAN MANUEL","5° Secundaria","C"],["61789213","QUISPE HUAROTE SUMAQ GUADALUPE","5° Secundaria","C"],["61834759","RAMOS GARCIA CLARIVET YERISEL","5° Secundaria","C"],["62000514","SARAVIA TASAYCO LUZ VANESA","5° Secundaria","C"],["61858630","SIERRA VASQUEZ GERALDINE NICOLLE","5° Secundaria","C"],["61806593","TIPICIANO MATIAS CARLOS DAVID","5° Secundaria","C"],["61834628","TORRES PACHAS JOSE FERNANDO","5° Secundaria","C"],["61858380","TRUJILLO SEBASTIAN DAYANA DARLENE","5° Secundaria","C"],["60728617","VERA ORTIZ JOSUE","5° Secundaria","C"],["61878628","ZEVALLOS DELGADO DAVID URIEL","5° Secundaria","C"],["62345808","ALBINO PACHAS CARLOS NOE","5° Secundaria","D"],["61806526","ALMEYDA ROJAS MARIA ALEXANDRA","5° Secundaria","D"],["62586106","AVILES CHAVEZ HANIA ZUMIRA","5° Secundaria","D"],["61858493","CANALES FAJARDO LUIGUI LEONELL","5° Secundaria","D"],["61859096","CARBAJAL RICSE LEONEL DEL PIERO","5° Secundaria","D"],["61789208","CARPIO TIPIAN ARIANA LUCIA","5° Secundaria","D"],["62585381","CHACALIAZA ARIAS JUNILEIS SAILIN","5° Secundaria","D"],["61627929","CHAVEZ ASCONA ADSUMY JHAMILEY","5° Secundaria","D"],["61870427","DAVALOS PEVE SAMIR YOSUE","5° Secundaria","D"],["61858338","FELIX LAURENTE LUCCIANO JESUS","5° Secundaria","D"],["61858971","FUENTES MARCELO ARIANA DE LOS ANGELES","5° Secundaria","D"],["62346347","MAGALLANES CASTILLA CESAR ALEXANDER","5° Secundaria","D"],["62346391","MAGALLANES PACHAS STEFANO PAOLO","5° Secundaria","D"],["60728644","MARTINEZ CHIRRE IVONNE ANTUANETT","5° Secundaria","D"],["60728642","MENDIGUETE LEVANO ALISSON NICOLE","5° Secundaria","D"],["62346291","MEZA MOSCAIZA EINER SMITH","5° Secundaria","D"],["61858674","MONDALGO MATIAS JESUS ANTONIO","5° Secundaria","D"],["61834528","MORAN LEVANO JOHAN ALESSANDRO","5° Secundaria","D"],["61754121","MUNAYCO GOYAS CARLOS ALFONZO","5° Secundaria","D"],["61806414","NAVARRETE ORTIZ ADRIANA VALERIA","5° Secundaria","D"],["62000516","OCHOA NAPA ANDERSON JAHIR LUCIANO","5° Secundaria","D"],["62585876","ORMEÑO CONTRERAS JOSE EMANUEL","5° Secundaria","D"],["61834715","PACHAS CHAVEZ BRAYAN RODRIGO","5° Secundaria","D"],["61834571","PACHAS GUEVARA VALERIA GUADALUPE","5° Secundaria","D"],["61834592","PAREDES QUISPE MARIA JOSE","5° Secundaria","D"],["61870616","PINEDA MENDOZA JOSE MARIA","5° Secundaria","D"],["61858402","PRADO CHUMPITAZ DAMARIS ABIGAIL","5° Secundaria","D"],["61845554","ROJAS PACCO YUENIFER FELISITA","5° Secundaria","D"],["62585396","RUIZ ALMEYDA XIOMARA CESILIA","5° Secundaria","D"],["62159570","SANCHEZ ALMEYDA BRISETH KATHERINE","5° Secundaria","D"],["61858903","SANTIAGO MUCHAYPIÑA YERLY BRISSETH","5° Secundaria","D"],["61858271","SARAVIA HUAMAN MARINA DANIELA","5° Secundaria","D"],["61806189","TIPICIANO CORDOVA GREISY GERALDINE","5° Secundaria","D"],["62346388","ALMEYDA ALMEYDA GIAN FRANCO","5° Secundaria","E"],["60728606","ALMEYDA ASCONA LUANA JARUMY","5° Secundaria","E"],["62000534","ALMEYDA MATIAS LUIS ANGEL VICENTE EUGENIO","5° Secundaria","E"],["72583680","CABRERA YZAGUIRRE AXEL SEBASTIAN","5° Secundaria","E"],["61858135","CANELO FIGUEROA RAQUEL","5° Secundaria","E"],["61858163","CARRASCO HUAMANI DAMARIS YADIRA","5° Secundaria","E"],["62450352","CRISOSTOMO QUINTANA LUCERO MADELEY","5° Secundaria","E"],["62000522","FLORES JUNCHAYA LUIS JOHAN","5° Secundaria","E"],["61834693","FLORES SALDAÑA MARICIELO","5° Secundaria","E"],["62487599","GARGUREVICH AMORETTI JOSUE GABRIEL","5° Secundaria","E"],["62000526","HUALLANCA MUNAYCO DANNY JAVIER","5° Secundaria","E"],["61858835","HUAMANCHAO CANELO JHON ROYER","5° Secundaria","E"],["74108024","JULCA AVILA PRISCILA NICOLLE","5° Secundaria","E"],["62345882","MARCOS HUAROTE ROSITA GUADALUPE","5° Secundaria","E"],["62585496","MARTINEZ HERNANDEZ ALESSANDRO LEONEL","5° Secundaria","E"],["61681985","MEJIA SULLCA JOEL ALEJANDRO","5° Secundaria","E"],["62585862","MORA RAMOS CAMILA ALEXANDRA","5° Secundaria","E"],["61858504","MUNAYCO MARCELO JEISSON VALENTINO","5° Secundaria","E"],["61806229","ORTIZ DE LA CRUZ ALFREDO ROLANDO","5° Secundaria","E"],["62337650","PACHAS ALMEYDA MARIANA BELEN","5° Secundaria","E"],["60728646","PACHAS ROSADO DIOGO JAEL","5° Secundaria","E"],["61858643","PORTUGAL TIPACTI MARIA LUCIANA","5° Secundaria","E"],["62393104","QUEZADA ROJAS RAUL FERNANDO","5° Secundaria","E"],["62000493","SAENZ LOPEZ JAZMIN NATANIEL","5° Secundaria","E"],["62003307","SANCHEZ ALVINO LUIS MARTIN","5° Secundaria","E"],["61858052","SARAVIA ALMEYDA ARTURO MATIAS TADEO","5° Secundaria","E"],["61858068","TASAYCO PEREZ YESICA JIMENA","5° Secundaria","E"],["61834504","VILLA PILLACA JAIR JESUS","5° Secundaria","E"],["61858995","YATACO MARTINEZ ALEXIX SAUL FABRIZIO","5° Secundaria","E"]
-    ];
-
+    // 5. TRIPLE TRANSPORTE ANTI-FALLOS (POST + GET + JSONP)
     // =========================================================
-    // 3. ESTADO GLOBAL DE LA APLICACIÓN
-    // =========================================================
-    let studentsList = [];
-    // Cada voto tiene estructura normalizada + columnas exactas de la hoja "votos":
-    // { elector: "<DNI> - PADRE" | "<DNI> - MADRE", voto: "LISTA N° 1" | "VOTO EN BLANCO", fecha, codigo, estudiante, dni_estudiante, rol_elector, opcion_id, grado, seccion }
-    let votesRecords = [];
-    let candidateLists = [];
-    let isAdminLoggedIn = false;
-    let adminAutoSyncInterval = null;
+    function jsonpAppsScript(url, action, payload = {}) {
+      return new Promise((resolve, reject) => {
+        const callbackName = '__apafaJsonpCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const script = document.createElement('script');
+        const timeoutId = setTimeout(() => {
+          cleanup();
+          reject(new Error('Tiempo de espera agotado (JSONP) o Apps Script no tiene acceso "Cualquier persona".'));
+        }, 12000);
 
-    // Variables de sesión del votante actual
-    let verifiedStudent = null;
-    let selectedVoterRole = null; // 'PADRE' | 'MADRE'
-    let selectedBallotOption = null; // ID de lista o 'BLANCO'
-
-    // Paginación del padrón en Admin
-    let padronCurrentPage = 1;
-    const PADRON_PAGE_SIZE = 25;
-    let pendingDeleteStudentDni = null;
-
-    // =========================================================
-    // 4. INICIALIZACIÓN Y SINCRONIZACIÓN GOOGLE SHEETS
-    // =========================================================
-    document.addEventListener('DOMContentLoaded', async () => {
-      // Permitir configurar API por parámetro ?api=...
-      const urlParams = new URLSearchParams(window.location.search);
-      const apiParam = urlParams.get('api');
-      if (apiParam && apiParam.trim() !== '') {
-        localStorage.setItem(LS_KEYS.SCRIPT_URL, apiParam.trim());
-      }
-
-      initLocalState();
-      document.getElementById('apps-script-code-viewer').value = APPS_SCRIPT_TEMPLATE;
-
-      const savedUrl = getScriptUrl();
-      document.getElementById('apps-script-url-input').value = savedUrl;
-      updateConnectionBanner();
-
-      // Eventos de formularios
-      document.getElementById('parent-verify-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        if (isAdminLoggedIn) return;
-        verifyStudentDni();
-      });
-
-      document.getElementById('admin-login-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        handleAdminLogin();
-      });
-
-      document.getElementById('admin-add-student-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        handleAddStudent();
-      });
-
-      document.getElementById('admin-list-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        handleSaveCandidateList();
-      });
-
-      document.getElementById('change-password-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        handleChangeAdminPassword();
-      });
-
-      // Al abrir la página desde cualquier dispositivo, descargar todos los votos, estudiantes y listas del Sheet
-      if (savedUrl) {
-        await syncFromGoogleSheets(false);
-      } else {
-        updateConnectionBanner('disconnected');
-      }
-    });
-
-    function getScriptUrl() {
-      const hardcoded = (GOOGLE_SCRIPT_URL || '').trim();
-      if (hardcoded !== '') return hardcoded;
-      const localUrl = localStorage.getItem(LS_KEYS.SCRIPT_URL);
-      if (localUrl !== null && localUrl.trim() !== '') return localUrl.trim();
-      return '';
-    }
-
-    function initLocalState() {
-      if (!localStorage.getItem(LS_KEYS.ADMIN_PASS)) {
-        localStorage.setItem(LS_KEYS.ADMIN_PASS, DEFAULT_ADMIN_PASS);
-      }
-
-      try {
-        const rawStudents = localStorage.getItem(LS_KEYS.STUDENTS);
-        const parsed = rawStudents ? JSON.parse(rawStudents) : null;
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          studentsList = parsed;
-        } else {
-          studentsList = RAW_SIBOE_DATA.map(([dni, nombre, grado, seccion]) => ({
-            dni: String(dni).trim(),
-            nombre: String(nombre).trim(),
-            grado: String(grado).trim(),
-            seccion: String(seccion).trim()
-          }));
-          saveLocalStudents();
+        function cleanup() {
+          clearTimeout(timeoutId);
+          delete window[callbackName];
+          if (script.parentNode) script.parentNode.removeChild(script);
         }
-      } catch (e) {
-        studentsList = RAW_SIBOE_DATA.map(([dni, nombre, grado, seccion]) => ({
-          dni: String(dni).trim(),
-          nombre: String(nombre).trim(),
-          grado: String(grado).trim(),
-          seccion: String(seccion).trim()
-        }));
-      }
 
-      try {
-        const rawVotes = localStorage.getItem(LS_KEYS.VOTES);
-        const parsedVotes = rawVotes ? JSON.parse(rawVotes) : null;
-        votesRecords = Array.isArray(parsedVotes) ? parsedVotes : [];
-      } catch (e) {
-        votesRecords = [];
-      }
+        window[callbackName] = function(data) {
+          cleanup();
+          resolve(data);
+        };
 
-      try {
-        const rawLists = localStorage.getItem(LS_KEYS.LISTS);
-        const parsedLists = rawLists ? JSON.parse(rawLists) : null;
-        if (Array.isArray(parsedLists) && parsedLists.length > 0) {
-          candidateLists = parsedLists;
-        } else {
-          candidateLists = JSON.parse(JSON.stringify(INITIAL_LISTS));
-          saveLocalLists();
-        }
-      } catch (e) {
-        candidateLists = JSON.parse(JSON.stringify(INITIAL_LISTS));
-      }
+        script.onerror = function() {
+          cleanup();
+          reject(new Error('Bloqueo de red o permisos en Google Apps Script ("Cualquier persona").'));
+        };
+
+        const sep = url.includes('?') ? '&' : '?';
+        script.src = `${url}${sep}action=${encodeURIComponent(action)}&payload=${encodeURIComponent(JSON.stringify(payload))}&callback=${encodeURIComponent(callbackName)}&t=${Date.now()}`;
+        document.head.appendChild(script);
+      });
     }
 
-    function saveLocalStudents() {
-      localStorage.setItem(LS_KEYS.STUDENTS, JSON.stringify(studentsList));
-    }
-
-    function saveLocalVotes() {
-      localStorage.setItem(LS_KEYS.VOTES, JSON.stringify(votesRecords));
-    }
-
-    function saveLocalLists() {
-      localStorage.setItem(LS_KEYS.LISTS, JSON.stringify(candidateLists));
-    }
-
-    function setSyncLoading(isLoading) {
-      const badge = document.getElementById('sync-loading-badge');
-      if (isLoading) badge.classList.remove('hidden');
-      else badge.classList.add('hidden');
-    }
-
-    function updateConnectionBanner(customState = null) {
-      const url = getScriptUrl();
-      const dot = document.getElementById('sheet-status-dot');
-      const text = document.getElementById('sheet-status-text');
-
-      if (!url) {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
-        text.textContent = 'Modo Local - Configurar URL Apps Script';
-        text.className = 'font-semibold text-amber-100';
-      } else if (customState === 'error' || customState === 'disconnected') {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-red-400';
-        text.textContent = 'Sin conexión con Google Sheets - Revisar URL/Permisos';
-        text.className = 'font-semibold text-red-200';
-      } else {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
-        text.textContent = 'Sincronizado con Google Sheets';
-        text.className = 'font-semibold text-emerald-200';
-      }
-
-      const warningEl = document.getElementById('github-hardcode-warning');
-      if (warningEl) {
-        if ((GOOGLE_SCRIPT_URL || '').trim() === '') warningEl.classList.remove('hidden');
-        else warningEl.classList.add('hidden');
-      }
-    }
-
-    // Normaliza una fila proveniente de la hoja "votos" ([elector, voto, fecha, codigo, estudiante])
-    function normalizeSheetVoteRow(row) {
-      const electorRaw = String(row.elector || '').trim().toUpperCase();
-      let dni = '';
-      let rol = '';
-      if (electorRaw.includes('-')) {
-        const parts = electorRaw.split('-');
-        dni = parts[0].trim();
-        rol = parts[1].trim();
-      } else {
-        dni = String(row.dni_estudiante || '').trim().toUpperCase();
-        rol = String(row.rol_elector || '').trim().toUpperCase();
-      }
-
-      const votoTexto = String(row.voto || '').trim();
-      const matchedList = candidateLists.find(l => l.nombre.toUpperCase() === votoTexto.toUpperCase() || l.id.toUpperCase() === votoTexto.toUpperCase());
-      const opcionId = votoTexto.toUpperCase().includes('BLANCO') ? 'BLANCO' : (matchedList ? matchedList.id : votoTexto);
-
-      const st = studentsList.find(s => String(s.dni).trim().toUpperCase() === dni);
-
-      return {
-        elector: electorRaw || `${dni} - ${rol}`,
-        voto: votoTexto,
-        fecha: String(row.fecha || '').trim(),
-        codigo: String(row.codigo || '').trim(),
-        estudiante: String(row.estudiante || (st ? st.nombre : '')).trim(),
-        dni_estudiante: dni,
-        rol_elector: rol,
-        opcion_id: opcionId,
-        grado: st ? st.grado : '',
-        seccion: st ? st.seccion : ''
-      };
-    }
-
-    // Normaliza una fila proveniente de la hoja "lista" ([id, numero, nombre, lema, candidatos_json])
-    function normalizeSheetListRow(row) {
-      let c = {};
-      try {
-        c = typeof row.candidatos_json === 'string' && row.candidatos_json.trim() !== ''
-          ? JSON.parse(row.candidatos_json)
-          : (row.candidatos_json || {});
-      } catch (e) {
-        c = {};
-      }
-      return {
-        id: String(row.id || '').trim(),
-        numero: String(row.numero || '1').trim(),
-        nombre: String(row.nombre || '').trim(),
-        lema: String(row.lema || '').trim(),
-        estado: String(c.estado || row.estado || 'ACTIVA').trim().toUpperCase(),
-        presidente: String(c.presidente || row.presidente || '').trim(),
-        dni_presidente: String(c.dni_presidente || '').trim(),
-        vicepresidente: String(c.vicepresidente || row.vicepresidente || '').trim(),
-        dni_vicepresidente: String(c.dni_vicepresidente || '').trim(),
-        secretario: String(c.secretario || row.secretario || '').trim(),
-        dni_secretario: String(c.dni_secretario || '').trim(),
-        tesorero: String(c.tesorero || row.tesorero || '').trim(),
-        dni_tesorero: String(c.dni_tesorero || '').trim(),
-        vocal1: String(c.vocal1 || row.vocal1 || '').trim(),
-        dni_vocal1: String(c.dni_vocal1 || '').trim(),
-        vocal2: String(c.vocal2 || row.vocal2 || '').trim(),
-        dni_vocal2: String(c.dni_vocal2 || '').trim(),
-        vigilancia1: String(c.vigilancia1 || row.vigilancia1 || '').trim(),
-        dni_vigilancia1: String(c.dni_vigilancia1 || '').trim(),
-        vigilancia2: String(c.vigilancia2 || row.vigilancia2 || '').trim(),
-        dni_vigilancia2: String(c.dni_vigilancia2 || '').trim(),
-        vigilancia3: String(c.vigilancia3 || row.vigilancia3 || '').trim(),
-        dni_vigilancia3: String(c.dni_vigilancia3 || '').trim()
-      };
-    }
-
-    // =========================================================
-    // 5. DOBLE TRANSPORTE ANTI-FALLOS (POST + FALLBACK A GET)
-    // =========================================================
     async function callAppsScript(action, payload = {}) {
       const url = getScriptUrl();
       if (!url) {
@@ -1627,34 +1379,41 @@ function jsonResponse(data) {
             }
           }
         } catch (postErr) {
-          console.warn('POST falló o fue bloqueado, reintentando con GET...', postErr);
+          // Continuar al fallback GET / JSONP sin romper flujo
         }
 
-        // Intento 2: Fallback automático a GET con action y payload serializado
-        const getUrl = `${url}?action=${encodeURIComponent(action)}&payload=${encodeURIComponent(JSON.stringify(payload))}&t=${Date.now()}`;
-        const getRes = await fetch(getUrl, {
-          method: 'GET',
-          redirect: 'follow'
-        });
+        // Intento 2: Fallback a GET estándar
+        try {
+          const getUrl = `${url}?action=${encodeURIComponent(action)}&payload=${encodeURIComponent(JSON.stringify(payload))}&t=${Date.now()}`;
+          const getRes = await fetch(getUrl, {
+            method: 'GET',
+            redirect: 'follow'
+          });
 
-        if (!getRes.ok) {
-          throw new Error(`HTTP ${getRes.status}`);
+          if (getRes.ok) {
+            const getRawText = await getRes.text();
+            if (!getRawText.trim().startsWith('<')) {
+              const getParsed = JSON.parse(getRawText);
+              if (getParsed && (getParsed.ok === true || getParsed.status === 'ok' || getParsed.error || getParsed.status === 'duplicate')) {
+                updateConnectionBanner('ok');
+                return getParsed;
+              }
+            }
+          }
+        } catch (getErr) {
+          // Continuar al fallback JSONP para entornos sandbox/iframe (blob:)
         }
 
-        const getRawText = await getRes.text();
-        if (getRawText.trim().startsWith('<')) {
-          throw new Error('Apps Script devolvió HTML (revise que el acceso esté en "Cualquier persona").');
-        }
-        const getParsed = JSON.parse(getRawText);
-
-        if (getParsed && (getParsed.ok === true || getParsed.status === 'ok' || getParsed.error || getParsed.status === 'duplicate')) {
+        // Intento 3: Fallback JSONP (evita restricciones CORS en redirecciones 302 de script.googleusercontent.com)
+        const jsonpParsed = await jsonpAppsScript(url, action, payload);
+        if (jsonpParsed && (jsonpParsed.ok === true || jsonpParsed.status === 'ok' || jsonpParsed.error || jsonpParsed.status === 'duplicate')) {
           updateConnectionBanner('ok');
-          return getParsed;
+          return jsonpParsed;
         }
 
         throw new Error('La respuesta recibida no es un JSON válido del Web App');
       } catch (err) {
-        console.error(`Error en callAppsScript(${action}):`, err);
+        console.warn(`Aviso de conexión con Google Sheets (${action}):`, err.message);
         updateConnectionBanner('error');
         return { ok: false, error: 'NETWORK_OR_CORS', message: err.message };
       } finally {
