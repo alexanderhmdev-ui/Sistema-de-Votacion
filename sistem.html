@@ -11,7 +11,7 @@
   <!-- Fuentes institucionales -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.coaly=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
 
   <script>
     tailwind.config = {
@@ -400,9 +400,14 @@
 
             <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-start gap-2.5">
               <svg class="w-5 h-5 shrink-0 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-              <span>
-                <strong>Voto Secreto y Auditado:</strong> Su voto ha sido contabilizado de forma anónima. Esta constancia acredita el uso del cupo familiar correspondiente.
-              </span>
+              <div class="space-y-1">
+                <div id="constancia-sync-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">
+                  Sincronizado en Google Sheets
+                </div>
+                <p>
+                  <strong>Voto Secreto y Auditado:</strong> Su voto ha sido contabilizado de forma anónima. Esta constancia acredita el uso del cupo familiar correspondiente.
+                </p>
+              </div>
             </div>
 
             <div class="flex flex-col sm:flex-row gap-3 pt-2 no-print">
@@ -812,6 +817,9 @@
             </div>
 
             <div class="space-y-3">
+              <div id="github-hardcode-warning" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900">
+                <strong>Aviso importante para GitHub Pages:</strong> La constante <code>GOOGLE_SCRIPT_URL</code> en la línea 1 del bloque <code>&lt;script&gt;</code> de <code>index.html</code> aún está vacía. Si solo guarda la URL aquí (en este navegador), otras PCs o celulares no la tendrán. Pegue su URL <code>/exec</code> dentro de <code>const GOOGLE_SCRIPT_URL = "...";</code> en <code>index.html</code> antes de subirlo a GitHub.
+              </div>
               <label class="block text-xs font-bold text-stone-700">URL del Web App de Google Apps Script (.../exec)</label>
               <input type="url" id="apps-script-url-input" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 font-mono text-xs focus:border-burgundy outline-none" />
@@ -820,9 +828,9 @@
                   class="px-4 py-2.5 rounded-xl burgundy-gradient text-white font-bold text-xs shadow cursor-pointer">
                   Guardar URL y Conectar
                 </button>
-                <button type="button" onclick="syncFromGoogleSheets(true)"
+                <button type="button" onclick="testConnectionAndSyncLists()"
                   class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow cursor-pointer">
-                  Sincronizar Datos desde Sheet
+                  Probar Conexión y Sincronizar Listas
                 </button>
                 <button type="button" onclick="uploadInitialDataToSheet()"
                   class="px-4 py-2.5 rounded-xl bg-gold hover:bg-gold-light text-burgundy-dark font-extrabold text-xs shadow cursor-pointer">
@@ -958,6 +966,7 @@
           <span class="text-xs font-bold uppercase tracking-wider text-burgundy block">Opción Elegida</span>
           <strong class="text-xl font-black text-stone-900 mt-1 block" id="confirm-modal-choice">-</strong>
         </div>
+        <div id="vote-confirm-error" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 leading-relaxed"></div>
         <div class="flex gap-3 pt-2">
           <button type="button" onclick="closeVoteConfirmModal()"
             class="flex-1 py-3 rounded-xl border border-stone-300 text-stone-700 font-bold text-sm hover:bg-stone-100 cursor-pointer">
@@ -1003,75 +1012,111 @@
   <!-- JAVASCRIPT COMPLETO                                       -->
   <!-- ========================================================= -->
   <script>
+    const GOOGLE_SCRIPT_URL = ""; // <-- PEGAR AQUÍ LA URL /exec DE APPS SCRIPT ANTES DE SUBIR A GITHUB
+
     // =========================================================
     // 1. CONSTANTES DE CONFIGURACIÓN Y GOOGLE APPS SCRIPT
     // =========================================================
-    const GOOGLE_SCRIPT_URL = ""; // <-- Pegar aquí la URL /exec de Google Apps Script antes de subir a GitHub Pages
-
     const LS_KEYS = {
-      STUDENTS: 'apafa2027_students_v5',
-      VOTES: 'apafa2027_votes_v5',
-      LISTS: 'apafa2027_lists_v5',
-      ADMIN_PASS: 'apafa2027_admin_pass_v5',
-      SCRIPT_URL: 'apafa2027_script_url_v5'
+      STUDENTS: 'apafa2027_students_v6',
+      VOTES: 'apafa2027_votes_v6',
+      LISTS: 'apafa2027_lists_v6',
+      ADMIN_PASS: 'apafa2027_admin_pass_v6',
+      SCRIPT_URL: 'apafa2027_script_url_v6'
     };
 
     const DEFAULT_ADMIN_PASS = 'APAFA2027';
 
     // Código listo para copiar y pegar en Google Apps Script (Codigo.gs)
     const APPS_SCRIPT_TEMPLATE = `function doGet(e) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'getAll';
-
-  if (action === 'estudiante') return jsonResponse(getSheetData(ss, 'estudiante'));
-  if (action === 'votos') return jsonResponse(getSheetData(ss, 'votos'));
-  if (action === 'lista') return jsonResponse(getSheetData(ss, 'lista'));
-
-  return jsonResponse({
-    status: 'ok',
-    estudiante: getSheetData(ss, 'estudiante'),
-    votos: getSheetData(ss, 'votos'),
-    lista: getSheetData(ss, 'lista')
-  });
+  var action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action).trim() : 'getAll';
+  var payload = {};
+  if (e && e.parameter && e.parameter.payload) {
+    try {
+      payload = JSON.parse(e.parameter.payload);
+    } catch (err) {
+      payload = {};
+    }
+  }
+  return processRequest(action, payload);
 }
 
 function doPost(e) {
+  var body = {};
+  if (e && e.postData && e.postData.contents) {
+    try {
+      body = JSON.parse(e.postData.contents);
+    } catch (err) {
+      body = {};
+    }
+  }
+  var action = body.action ? String(body.action).trim() : 'getAll';
+  return processRequest(action, body);
+}
+
+function processRequest(action, payload) {
+  var writeActions = ['castVote', 'vote', 'addStudent', 'deleteStudent', 'saveList', 'addList', 'updateList', 'seedDefaultList', 'seedStudents'];
+  var needsLock = writeActions.indexOf(action) !== -1;
   var lock = LockService.getScriptLock();
-  lock.tryLock(20000);
+
+  if (needsLock) {
+    lock.tryLock(25000);
+  }
+
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var payload = JSON.parse(e.postData.contents);
-    var action = payload.action;
+
+    if (action === 'ping') {
+      return jsonResponse({ ok: true, status: 'ok', message: 'Conexión activa con Google Sheets APAFA 2027-2028' });
+    }
+
+    if (action === 'getAll') {
+      ensureDefaultListSheet(ss);
+      return jsonResponse({
+        ok: true,
+        status: 'ok',
+        estudiante: getSheetData(ss, 'estudiante'),
+        votos: getSheetData(ss, 'votos'),
+        lista: getSheetData(ss, 'lista')
+      });
+    }
 
     if (action === 'castVote' || action === 'vote') {
-      var vSheet = ensureSheet(ss, 'votos', ['elector', 'voto', 'fecha', 'codigo', 'estudiante']);
+      var vSheet = ensureVotosSheet(ss);
       var existing = getSheetData(ss, 'votos');
       var electorKey = String(payload.elector || '').trim().toUpperCase();
 
-      var dup = existing.some(function(r) {
+      if (!electorKey) {
+        return jsonResponse({ ok: false, error: 'INVALID_ELECTOR', message: 'Elector no válido.' });
+      }
+
+      var alreadyVoted = existing.some(function(r) {
         return String(r.elector || '').trim().toUpperCase() === electorKey;
       });
 
-      if (dup) {
+      if (alreadyVoted) {
         return jsonResponse({
+          ok: false,
+          error: 'ALREADY_VOTED',
           status: 'duplicate',
-          message: 'Este elector (' + electorKey + ') ya registró su voto desde otro dispositivo.',
+          message: 'El elector ' + electorKey + ' ya registró su voto desde otra PC.',
           votos: existing
         });
       }
 
       vSheet.appendRow([
         electorKey,
-        String(payload.voto || ''),
-        String(payload.fecha || ''),
-        String(payload.codigo || ''),
-        String(payload.estudiante || '')
+        String(payload.voto || '').trim(),
+        String(payload.fecha || '').trim(),
+        String(payload.codigo || '').trim(),
+        String(payload.estudiante || '').trim()
       ]);
       SpreadsheetApp.flush();
 
       return jsonResponse({
+        ok: true,
         status: 'ok',
-        message: 'Voto registrado en Google Sheets',
+        message: 'Voto registrado correctamente en Google Sheets',
         votos: getSheetData(ss, 'votos')
       });
     }
@@ -1083,51 +1128,65 @@ function doPost(e) {
       var exists = existingStudents.some(function(s) {
         return String(s.dni || '').trim().toUpperCase() === targetDni;
       });
-      if (!exists) {
-        sSheet.appendRow([targetDni, String(payload.nombre || ''), String(payload.grado || ''), String(payload.seccion || '')]);
+      if (!exists && targetDni) {
+        sSheet.appendRow([
+          targetDni,
+          String(payload.nombre || '').trim().toUpperCase(),
+          String(payload.grado || '').trim(),
+          String(payload.seccion || '').trim().toUpperCase()
+        ]);
         SpreadsheetApp.flush();
       }
-      return jsonResponse({ status: 'ok', estudiante: getSheetData(ss, 'estudiante') });
+      return jsonResponse({ ok: true, status: 'ok', estudiante: getSheetData(ss, 'estudiante') });
     }
 
     if (action === 'deleteStudent') {
       var sSheetDel = ss.getSheetByName('estudiante');
-      if (sSheetDel) {
+      if (sSheetDel && sSheetDel.getLastRow() > 1) {
         var data = sSheetDel.getDataRange().getValues();
+        var delDni = String(payload.dni || '').trim().toUpperCase();
         for (var i = data.length - 1; i >= 1; i--) {
-          if (String(data[i][0]).trim().toUpperCase() === String(payload.dni).trim().toUpperCase()) {
+          if (String(data[i][0]).trim().toUpperCase() === delDni) {
             sSheetDel.deleteRow(i + 1);
           }
         }
         SpreadsheetApp.flush();
       }
-      return jsonResponse({ status: 'ok', estudiante: getSheetData(ss, 'estudiante') });
+      return jsonResponse({ ok: true, status: 'ok', estudiante: getSheetData(ss, 'estudiante') });
     }
 
-    if (action === 'addList' || action === 'updateList') {
+    if (action === 'saveList' || action === 'addList' || action === 'updateList') {
       var lSheet = ensureSheet(ss, 'lista', ['id', 'numero', 'nombre', 'lema', 'candidatos_json']);
       var lData = lSheet.getDataRange().getValues();
       var candidatosPayload = typeof payload.candidatos_json === 'string'
         ? payload.candidatos_json
-        : JSON.stringify(payload.candidatos || {});
+        : JSON.stringify(payload.candidatos || payload);
+      var listId = String(payload.id || 'LISTA_1').trim();
       var rowValues = [
-        String(payload.id || ''),
-        String(payload.numero || '1'),
-        String(payload.nombre || ''),
-        String(payload.lema || ''),
+        listId,
+        String(payload.numero || '1').trim(),
+        String(payload.nombre || '').trim(),
+        String(payload.lema || '').trim(),
         candidatosPayload
       ];
       var updated = false;
       for (var j = 1; j < lData.length; j++) {
-        if (String(lData[j][0]).trim() === String(payload.id).trim()) {
+        if (String(lData[j][0]).trim() === listId) {
           lSheet.getRange(j + 1, 1, 1, rowValues.length).setValues([rowValues]);
           updated = true;
           break;
         }
       }
-      if (!updated) lSheet.appendRow(rowValues);
+      if (!updated) {
+        lSheet.appendRow(rowValues);
+      }
       SpreadsheetApp.flush();
-      return jsonResponse({ status: 'ok', lista: getSheetData(ss, 'lista') });
+      return jsonResponse({ ok: true, status: 'ok', lista: getSheetData(ss, 'lista') });
+    }
+
+    if (action === 'seedDefaultList') {
+      ensureDefaultListSheet(ss, true);
+      return jsonResponse({ ok: true, status: 'ok', lista: getSheetData(ss, 'lista') });
     }
 
     if (action === 'seedStudents') {
@@ -1142,13 +1201,82 @@ function doPost(e) {
         seedSheet.getRange(2, 1, rows.length, 4).setValues(rows);
       }
       SpreadsheetApp.flush();
-      return jsonResponse({ status: 'ok', count: rows.length });
+      return jsonResponse({ ok: true, status: 'ok', count: rows.length });
     }
 
-    return jsonResponse({ status: 'error', message: 'Acción no reconocida' });
+    return jsonResponse({ ok: false, error: 'UNKNOWN_ACTION', message: 'Acción no reconocida: ' + action });
+  } catch (err) {
+    return jsonResponse({ ok: false, error: 'SERVER_ERROR', message: err.toString() });
   } finally {
-    lock.releaseLock();
+    if (needsLock) {
+      lock.releaseLock();
+    }
   }
+}
+
+function ensureVotosSheet(ss) {
+  var sheet = ss.getSheetByName('votos');
+  if (!sheet) {
+    sheet = ss.insertSheet('votos');
+    sheet.appendRow(['elector', 'voto', 'fecha', 'codigo', 'estudiante']);
+  } else if (sheet.getLastRow() === 0) {
+    sheet.appendRow(['elector', 'voto', 'fecha', 'codigo', 'estudiante']);
+  } else {
+    var headers = sheet.getRange(1, 1, 1, 5).getValues()[0];
+    if (!headers[0]) sheet.getRange(1, 1).setValue('elector');
+    if (!headers[1]) sheet.getRange(1, 2).setValue('voto');
+    if (!headers[2]) sheet.getRange(1, 3).setValue('fecha');
+    if (!headers[3]) sheet.getRange(1, 4).setValue('codigo');
+    if (!headers[4]) sheet.getRange(1, 5).setValue('estudiante');
+  }
+  return sheet;
+}
+
+function ensureDefaultListSheet(ss, forceIfEmpty) {
+  var sheet = ss.getSheetByName('lista');
+  var isEmpty = !sheet || sheet.getLastRow() === 0;
+  if (!sheet) {
+    sheet = ss.insertSheet('lista');
+  }
+  if (isEmpty || (forceIfEmpty && sheet.getLastRow() <= 1)) {
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(['id', 'numero', 'nombre', 'lema', 'candidatos_json']);
+    }
+    var defaultList = {
+      id: 'LISTA_1',
+      numero: '1',
+      nombre: 'LISTA N° 1',
+      lema: '«Tu voz y tu compromiso hacen posible un futuro mejor para nuestros hijos»',
+      estado: 'ACTIVA',
+      presidente: 'Yesica Yadira Meza Hernández',
+      dni_presidente: '2184742',
+      vicepresidente: 'Liliana Alicia Casachagua Lara',
+      dni_vicepresidente: '21851781',
+      secretario: 'Blanca Sanchez Pachas',
+      dni_secretario: '21845831',
+      tesorero: 'Jessica Jackeline Reyes Roja',
+      dni_tesorero: '47486224',
+      vocal1: 'Luisa Magdalena Carbajal Mejia',
+      dni_vocal1: '44848631',
+      vocal2: 'Por designar',
+      dni_vocal2: '',
+      vigilancia1: 'Candy Marilu Anton Villa',
+      dni_vigilancia1: '45456734',
+      vigilancia2: 'Roxana Paredes Quispe',
+      dni_vigilancia2: '42502389',
+      vigilancia3: 'Por designar',
+      dni_vigilancia3: ''
+    };
+    sheet.appendRow([
+      defaultList.id,
+      defaultList.numero,
+      defaultList.nombre,
+      defaultList.lema,
+      JSON.stringify(defaultList)
+    ]);
+    SpreadsheetApp.flush();
+  }
+  return sheet;
 }
 
 function ensureSheet(ss, name, headers) {
@@ -1208,7 +1336,7 @@ function jsonResponse(data) {
         dni_vigilancia1: '45456734',
         vigilancia2: 'Roxana Paredes Quispe',
         dni_vigilancia2: '42502389',
-        vigilancia3: '',
+        vigilancia3: 'Por designar',
         dni_vigilancia3: ''
       }
     ];
@@ -1286,13 +1414,17 @@ function jsonResponse(data) {
       // Al abrir la página desde cualquier dispositivo, descargar todos los votos, estudiantes y listas del Sheet
       if (savedUrl) {
         await syncFromGoogleSheets(false);
+      } else {
+        updateConnectionBanner('disconnected');
       }
     });
 
     function getScriptUrl() {
+      const hardcoded = (GOOGLE_SCRIPT_URL || '').trim();
+      if (hardcoded !== '') return hardcoded;
       const localUrl = localStorage.getItem(LS_KEYS.SCRIPT_URL);
       if (localUrl !== null && localUrl.trim() !== '') return localUrl.trim();
-      return (GOOGLE_SCRIPT_URL || '').trim();
+      return '';
     }
 
     function initLocalState() {
@@ -1325,8 +1457,8 @@ function jsonResponse(data) {
 
       try {
         const rawVotes = localStorage.getItem(LS_KEYS.VOTES);
-        votesRecords = rawVotes ? JSON.parse(rawVotes) : [];
-        if (!Array.isArray(votesRecords)) votesRecords = [];
+        const parsedVotes = rawVotes ? JSON.parse(rawVotes) : null;
+        votesRecords = Array.isArray(parsedVotes) ? parsedVotes : [];
       } catch (e) {
         votesRecords = [];
       }
@@ -1372,21 +1504,26 @@ function jsonResponse(data) {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
         text.textContent = 'Modo Local - Configurar URL Apps Script';
         text.className = 'font-semibold text-amber-100';
-      } else if (customState === 'error') {
+      } else if (customState === 'error' || customState === 'disconnected') {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-red-400';
-        text.textContent = 'Error de conexión con Google Sheets (Usando respaldo local)';
+        text.textContent = 'Sin conexión con Google Sheets - Revisar URL/Permisos';
         text.className = 'font-semibold text-red-200';
       } else {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
         text.textContent = 'Sincronizado con Google Sheets';
         text.className = 'font-semibold text-emerald-200';
       }
+
+      const warningEl = document.getElementById('github-hardcode-warning');
+      if (warningEl) {
+        if ((GOOGLE_SCRIPT_URL || '').trim() === '') warningEl.classList.remove('hidden');
+        else warningEl.classList.add('hidden');
+      }
     }
 
     // Normaliza una fila proveniente de la hoja "votos" ([elector, voto, fecha, codigo, estudiante])
     function normalizeSheetVoteRow(row) {
       const electorRaw = String(row.elector || '').trim().toUpperCase();
-      // Formato esperado: "<DNI> - PADRE" o "<DNI> - MADRE"
       let dni = '';
       let rol = '';
       if (electorRaw.includes('-')) {
@@ -1455,192 +1592,215 @@ function jsonResponse(data) {
       };
     }
 
-    // Fetch GET desde Google Apps Script
+    // =========================================================
+    // 5. DOBLE TRANSPORTE ANTI-FALLOS (POST + FALLBACK A GET)
+    // =========================================================
+    async function callAppsScript(action, payload = {}) {
+      const url = getScriptUrl();
+      if (!url) {
+        updateConnectionBanner('disconnected');
+        return { ok: false, error: 'NO_URL', message: 'No hay URL de Google Apps Script configurada.' };
+      }
+
+      setSyncLoading(true);
+      try {
+        // Intento 1: POST con text/plain;charset=utf-8
+        try {
+          const postRes = await fetch(url, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: {
+              'Content-Type': 'text/plain;charset=utf-8'
+            },
+            body: JSON.stringify({ action, ...payload })
+          });
+
+          if (postRes.ok) {
+            const rawText = await postRes.text();
+            if (rawText.trim().startsWith('<')) {
+              throw new Error('Apps Script devolvió HTML en lugar de JSON (verifique permisos "Cualquier persona").');
+            }
+            const parsed = JSON.parse(rawText);
+            if (parsed && (parsed.ok === true || parsed.status === 'ok' || parsed.error || parsed.status === 'duplicate')) {
+              updateConnectionBanner('ok');
+              return parsed;
+            }
+          }
+        } catch (postErr) {
+          console.warn('POST falló o fue bloqueado, reintentando con GET...', postErr);
+        }
+
+        // Intento 2: Fallback automático a GET con action y payload serializado
+        const getUrl = `${url}?action=${encodeURIComponent(action)}&payload=${encodeURIComponent(JSON.stringify(payload))}&t=${Date.now()}`;
+        const getRes = await fetch(getUrl, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+
+        if (!getRes.ok) {
+          throw new Error(`HTTP ${getRes.status}`);
+        }
+
+        const getRawText = await getRes.text();
+        if (getRawText.trim().startsWith('<')) {
+          throw new Error('Apps Script devolvió HTML (revise que el acceso esté en "Cualquier persona").');
+        }
+        const getParsed = JSON.parse(getRawText);
+
+        if (getParsed && (getParsed.ok === true || getParsed.status === 'ok' || getParsed.error || getParsed.status === 'duplicate')) {
+          updateConnectionBanner('ok');
+          return getParsed;
+        }
+
+        throw new Error('La respuesta recibida no es un JSON válido del Web App');
+      } catch (err) {
+        console.error(`Error en callAppsScript(${action}):`, err);
+        updateConnectionBanner('error');
+        return { ok: false, error: 'NETWORK_OR_CORS', message: err.message };
+      } finally {
+        setSyncLoading(false);
+      }
+    }
+
+    // Sincronización completa desde Google Sheets (getAll)
     async function syncFromGoogleSheets(showFeedback = false) {
       const url = getScriptUrl();
       if (!url) {
-        updateConnectionBanner();
+        updateConnectionBanner('disconnected');
         if (showFeedback) {
           showSheetConfigFeedback('warning', 'Configure primero la URL del Web App de Google Apps Script.');
         }
         return false;
       }
 
-      setSyncLoading(true);
-      try {
-        const res = await fetch(`${url}?action=getAll&t=${Date.now()}`, {
-          method: 'GET',
-          redirect: 'follow'
-        });
-        const data = await res.json();
+      const data = await callAppsScript('getAll', {});
 
-        if (data && data.status === 'ok') {
-          if (Array.isArray(data.estudiante) && data.estudiante.length > 0) {
-            studentsList = data.estudiante.map(s => ({
-              dni: String(s.dni || '').trim().toUpperCase(),
-              nombre: String(s.nombre || '').trim().toUpperCase(),
-              grado: String(s.grado || '').trim(),
-              seccion: String(s.seccion || '').trim().toUpperCase()
-            })).filter(s => s.dni !== '');
-            saveLocalStudents();
-          }
-
-          if (Array.isArray(data.lista) && data.lista.length > 0) {
-            candidateLists = data.lista.map(normalizeSheetListRow).filter(l => l.id !== '');
-            saveLocalLists();
-          }
-
-          if (Array.isArray(data.votos)) {
-            votesRecords = data.votos.map(normalizeSheetVoteRow).filter(v => v.dni_estudiante !== '');
-            saveLocalVotes();
-          }
-
-          updateConnectionBanner('ok');
-          if (isAdminLoggedIn) {
-            refreshAllAdminViews();
-          }
-          if (showFeedback) {
-            showSheetConfigFeedback('success', `Sincronización exitosa: ${studentsList.length} alumnos, ${votesRecords.length} votos y ${candidateLists.length} listas.`);
-          }
-          return true;
-        } else {
-          throw new Error('Respuesta inesperada del servidor');
+      if (data && (data.ok === true || data.status === 'ok')) {
+        if (Array.isArray(data.estudiante) && data.estudiante.length > 0) {
+          studentsList = data.estudiante.map(s => ({
+            dni: String(s.dni || '').trim().toUpperCase(),
+            nombre: String(s.nombre || '').trim().toUpperCase(),
+            grado: String(s.grado || '').trim(),
+            seccion: String(s.seccion || '').trim().toUpperCase()
+          })).filter(s => s.dni !== '');
+          saveLocalStudents();
         }
-      } catch (err) {
-        console.error('Error sincronizando con Google Sheets:', err);
-        updateConnectionBanner('error');
+
+        if (Array.isArray(data.lista) && data.lista.length > 0) {
+          candidateLists = data.lista.map(normalizeSheetListRow).filter(l => l.id !== '');
+          saveLocalLists();
+        } else if (candidateLists.length > 0) {
+          await callAppsScript('saveList', {
+            id: candidateLists[0].id,
+            numero: candidateLists[0].numero || '1',
+            nombre: candidateLists[0].nombre,
+            lema: candidateLists[0].lema,
+            candidatos_json: JSON.stringify(candidateLists[0])
+          });
+        }
+
+        if (Array.isArray(data.votos)) {
+          votesRecords = data.votos.map(normalizeSheetVoteRow).filter(v => v.dni_estudiante !== '');
+          saveLocalVotes();
+        }
+
+        if (isAdminLoggedIn) {
+          refreshAllAdminViews();
+        }
         if (showFeedback) {
-          showSheetConfigFeedback('error', 'No se pudo conectar con Google Sheets. Verifique que la URL termine en /exec y esté publicada como Aplicación Web para "Cualquier persona".');
+          showSheetConfigFeedback('success', `Conectado y sincronizado: ${studentsList.length} alumnos, ${votesRecords.length} votos y ${candidateLists.length} listas.`);
+        }
+        return true;
+      } else {
+        if (showFeedback) {
+          showSheetConfigFeedback('error', 'No se pudo conectar con Google Sheets. Verifique que la implementación de Apps Script sea una "Nueva versión" con acceso para "Cualquier persona".');
         }
         return false;
-      } finally {
-        setSyncLoading(false);
       }
     }
 
-    // Fetch POST hacia Google Apps Script usando text/plain;charset=utf-8 para evitar bloqueos CORS
-    async function postToGoogleSheets(payload) {
-      const url = getScriptUrl();
-      if (!url) return { status: 'local_only' };
-
-      setSyncLoading(true);
-      try {
-        const res = await fetch(url, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: {
-            'Content-Type': 'text/plain;charset=utf-8'
-          },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        updateConnectionBanner('ok');
-        return data;
-      } catch (err) {
-        console.error('Error POST Google Sheets:', err);
-        updateConnectionBanner('error');
-        return { status: 'error', message: err.message };
-      } finally {
-        setSyncLoading(false);
-      }
-    }
-
-    // =========================================================
-    // 5. FLUJO DE VOTACIÓN FAMILIAR (PADRE Y MADRE)
-    // =========================================================
+    // Verificación de DNI de estudiante y cupos disponibles (PADRE / MADRE)
     async function verifyStudentDni() {
-      const inputEl = document.getElementById('parent-dni-input');
-      const dni = inputEl.value.trim().toUpperCase();
-      const feedbackEl = document.getElementById('parent-login-feedback');
+      const input = document.getElementById('parent-dni-input');
+      const dni = (input.value || '').trim().toUpperCase();
       const quotaCard = document.getElementById('student-quota-card');
+      const feedback = document.getElementById('parent-login-feedback');
 
-      feedbackEl.classList.add('hidden');
+      feedback.classList.add('hidden');
       quotaCard.classList.add('hidden');
       verifiedStudent = null;
-      selectedVoterRole = null;
+      resetRoleSelectionUI();
 
-      if (!dni || dni.length < 6) {
-        showParentFeedback('error', 'Por favor ingrese un DNI válido (8 dígitos) o Código SIBOE del estudiante.');
+      if (!dni) {
+        showParentFeedback('error', 'Por favor ingrese el <strong>DNI o Código SIBOE</strong> del estudiante.');
         return;
       }
 
-      // Consultar en vivo al Google Sheet antes de mostrar los cupos disponibles
+      // Sincronizar votos más recientes desde Google Sheets antes de mostrar los cupos
       if (getScriptUrl()) {
         await syncFromGoogleSheets(false);
       }
 
       const student = studentsList.find(s => String(s.dni).trim().toUpperCase() === dni);
       if (!student) {
-        showParentFeedback('error', `El DNI / Código <strong>${dni}</strong> no figura en el padrón oficial de estudiantes. Verifique los dígitos o consulte con el Comité Electoral.`);
+        showParentFeedback('error', `No se encontró ningún estudiante matriculado con el DNI / Código <strong>${escapeHtml(dni)}</strong>. Verifique los dígitos o consulte con el Comité Electoral.`);
         return;
       }
 
-      // Verificar votos previos en la hoja "votos" ("<DNI> - PADRE" y "<DNI> - MADRE")
-      const padreElectorKey = `${dni} - PADRE`;
-      const madreElectorKey = `${dni} - MADRE`;
-
-      const padreVoted = votesRecords.some(v =>
-        String(v.elector).trim().toUpperCase() === padreElectorKey ||
-        (String(v.dni_estudiante).trim().toUpperCase() === dni && v.rol_elector === 'PADRE')
-      );
-      const madreVoted = votesRecords.some(v =>
-        String(v.elector).trim().toUpperCase() === madreElectorKey ||
-        (String(v.dni_estudiante).trim().toUpperCase() === dni && v.rol_elector === 'MADRE')
-      );
-
       verifiedStudent = student;
-
       document.getElementById('quota-student-name').textContent = student.nombre;
       document.getElementById('quota-student-dni').textContent = student.dni;
       document.getElementById('quota-student-grade').textContent = `${student.grado} — Sección "${student.seccion}"`;
 
-      const summaryBadge = document.getElementById('quota-summary-badge');
+      const studentVotes = votesRecords.filter(v => String(v.dni_estudiante).trim().toUpperCase() === dni);
+      const padreUsed = studentVotes.some(v => v.rol_elector === 'PADRE' || String(v.elector).toUpperCase().endsWith('- PADRE'));
+      const madreUsed = studentVotes.some(v => v.rol_elector === 'MADRE' || String(v.elector).toUpperCase().endsWith('- MADRE'));
+
+      const roleStates = [
+        { role: 'PADRE', used: padreUsed },
+        { role: 'MADRE', used: madreUsed }
+      ];
+
+      roleStates.forEach(({ role, used }) => {
+        const btn = document.getElementById(`btn-select-role-${role}`);
+        const statusEl = document.getElementById(`status-role-${role}`);
+        const radioEl = document.getElementById(`radio-role-${role}`);
+
+        if (used) {
+          btn.disabled = true;
+          btn.className = 'text-left p-4 rounded-2xl border-2 border-stone-200 bg-stone-100 opacity-75 cursor-not-allowed flex items-start justify-between gap-3';
+          statusEl.className = 'text-xs font-bold text-red-600 mt-0.5';
+          statusEl.textContent = 'Voto ya registrado';
+          radioEl.className = 'w-6 h-6 rounded-full border-2 border-stone-300 bg-stone-200 flex items-center justify-center text-xs font-bold text-stone-500 shrink-0 mt-1';
+          radioEl.innerHTML = '✓';
+        } else {
+          btn.disabled = false;
+          btn.className = 'text-left p-4 rounded-2xl border-2 border-stone-300 bg-white hover:border-burgundy transition-all flex items-start justify-between gap-3 cursor-pointer';
+          statusEl.className = 'text-xs font-semibold text-emerald-700 mt-0.5';
+          statusEl.textContent = 'Disponible para votar';
+          radioEl.className = 'w-6 h-6 rounded-full border-2 border-stone-400 flex items-center justify-center shrink-0 mt-1';
+          radioEl.innerHTML = '';
+        }
+      });
+
+      const badge = document.getElementById('quota-summary-badge');
       const selectionArea = document.getElementById('quota-selection-area');
+      const availableCount = (padreUsed ? 0 : 1) + (madreUsed ? 0 : 1);
 
-      if (padreVoted && madreVoted) {
-        summaryBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-red-100 text-red-800';
-        summaryBadge.textContent = '2 de 2 votos emitidos';
+      if (availableCount === 0) {
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-red-100 text-red-800';
+        badge.textContent = '0 de 2 cupos disponibles (Completo)';
         selectionArea.classList.add('hidden');
-        quotaCard.classList.remove('hidden');
-        showParentFeedback('warning', '<strong>Este estudiante ya registró sus 2 votos permitidos (Padre y Madre).</strong> No quedan cupos familiares disponibles.');
-        return;
+        showParentFeedback('warning', `Los <strong>2 cupos familiares (PADRE y MADRE)</strong> correspondientes al estudiante <strong>${escapeHtml(student.nombre)}</strong> ya fueron utilizados.`);
+      } else {
+        badge.className = availableCount === 2
+          ? 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800'
+          : 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800';
+        badge.textContent = `${availableCount} de 2 cupos disponibles`;
+        selectionArea.classList.remove('hidden');
       }
-
-      const remaining = (!padreVoted ? 1 : 0) + (!madreVoted ? 1 : 0);
-      summaryBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800';
-      summaryBadge.textContent = `${remaining} de 2 cupos disponibles`;
-      selectionArea.classList.remove('hidden');
-
-      configureRoleButton('PADRE', padreVoted);
-      configureRoleButton('MADRE', madreVoted);
-
-      if (!padreVoted && madreVoted) selectVoterRole('PADRE');
-      else if (padreVoted && !madreVoted) selectVoterRole('MADRE');
-      else resetRoleSelectionUI();
 
       quotaCard.classList.remove('hidden');
-    }
-
-    function configureRoleButton(role, alreadyVoted) {
-      const btn = document.getElementById(`btn-select-role-${role}`);
-      const statusText = document.getElementById(`status-role-${role}`);
-      const radio = document.getElementById(`radio-role-${role}`);
-
-      if (alreadyVoted) {
-        btn.disabled = true;
-        btn.className = 'text-left p-4 rounded-2xl border-2 border-stone-200 bg-stone-100 opacity-65 flex items-start justify-between gap-3 cursor-not-allowed';
-        statusText.className = 'text-xs font-bold text-red-600 mt-0.5';
-        statusText.textContent = 'YA VOTÓ (Registrado en Sheet)';
-        radio.className = 'w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-1';
-        radio.innerHTML = '✓';
-      } else {
-        btn.disabled = false;
-        btn.className = 'text-left p-4 rounded-2xl border-2 border-stone-300 bg-white hover:border-burgundy transition-all flex items-start justify-between gap-3 cursor-pointer';
-        statusText.className = 'text-xs font-semibold text-emerald-700 mt-0.5';
-        statusText.textContent = 'DISPONIBLE para votar';
-        radio.className = 'w-6 h-6 rounded-full border-2 border-stone-400 flex items-center justify-center shrink-0 mt-1';
-        radio.innerHTML = '';
-      }
     }
 
     function resetRoleSelectionUI() {
@@ -1848,6 +2008,7 @@ function jsonResponse(data) {
       document.getElementById('confirm-modal-role').textContent = selectedVoterRole;
       document.getElementById('confirm-modal-student').textContent = `${verifiedStudent.nombre} (DNI: ${verifiedStudent.dni})`;
       document.getElementById('confirm-modal-choice').textContent = choiceName;
+      document.getElementById('vote-confirm-error').classList.add('hidden');
       document.getElementById('vote-confirm-modal').classList.remove('hidden');
     }
 
@@ -1859,8 +2020,11 @@ function jsonResponse(data) {
       if (!verifiedStudent || !selectedVoterRole || !selectedBallotOption || isAdminLoggedIn) return;
 
       const btnConfirm = document.getElementById('btn-final-confirm-vote');
+      const errorBox = document.getElementById('vote-confirm-error');
+      errorBox.classList.add('hidden');
+
       btnConfirm.disabled = true;
-      btnConfirm.textContent = 'Registrando en Google Sheets...';
+      btnConfirm.textContent = 'Enviando a Google Sheets...';
 
       const electorFormatted = `${verifiedStudent.dni} - ${selectedVoterRole}`;
       const votoTexto = selectedBallotOption === 'BLANCO'
@@ -1872,39 +2036,66 @@ function jsonResponse(data) {
         ' ' + now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       const receiptCode = 'APAFA-' + Math.random().toString(36).substring(2, 8).toUpperCase();
 
-      // Enviar POST con action: "castVote" a Google Apps Script (LockService verifica atómicamente)
-      const serverResp = await postToGoogleSheets({
-        action: 'castVote',
-        elector: electorFormatted,
-        voto: votoTexto,
-        fecha: timestamp,
-        codigo: receiptCode,
-        estudiante: verifiedStudent.nombre
-      });
+      const hasSheetUrl = getScriptUrl() !== '';
+      let isSyncedToCloud = false;
 
-      if (serverResp && serverResp.status === 'duplicate') {
-        if (Array.isArray(serverResp.votos)) {
-          votesRecords = serverResp.votos.map(normalizeSheetVoteRow);
-          saveLocalVotes();
-        }
-        closeVoteConfirmModal();
-        btnConfirm.disabled = false;
-        btnConfirm.textContent = 'Confirmar Voto';
-        cancelParentSession();
-        showParentFeedback('warning', `<strong>Voto bloqueado:</strong> El elector <strong>${electorFormatted}</strong> ya emitió su voto desde otro dispositivo.`);
-        return;
-      }
+      if (hasSheetUrl) {
+        const serverResp = await callAppsScript('castVote', {
+          elector: electorFormatted,
+          voto: votoTexto,
+          fecha: timestamp,
+          codigo: receiptCode,
+          estudiante: verifiedStudent.nombre
+        });
 
-      if (serverResp && serverResp.status === 'ok' && Array.isArray(serverResp.votos)) {
-        votesRecords = serverResp.votos.map(normalizeSheetVoteRow);
-        saveLocalVotes();
-      } else {
-        // Respaldo local si no hay URL configurada o si está offline
-        const duplicateLocal = votesRecords.some(v => String(v.elector).trim().toUpperCase() === electorFormatted);
-        if (duplicateLocal) {
-          closeVoteConfirmModal();
+        // Caso 1: Cupo ya registrado desde otra PC
+        if (serverResp && (serverResp.error === 'ALREADY_VOTED' || serverResp.status === 'duplicate')) {
+          if (Array.isArray(serverResp.votos)) {
+            votesRecords = serverResp.votos.map(normalizeSheetVoteRow);
+            saveLocalVotes();
+          }
           btnConfirm.disabled = false;
           btnConfirm.textContent = 'Confirmar Voto';
+          closeVoteConfirmModal();
+          cancelParentSession();
+          showParentFeedback('warning', `<strong>Voto bloqueado:</strong> El cupo <strong>${electorFormatted}</strong> (${selectedVoterRole}) ya fue registrado desde otra PC.`);
+          return;
+        }
+
+        // Caso 2: Error de red/permisos teniendo una URL configurada -> no avanzar hasta confirmar o reintentar
+        if (!serverResp || (serverResp.ok !== true && serverResp.status !== 'ok')) {
+          btnConfirm.disabled = false;
+          btnConfirm.textContent = 'Reintentar Envío';
+          errorBox.innerHTML = `
+            <strong>No se pudo guardar el voto en Google Sheets.</strong><br>
+            Verifique que la implementación de Apps Script tenga acceso configurado para <em>"Cualquier persona"</em> y haya sido publicada como <em>"Nueva versión"</em>.<br>
+            Su selección sigue marcada; presione <strong>"Reintentar Envío"</strong>.
+          `;
+          errorBox.classList.remove('hidden');
+          return;
+        }
+
+        // Caso 3: Éxito confirmado por Google Sheets
+        isSyncedToCloud = true;
+        if (Array.isArray(serverResp.votos)) {
+          votesRecords = serverResp.votos.map(normalizeSheetVoteRow);
+        } else {
+          votesRecords.push(normalizeSheetVoteRow({
+            elector: electorFormatted,
+            voto: votoTexto,
+            fecha: timestamp,
+            codigo: receiptCode,
+            estudiante: verifiedStudent.nombre
+          }));
+        }
+        saveLocalVotes();
+      } else {
+        // Modo local sin URL configurada
+        const duplicateLocal = votesRecords.some(v => String(v.elector).trim().toUpperCase() === electorFormatted);
+        if (duplicateLocal) {
+          btnConfirm.disabled = false;
+          btnConfirm.textContent = 'Confirmar Voto';
+          closeVoteConfirmModal();
           cancelParentSession();
           showParentFeedback('warning', `El cupo ${selectedVoterRole} ya fue registrado anteriormente.`);
           return;
@@ -1919,7 +2110,16 @@ function jsonResponse(data) {
         saveLocalVotes();
       }
 
-      // Mostrar Constancia de Sufragio
+      // Mostrar Constancia de Sufragio con badge de estado
+      const syncBadge = document.getElementById('constancia-sync-badge');
+      if (isSyncedToCloud) {
+        syncBadge.className = 'inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white';
+        syncBadge.textContent = '✓ Sincronizado en Google Sheets';
+      } else {
+        syncBadge.className = 'inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-600 text-white';
+        syncBadge.textContent = 'Guardado en Modo Local (Sin URL Apps Script)';
+      }
+
       document.getElementById('constancia-code').textContent = receiptCode;
       document.getElementById('constancia-elector-role').textContent = `${selectedVoterRole} DE FAMILIA (${electorFormatted})`;
       document.getElementById('constancia-timestamp').textContent = timestamp;
@@ -2316,10 +2516,7 @@ function jsonResponse(data) {
       dniInput.value = '';
       nameInput.value = '';
 
-      await postToGoogleSheets({
-        action: 'addStudent',
-        ...newStudent
-      });
+      await callAppsScript('addStudent', newStudent);
 
       fb.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
       fb.textContent = `Estudiante "${nombre}" (DNI: ${dni}) añadido y sincronizado con Google Sheets.`;
@@ -2348,8 +2545,7 @@ function jsonResponse(data) {
       closeDeleteStudentModal();
       refreshAllAdminViews();
 
-      await postToGoogleSheets({
-        action: 'deleteStudent',
+      await callAppsScript('deleteStudent', {
         dni: targetDni
       });
     }
@@ -2482,8 +2678,7 @@ function jsonResponse(data) {
       renderAdminResults();
 
       // Sincronizar con la hoja "lista": [id, numero, nombre, lema, candidatos_json]
-      await postToGoogleSheets({
-        action: isUpdate ? 'updateList' : 'addList',
+      await callAppsScript('saveList', {
         id: listObj.id,
         numero: listObj.numero,
         nombre: listObj.nombre,
@@ -2507,13 +2702,41 @@ function jsonResponse(data) {
       localStorage.setItem(LS_KEYS.SCRIPT_URL, inputVal);
       updateConnectionBanner();
 
-      if (inputVal) {
-        await syncFromGoogleSheets(true);
+      if (inputVal || (GOOGLE_SCRIPT_URL || '').trim() !== '') {
+        await testConnectionAndSyncLists();
         startAdminAutoSync();
       } else {
         stopAdminAutoSync();
         showSheetConfigFeedback('warning', 'URL eliminada. El sistema operará en Modo Local.');
       }
+    }
+
+    async function testConnectionAndSyncLists() {
+      const url = getScriptUrl();
+      if (!url) {
+        showSheetConfigFeedback('warning', 'Ingrese o pegue primero la URL /exec del Web App de Google Apps Script.');
+        return;
+      }
+
+      showSheetConfigFeedback('info', 'Probando conexión con Google Apps Script y sincronizando hojas...');
+      const pingResp = await callAppsScript('ping', {});
+      if (!pingResp || (pingResp.ok !== true && pingResp.status !== 'ok')) {
+        showSheetConfigFeedback('error', 'No se recibió respuesta válida del Web App. Verifique que en Apps Script haya elegido "Implementar > Nueva implementación > Aplicación web" con acceso para "Cualquier persona".');
+        return;
+      }
+
+      // Asegurar que todas las listas locales existan en la hoja "lista"
+      for (const lista of candidateLists) {
+        await callAppsScript('saveList', {
+          id: lista.id,
+          numero: lista.numero || '1',
+          nombre: lista.nombre,
+          lema: lista.lema,
+          candidatos_json: JSON.stringify(lista)
+        });
+      }
+
+      await syncFromGoogleSheets(true);
     }
 
     async function uploadInitialDataToSheet() {
@@ -2525,14 +2748,12 @@ function jsonResponse(data) {
 
       showSheetConfigFeedback('info', `Subiendo ${studentsList.length} estudiantes y listas al Google Sheet... Por favor espere.`);
 
-      const resStudents = await postToGoogleSheets({
-        action: 'seedStudents',
+      const resStudents = await callAppsScript('seedStudents', {
         students: studentsList
       });
 
       for (const lista of candidateLists) {
-        await postToGoogleSheets({
-          action: 'addList',
+        await callAppsScript('saveList', {
           id: lista.id,
           numero: lista.numero || '1',
           nombre: lista.nombre,
@@ -2541,10 +2762,10 @@ function jsonResponse(data) {
         });
       }
 
-      if (resStudents && resStudents.status === 'ok') {
+      if (resStudents && (resStudents.ok === true || resStudents.status === 'ok')) {
         showSheetConfigFeedback('success', `Padrón inicial (${studentsList.length} estudiantes) y listas subidos correctamente al Google Sheet.`);
       } else {
-        showSheetConfigFeedback('error', 'Ocurrió un error al subir el padrón. Verifique la URL y permisos del Apps Script.');
+        showSheetConfigFeedback('error', 'Ocurrió un error al subir el padrón. Verifique la URL y permisos del Apps Script ("Cualquier persona").');
       }
     }
 
